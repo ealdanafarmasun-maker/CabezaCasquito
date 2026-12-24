@@ -1,3 +1,3 @@
 // Pegar entre las comillas la dirección que da el .gs al implementarlo. Termina en /exec.
 // Puede ser pública: sin la clave no devuelve ningún dato. La clave no va en este archivo.
-window.API_URL = "https://script.googleusercontent.com/a/macros/drogueriafarmasun.com.ar/echo?user_content_key=AYwcFuo1WZ3NaRolT2z5610Dj_-47xpjAp2cz4Tp6d6xzZf9HzZbec5CcMEwkAbnbVGCluOTDpuaqKxCB28-zd8I58CdLQk06zNWiS4AxYlToOQJgjcSZXYU1fCyhyCn4RM3-LHH9oIrkNBZ4IOIoTt6ULN6E3PBGRSFbpDcZzRa99Bh_pQmL4_f2wTWyfdndbODlzjBJFzWH_Dw1Gmks-FiclhXB7DZadUuOfxr903YDFcLwWhaHy_kA4SZkHeL8SGTVmNdiX7fq8o724a60EfzsKosABkoE_KVhXthsJJSwJOHQSTrY7ovbRX_ZSI5ZQ&lib=M1xlwzA7rnNkYpZlX6bAROj93QxeN_sHc";
+window.API_URL = "https://script.google.com/macros/s/AKfycbwnBXfCdzpjCyaeBwdFv11N5VdCIcrb-27bypK6VhuF8gCqrFljKVJJnya_fw7cYcwGYw/exec";
