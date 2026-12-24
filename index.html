@@ -1299,6 +1299,11 @@
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     $("appointmentsList").addEventListener("focusout", () => setTimeout(() => { if (apptRenderPending) renderAppointmentsSafe(); }, 0));
     if (!window.API_URL) { renderAll(); $("loginBtn").disabled = true; return askLogin("Falta pegar en config.js la dirección del .gs."); }
+    if (!/^https?:\/\/[^?#]+\/exec$/.test(window.API_URL) || /googleusercontent/.test(window.API_URL)) {
+      renderAll();
+      $("loginBtn").disabled = true;
+      return askLogin("La dirección de config.js no es la correcta. Tiene que empezar por https://script.google.com y terminar en /exec.");
+    }
     // Dos pestañas a la vez se pisarían la cola: la segunda espera.
     if (navigator.locks) {
       const wait = setTimeout(() => setSyncStatus("offline", "Abierta en otra pestaña"), 1500);
