@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#9D4E6E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icono-192.png">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <title>Nuestro Embarazo</title>
+  <style>
+    :root {
+      --bg: #FAF7F5;
+      --card: #FFFFFF;
+      --primary: #9D4E6E;
+      --primary-light: #F6EBF0;
+      --primary-dark: #7A3752;
+      --accent: #3B7A6B;
+      --accent-light: #E8F3F0;
+      --warn: #B86B28;
+      --warn-light: #FDF3EA;
+      --danger: #B83A3A;
+      --danger-light: #FDECEC;
+      --text: #262224;
+      --muted: #6E6569;
+      --border: #EAE2E5;
+      --shadow: 0 2px 10px rgba(38, 34, 36, 0.05);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 16px rgba(157, 78, 110, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .header-title { font-size: 1.1rem; font-weight: 700; margin: 0; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6EE7B7; }
+    .sync-dot.saving { background: #FCD34D; animation: pulse 1s infinite; }
+    .sync-dot.offline { background: #FCA5A5; }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      background: rgba(255,255,255,0.13);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .hero-week { font-size: 1.65rem; font-weight: 800; line-height: 1.1; margin: 2px 0; }
+    .hero-sub { font-size: 0.76rem; opacity: 0.92; }
+
+    .hero-right {
+      border-left: 1px solid rgba(255,255,255,0.22);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .progress-wrap { margin-top: 12px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 5px; opacity: 0.95; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fff; border-radius: 999px; transition: width 0.4s ease; }
+
+    main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-title { font-size: 0.98rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 7px; }
+
+    .week-nav { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
+    .baby-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary-dark); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
+
+    .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .supp-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .supp-btn.done { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+    .water-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .water-cups { display: flex; gap: 5px; flex-wrap: wrap; }
+    .cup { width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid #B8D8E8; background: #F4FAFD; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .cup.filled { background: #3B82F6; border-color: #2563EB; color: #fff; }
+
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .check-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .check-box { width: 22px; height: 22px; min-width: 22px; border-radius: 7px; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; margin-top: 1px; cursor: pointer; background: #fff; color: #fff; font-size: 0.8rem; font-weight: 800; }
+    .check-item.checked .check-box { background: var(--accent); border-color: var(--accent); }
+    .check-item.checked .check-title { text-decoration: line-through; color: var(--muted); }
+    .check-body { flex: 1; min-width: 0; }
+    .check-title { font-size: 0.9rem; font-weight: 600; }
+    .check-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; margin-left: 4px; vertical-align: middle; }
+    .pill-essential { background: var(--primary-light); color: var(--primary-dark); }
+    .pill-useful { background: var(--accent-light); color: var(--accent); }
+    .pill-optional { background: var(--warn-light); color: var(--warn); }
+
+    .appt-card { border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .appt-card.completed { border-left: 4px solid var(--accent); background: #FCFDFC; }
+    .appt-card.upcoming { border-left: 4px solid var(--primary); }
+    .appt-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .appt-details { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); display: none; }
+    .appt-details.open { display: block; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    label.mini-label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+
+    .btn { border: none; border-radius: 11px; padding: 10px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-light); color: var(--primary-dark); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .food-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .food-item:last-child { border-bottom: none; }
+    .status-ok { background: var(--accent-light); color: var(--accent); }
+    .status-caution { background: var(--warn-light); color: var(--warn); }
+    .status-no { background: var(--danger-light); color: var(--danger); }
+
+    .note-card { background: var(--bg); border-radius: 12px; padding: 11px; margin-bottom: 9px; border: 1px solid var(--border); }
+    .note-top { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.04); }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.67rem; font-weight: 600; color: var(--muted); cursor: pointer; padding: 4px 2px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 1.2rem; line-height: 1; }
+
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #262224; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; z-index: 999; transition: transform 0.25s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .del-btn { background: none; border: none; color: #B9A9AF; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
+    .del-btn:hover { color: var(--danger); }
+    .saved-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; cursor: pointer; flex: none; }
+    .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px; }
+    #loginView { background: var(--bg); }
+    #photoView { background: rgba(0,0,0,0.9); z-index: 600; }
+    #photoImg { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast">Guardado</div>
+
+<header>
+  <div class="header-top">
+    <h1 class="header-title">🤰 Nuestro Embarazo</h1>
+    <div class="sync-badge" title="Estado de la sincronización">
+      <span id="syncDot" class="sync-dot"></span>
+      <span id="syncText">Conectando...</span>
+    </div>
+  </div>
+
+  <div class="hero-grid">
+    <div>
+      <div class="hero-sub" id="trimesterLabel">&nbsp;</div>
+      <div class="hero-week" id="heroWeekText">…</div>
+      <div class="hero-sub" id="heroLmpSub">&nbsp;</div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-sub">Fecha Probable Parto</div>
+      <div id="heroDue" style="font-size:1.12rem; font-weight:800;">…</div>
+      <div class="hero-sub" id="daysLeftText">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span id="progressPct">&nbsp;</span>
+      <span id="termText"></span>
+    </div>
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill" style="width: 0;"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card" id="importBox" style="display:none;">
+    <h2 class="card-title">La base está vacía</h2>
+    <p style="font-size:0.84rem; color:var(--muted);">Elige el archivo datos-iniciales.json. Se carga una sola vez, desde un solo móvil u ordenador.</p>
+    <input type="file" id="importFile" accept=".json,application/json" onchange="importInitial(this)">
+  </div>
+  <!-- TAB 1: HOY -->
+  <section id="tab-hoy" class="tab-panel active">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">👶 Desarrollo Semana a Semana</h2>
+        <div class="week-nav">
+          <button class="icon-btn" onclick="changeViewWeek(-1)">‹</button>
+          <span id="viewWeekBadge" style="font-weight:800; font-size:0.85rem; min-width:54px; text-align:center;">Sem 5</span>
+          <button class="icon-btn" onclick="changeViewWeek(1)">›</button>
+        </div>
+      </div>
+      <div id="babyInfoBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">💊 Suplementos e Hidratación Hoy</h2>
+        <span id="todayDateStr" style="font-size:0.75rem; color:var(--muted);"></span>
+      </div>
+      <div class="supp-grid" id="suppGrid"></div>
+      <div class="water-row">
+        <span style="font-size:0.82rem; font-weight:600;">💧 Agua (meta 2L):</span>
+        <div class="water-cups" id="waterCups"></div>
+      </div>
+    </div>
+
+    <div class="card" id="weekSavedCard" style="display:none;">
+      <h2 class="card-title">📌 Para esta semana</h2>
+      <div id="weekSaved"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📅 Próximos Hitos Médicos</h2>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('citas')">Ver todos</button>
+      </div>
+      <div id="upcomingSummary"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ECOGRAFÍAS Y CITAS -->
+  <section id="tab-citas" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🩺 Ecografías, Analíticas y Citas</h2>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm('newApptForm')">+ Nueva cita</button>
+      </div>
+      <p style="font-size:0.79rem; color:var(--muted); margin-top:0;">
+        Toca cualquier ecografía o consulta para abrir su ficha y guardar medidas (CRL, latido, peso fetal, tensión) o preguntas.
+      </p>
+
+      <div id="newApptForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Añadir nueva cita o ecografía</div>
+        <div class="field-grid">
+          <div>
+            <label class="mini-label">Título de la cita</label>
+            <input type="text" id="apptTitleIn" placeholder="Ej. Eco 4D o Matrona">
+          </div>
+          <div>
+            <label class="mini-label">Fecha prevista</label>
+            <input type="date" id="apptDateIn">
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="mini-label">Notas / Preparación</label>
+          <input type="text" id="apptDescIn" placeholder="Ej. Llevar analítica impresa">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="addAppointment()">Guardar cita</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleForm('newApptForm')">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="appointmentsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: COMPRAS -->
+  <section id="tab-compras" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🛍️ Lista de Compras</h2>
+          <div id="shopStats" style="font-size:0.76rem; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm('newShopForm')">+ Añadir</button>
+      </div>
+
+      <div id="newShopForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Agregar artículo a la lista</div>
+        <div style="margin-bottom:8px;">
+          <label class="mini-label">Nombre del artículo</label>
+          <input type="text" id="shopNameIn" placeholder="Ej. Muselinas bambú extra grandes">
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="mini-label">Categoría</label>
+            <select id="shopCatIn">
+              <option value="Descanso">🛏️ Descanso</option>
+              <option value="Paseo">🚗 Paseo y Verano</option>
+              <option value="Ropa">👕 Ropa (Verano)</option>
+              <option value="Higiene">🛁 Higiene y Cura</option>
+              <option value="Lactancia">🍼 Lactancia</option>
+              <option value="Hospital">🏥 Maleta Hospital</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini-label">Prioridad</label>
+            <select id="shopPrioIn">
+              <option value="essential">Imprescindible</option>
+              <option value="useful">Muy útil</option>
+              <option value="optional">Opcional</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="mini-label">Consejo o modelo preferido</label>
+          <input type="text" id="shopNoteIn" placeholder="Ej. Tejido transpirable 100% algodón">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="addShopItem()">Agregar artículo</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleForm('newShopForm')">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="shopFilters"></div>
+      <div id="shoppingList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CHECKLIST Y ALIMENTACIÓN -->
+  <section id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">✅ Checklist por Etapas y Trámites</h2>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm('newTaskForm')">+ Tarea</button>
+      </div>
+
+      <div id="newTaskForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
+        <div style="margin-bottom:8px;">
+          <label class="mini-label">Nueva tarea o recordatorio</label>
+          <input type="text" id="taskTextIn" placeholder="Ej. Pedir cita dentista revisión gratuita embarazo">
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="mini-label">Etapa</label>
+            <select id="taskStageIn">
+              <option value="1T">1er Trimestre (Sem 5–13)</option>
+              <option value="2T">2º Trimestre (Sem 14–27)</option>
+              <option value="3T">3er Trimestre (Sem 28–40)</option>
+              <option value="Parto">Trámites Nacimiento (España)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:6px;">
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCheckTask()">Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chip-row" id="taskFilters">
+        <button class="chip active" onclick="setTaskFilter('ALL', this)">Todas</button>
+        <button class="chip" onclick="setTaskFilter('1T', this)">1er Trimestre</button>
+        <button class="chip" onclick="setTaskFilter('2T', this)">2º Trimestre</button>
+        <button class="chip" onclick="setTaskFilter('3T', this)">3er Trimestre</button>
+        <button class="chip" onclick="setTaskFilter('Parto', this)">Trámites España</button>
+      </div>
+
+      <div id="checklistContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🥗 Buscador Seguridad Alimentaria</h2>
+      </div>
+      <input type="text" id="foodSearch" placeholder="Busca alimento: jamón, queso, atún, café, sushi..." oninput="renderFoods()">
+      <div id="foodList" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DIARIO Y NOTAS -->
+  <section id="tab-diario" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📝 Diario, Síntomas y Preguntas</h2>
+      </div>
+      <div class="field-grid">
+        <div>
+          <label class="mini-label">Categoría</label>
+          <select id="noteTagIn">
+            <option value="🩺 Pregunta Médico">🩺 Pregunta Médico</option>
+            <option value="🤢 Síntoma / Bienestar">🤢 Síntoma / Bienestar</option>
+            <option value="⚖️ Peso / Tensión">⚖️ Peso / Tensión</option>
+            <option value="👶 Ideas Nombres">👶 Ideas Nombres</option>
+            <option value="💛 Recuerdo">💛 Recuerdo</option>
+          </select>
+        </div>
+        <div>
+          <label class="mini-label">Autor</label>
+          <select id="noteAuthorIn">
+            <option value="Mamá">Mamá</option>
+            <option value="Papá">Papá</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <textarea id="noteTextIn" rows="3" placeholder="Escribe una duda para la próxima consulta, cómo se encuentra hoy, peso actual o ideas..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="addNote()">Guardar nota sincronizada</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📚 Notas Guardadas</h2>
+        <button class="btn btn-soft btn-sm" onclick="copyMedicalSummary()">📋 Copiar resumen</button>
+      </div>
+      <div id="notesList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: GUARDADO -->
+  <section id="tab-guardado" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">📌 Guardar para más adelante</h2>
+      <textarea id="savedTextIn" rows="3" maxlength="10000" style="margin:10px 0 8px;" placeholder="Pega un enlace, apunta un precio, una indicación de la matrona..." oninput="guessSavedType()"></textarea>
+      <div class="field-grid">
+        <div><label class="mini-label" for="savedTypeIn">Tipo</label>
+          <select id="savedTypeIn" onchange="this.dataset.touched = 1; onSavedType()">
+            <option value="nota">📌 Nota</option><option value="enlace">🔗 Enlace</option><option value="precio">💶 Precio</option>
+            <option value="medicacion">💊 Medicación</option><option value="visita">🩺 Visita / Eco</option><option value="recuerdo">📷 Foto / Video</option>
+          </select></div>
+        <div><label class="mini-label" for="savedPriceIn">Precio en € (opcional)</label><input type="text" inputmode="decimal" id="savedPriceIn" placeholder="129,90"></div>
+      </div>
+      <div class="field-grid" id="savedWeeks">
+        <div><label class="mini-label" for="savedFromIn">Desde la semana</label><input type="number" min="1" max="42" id="savedFromIn"></div>
+        <div><label class="mini-label" for="savedToIn">Hasta la semana</label><input type="number" min="1" max="42" id="savedToIn"></div>
+      </div>
+      <div class="field-grid">
+        <div><label class="mini-label" for="savedDateIn">Fecha (vacío = hoy)</label><input type="date" id="savedDateIn"></div>
+        <div><label class="mini-label" for="savedPhotoIn">Foto o video (opcional)</label><input type="file" accept="image/*,video/*" id="savedPhotoIn"></div>
+      </div>
+      <p style="font-size:0.76rem; color:var(--muted); margin:0 0 8px;">Fotos y videos se guardan en Drive, hasta 35 MB. Lo que tenga semanas aparece en Hoy cuando toque.</p>
+      <button class="btn btn-primary" id="savedBtn" style="width:100%;" onclick="addSaved()">Guardar</button>
+    </div>
+    <div class="card">
+      <input type="text" id="savedSearch" placeholder="Buscar en lo guardado" oninput="renderSaved()" style="margin-bottom:8px;">
+      <div class="chip-row" id="savedFilters"></div>
+      <div id="savedTotal" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></div>
+      <div id="savedList"></div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Salir de este móvil</button>
+  </section>
+</main>
+
+<div id="photoView" class="overlay" onclick="this.style.display='none'"><img id="photoImg" alt="Foto ampliada"></div>
+
+<div id="loginView" class="overlay">
+  <form class="card" style="width:100%; max-width:360px;" onsubmit="login(event)">
+    <h2 class="card-title" style="margin-bottom:12px;">🤰 Nuestro Embarazo</h2>
+    <label class="mini-label" for="loginWho">Quién usa este móvil</label>
+    <select id="loginWho" style="margin-bottom:8px;"><option>Mamá</option><option>Papá</option></select>
+    <label class="mini-label" for="loginPass">Clave (la misma para los dos)</label>
+    <input type="password" id="loginPass" autocomplete="current-password" required style="margin-bottom:12px;">
+    <button class="btn btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
+    <div id="loginError" role="alert" style="color:var(--danger); font-size:0.8rem; margin-top:8px;"></div>
+  </form>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('hoy', this)">
+    <span class="nav-icon">🤰</span><span>Hoy</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('citas', this)">
+    <span class="nav-icon">🩺</span><span>Ecos/Citas</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('compras', this)">
+    <span class="nav-icon">🛍️</span><span>Compras</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('checklist', this)">
+    <span class="nav-icon">✅</span><span>Checklist</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('diario', this)">
+    <span class="nav-icon">📝</span><span>Diario</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('guardado', this)">
+    <span class="nav-icon">📌</span><span>Guardado</span>
+  </button>
+</nav>
+
+<script src="config.js"></script>
+<script>
+  const WEEKLY_GUIDE = {
+    4: { size: "Semilla de amapola (1 mm)", title: "Implantación completada", desc: "El blastocisto ya está implantado en el endometrio y produce hCG. Empieza a formarse el saco vitelino que nutrirá al embrión las primeras semanas." },
+    5: { size: "Semilla de sésamo (2–3 mm)", title: "Inicio del tubo neural y latido primitivo", desc: "Semana clave: el tubo neural (cerebro y médula espinal) comienza a cerrarse. Un pequeño tubo cardíaco empieza a contraerse. Imprescindible ácido fólico 400 µg + yodo 200 µg diarios." },
+    6: { size: "Lenteja (5–6 mm)", title: "Latido cardíaco visible en ecografía", desc: "El corazón late a 100–120 lpm y ya suele verse por ecografía transvaginal. Se esbozan los brotes de brazos y piernas. Pueden aparecer náuseas o mayor olfato." },
+    7: { size: "Arándano (10 mm)", title: "Desarrollo cerebral rápido", desc: "Se forman los hemisferios cerebrales, los cristalinos de los ojos y las fosas nasales. El cordón umbilical ya transporta oxígeno y nutrientes." },
+    8: { size: "Frambuesa (16 mm)", title: "Dedos palmeados y movimientos", desc: "El embrión empieza a moverse aunque aún no se note. Se forman los codos, muñecas y los párpados." },
+    9: { size: "Aceituna (2,3 cm)", title: "Fin de la etapa embrionaria", desc: "Todos los órganos esenciales están ya esbozados. Desaparece la cola embrionaria y el corazón tiene 4 cavidades." },
+    10: { size: "Fresa (3,1 cm)", title: "Comienza la etapa fetal", desc: "A partir de esta semana se llama oficialmente feto. Sus riñones empiezan a producir orina y sus uñas comienzan a crecer." },
+    11: { size: "Higo (4,1 cm)", title: "Ventana para la Ecografía del 1er Trimestre", desc: "Entre esta semana y la 13+6 se realiza la ecografía de cribado combinado y medición CRL para confirmar la fecha probable de parto." },
+    12: { size: "Lima (5,4 cm)", title: "Reflejos activos y placenta funcional", desc: "La placenta asume el control hormonal, por lo que suelen remitir las náuseas y el cansancio extremo del primer trimestre." },
+    13: { size: "Vaina de guisante (7,4 cm)", title: "Fin del primer trimestre", desc: "Ya tiene huellas dactilares únicas. El riesgo de pérdida gestacional cae drásticamente a partir de aquí." },
+    14: { size: "Limón (8,7 cm)", title: "Bienvenido al 2º trimestre", desc: "Empieza a hacer gestos faciales, fruncir el ceño y chuparse el pulgar. Suele ser la etapa de mayor energía materna." },
+    15: { size: "Manzana (10 cm)", title: "Percibe la luz", desc: "Aunque mantiene los párpados cerrados, es sensible a la luz intensa a través del abdomen." },
+    16: { size: "Aguacate (11,6 cm)", title: "Esqueleto en osificación", desc: "Sus huesos retienen más calcio cada día y los músculos de la espalda ganan fuerza." },
+    17: { size: "Pera (13 cm)", title: "Tejido adiposo y audición", desc: "Comienza a acumular grasa parda para regular su temperatura tras nacer y empieza a oír los latidos maternos." },
+    18: { size: "Pimiento (14,2 cm)", title: "Primeras pataditas ('mariposas')", desc: "En madres con embarazos previos suelen notarse ya sus primeros movimientos suaves." },
+    19: { size: "Mango (15,3 cm)", title: "Vérnix caseosa protectora", desc: "Su piel se cubre de una capa grasa blanca (vérnix) que la protege dentro del líquido amniótico." },
+    20: { size: "Plátano (25 cm total)", title: "Ecografía Morfológica (Ecuador)", desc: "Mitad del embarazo. Se revisa toda su anatomía órgano por órgano y se suele confirmar el sexo con seguridad." },
+    24: { size: "Mazorca de maíz (30 cm)", title: "Viabilidad fetal y Test de O'Sullivan", desc: "Sus pulmones producen surfactante. Entre las semanas 24 y 28 se realiza la prueba de glucosa (O'Sullivan)." },
+    28: { size: "Berenjena (37 cm)", title: "Inicio del 3er trimestre", desc: "Abre y cierra los ojos, tiene ciclos de sueño REM y reconoce perfectamente las voces de mamá y papá." },
+    32: { size: "Calabaza mediana (42 cm)", title: "Ecografía del 3er trimestre", desc: "Gana unos 200 g por semana y suele colocarse cabeza abajo (posición cefálica)." },
+    36: { size: "Lechuga romana (47 cm)", title: "Cultivo Estreptococo y recta final", desc: "Sus pulmones están prácticamente maduros. Conviene tener lista la bolsa del hospital." },
+    37: { size: "Acelga (48,6 cm)", title: "¡Embarazo a término!", desc: "Desde esta semana el bebé se considera maduro y listo para nacer en cualquier momento." },
+    38: { size: "Puerro (49,8 cm)", title: "Preparando el nacimiento", desc: "Va perdiendo el lanugo y acumulando reservas energéticas para los primeros días de lactancia." },
+    39: { size: "Sandía pequeña (50,7 cm)", title: "A término completo", desc: "Todos sus sistemas están listos. Controlar movimientos fetales diarios y señales de parto." },
+    40: { size: "Calabaza grande (51,2 cm)", title: "Fecha Probable de Parto", desc: "Si no se ha desencadenado el parto espontáneamente, se inician controles en monitores cada 48–72 h." }
+  };
+
+  const FOOD_DB = [
+    { name: "Jamón serrano / Chorizo / Lomo embuchado", status: "no", label: "Evitar en crudo", tip: "Riesgo de toxoplasmosis. Seguro solo cocinado (>70°C) o congelado ≤ -20°C mín. 48-72h (consultar inmunidad en analítica)." },
+    { name: "Jamón cocido (York) / Pechuga de pavo cocida", status: "ok", label: "Seguro", tip: "Al estar cocido es seguro; mejor consumir recién abierto del envase." },
+    { name: "Queso curado, manchego, mozzarella, requesón, yogur", status: "ok", label: "Seguro", tip: "Siempre que la etiqueta indique 'elaborado con leche pasteurizada'." },
+    { name: "Queso Brie, Camembert, Feta, Roquefort, Azul", status: "no", label: "Evitar", tip: "Alto riesgo de Listeria en quesos blandos o de pasta azul, incluso si están pasteurizados." },
+    { name: "Atún rojo, pez espada / emperador, tiburón, lucio", status: "no", label: "Evitar", tip: "Alto contenido en mercurio (AESAN recomienda evitarlos totalmente en embarazo)." },
+    { name: "Salmón cocinado, merluza, sardina, boquerón frito, bacalao", status: "ok", label: "Muy recomendado", tip: "Bajos en mercurio y ricos en Omega-3 (DHA). Siempre bien cocinados." },
+    { name: "Sushi pescado crudo, boquerones en vinagre, salmón ahumado", status: "no", label: "Evitar", tip: "Riesgo de Listeria y Anisakis. El sushi vegetal o con langostino cocido sí es apto." },
+    { name: "Huevo frito / Tortilla poco cuajada / Mayonesa casera", status: "no", label: "Evitar", tip: "Riesgo de Salmonella. La tortilla bien cuajada y la mayonesa industrial (pasteurizada) son seguras." },
+    { name: "Café / Té / Chocolate negro", status: "caution", label: "Máx. 200 mg/día", tip: "Equivale a 1 taza de café expreso o 2 tazas de té suave al día." },
+    { name: "Ensaladas y fruta con piel", status: "caution", label: "Lavar bien", tip: "Lavar bajo el grifo y desinfectar con lejía apta para agua de bebida (ej. Amukina) y aclarar." },
+    { name: "Infusiones: Rooibos, jengibre, manzanilla suave", status: "ok", label: "Seguro", tip: "El jengibre ayuda contra las náuseas. Evitar poleo menta, salvia, regaliz y ruda." },
+    { name: "Lentejas, garbanzos, nueces, aguacate, aceite oliva", status: "ok", label: "Muy recomendado", tip: "Aportan folatos naturales, fibra, hierro vegetal y grasas saludables." }
+  ];
+
+  const LOCAL_WHO = "embarazo_quien";
+  const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved"];
+
+  let cfgFechas = null;   // documento "config": llega de la base, no está escrito en este archivo
+  let appState = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [] };
+  let viewWeek = 5, weekReady = false;
+  let currentShopFilter = "ALL";
+  let currentTaskFilter = "ALL";
+  let currentSavedFilter = "ALL";
+  let openApptIds = {};
+  let serverSeen = false, apptRenderPending = false;
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const who = () => localStorage.getItem(LOCAL_WHO) || "Mamá";
+  const newId = p => p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const fmtDay = s => s ? s.split("-").reverse().join("/") : "";
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // Días de calendario entre dos fechas: Date.UTC evita el salto del cambio de hora.
+  function dayDiff(a, b) {
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+
+  function calcGestation() {
+    const now = new Date();
+    const totalDays = Math.max(0, dayDiff(parseDay(cfgFechas.fum), now));
+    return {
+      totalDays, weeks: Math.floor(totalDays / 7), days: totalDays % 7,
+      daysLeft: Math.max(0, dayDiff(now, parseDay(cfgFechas.fpp))),
+      pct: Math.min(100, Math.max(1, Math.round((totalDays / 280) * 100)))
+    };
+  }
+
+  function setSyncStatus(mode, text) {
+    $("syncDot").className = "sync-dot" + (mode === "saving" ? " saving" : mode === "offline" ? " offline" : "");
+    $("syncText").textContent = text;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // ---------- Copia en el móvil (IndexedDB) y cola de cambios sin subir ----------
+  const kv = {
+    open() {
+      return this.p ||= new Promise((ok, no) => {
+        const r = indexedDB.open("embarazo", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+    },
+    async get(k) {
+      const d = await this.open();
+      return new Promise((ok, no) => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    },
+    async set(obj) {
+      const d = await this.open();
+      return new Promise((ok, no) => {
+        const t = d.transaction("kv", "readwrite"), s = t.objectStore("kv");
+        Object.entries(obj).forEach(([k, v]) => v === undefined ? s.delete(k) : s.put(v, k));
+        t.oncomplete = ok; t.onerror = () => no(t.error);
+      });
+    }
+  };
+
+  let base = { id: "", version: 0, docs: {} };   // lo último que mandó el .gs
+  let cola = [];                                  // lo hecho aquí que todavía no se subió
+  let movil = null, clave = null;
+  let syncing = false, again = false, pollTimer = null, lastActivity = Date.now(), started = false;
+
+  async function api(datos) {
+    const res = await fetch(window.API_URL, { method: "POST", body: JSON.stringify({ clave, ...datos }) });
+    return res.json();
+  }
+
+  function setPath(doc, campos) {
+    Object.entries(campos).forEach(([ruta, v]) => {
+      const p = ruta.split(".");
+      let o = doc;
+      while (p.length > 1) { const k = p.shift(); o[k] = { ...(o[k] || {}) }; o = o[k]; }
+      o[p[0]] = v;
+    });
+  }
+
+  // Lo que se ve = lo del .gs + lo que está en la cola.
+  function rebuild() {
+    const docs = { ...base.docs };
+    cola.forEach(c => {
+      if (c.op === "del") delete docs[c.id];
+      else if (c.op === "set" || docs[c.id]) {
+        const d = c.op === "set" && docs[c.id]?.tipo !== "daily" ? { id: c.id } : { ...docs[c.id], id: c.id };
+        setPath(d, c.campos);
+        docs[c.id] = d;
+      }
+    });
+    const next = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [] };
+    cfgFechas = docs.config || null;
+    Object.values(docs).forEach(x => {
+      if (x.tipo === "daily") next.daily[x.dia] = x;
+      else if (DATA_TYPES.includes(x.tipo)) next[x.tipo].push(x);
+    });
+    DATA_TYPES.forEach(k => next[k].sort((a, b) => (a.orden || 0) - (b.orden || 0)));
+    appState = next;
+    $("importBox").style.display = started && serverSeen && !cfgFechas ? "block" : "none";
+  }
+
+  function push(changes) {
+    let n = movil.n;
+    changes.forEach(c => cola.push({ ...c, n: ++n }));
+    movil.n = n;
+    lastActivity = Date.now();
+    const saved = kv.set({ cola, movil }).catch(() => showToast("Este móvil no deja guardar la copia local"));
+    rebuild();
+    renderAll();
+    setSyncStatus("saving", "Guardando...");
+    saved.then(sync);
+  }
+  const addItem = (tipo, item) => push([{ op: "set", id: item.id, campos: { ...item, tipo, por: who() } }]);
+  const patchItem = (id, campos) => push([{ op: "patch", id, campos: { ...campos, por: who() } }]);
+  const removeItem = id => push([{ op: "del", id, campos: {}, por: who() }]);
+  const patchDaily = campos => {
+    const dia = getTodayKey();
+    push([{ op: "set", id: "d_" + dia, campos: { tipo: "daily", dia, por: who(), ...campos } }]);
+  };
+
+  const LABEL = x => x.title || x.name || x.text || (x.tipo === "daily" ? "suplementos y agua de hoy" : "un dato");
+  const REJECTED = { borrado: "Eso ya lo había borrado el otro", largo: "Ese texto es demasiado largo y no se guardó" };
+
+  async function sync() {
+    if (!clave) return;
+    if (syncing) { again = true; return; }
+    syncing = true;
+    again = false;
+    const envio = cola.slice(0, 100);
+    let failed = true;
+    try {
+      const r = await api({ op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: envio });
+      if (!r.ok) {
+        if (r.error === "clave") { askLogin("La clave no es correcta."); setSyncStatus("offline", "Clave incorrecta"); return; }
+        throw new Error(r.error);
+      }
+      failed = false;
+      const fresh = r.base !== base.id;
+      const mine = new Set(envio.map(c => c.id));
+      const docs = fresh ? {} : base.docs;
+      r.docs.forEach(d => { if (d.borrado) delete docs[d.id]; else docs[d.id] = d; });
+      base = { id: r.base, version: r.version, docs };
+      if (envio.length) { const last = envio[envio.length - 1].n; cola = cola.filter(c => c.n > last); }
+      const first = !serverSeen;
+      serverSeen = true;
+      if (r.docs.length || envio.length || fresh) await kv.set({ base, cola });
+      if (r.docs.length || envio.length || first) { rebuild(); renderAll(); }
+      const other = first || fresh ? [] : r.docs.filter(d => !d.borrado && !mine.has(d.id) && d.por && d.por !== who());
+      if (r.rechazados.length) showToast(REJECTED[r.rechazados[0].motivo] || "Un cambio no se pudo guardar");
+      else if (other.length) { lastActivity = Date.now(); showToast(`${other[0].por}: ${LABEL(other[0]).slice(0, 60)}${other.length > 1 ? ` (+${other.length - 1})` : ""}`); }
+      setSyncStatus(cola.length ? "saving" : "ok", cola.length ? "Guardando..." : "Sincronizado");
+    } catch (e) {
+      setSyncStatus("offline", cola.length ? "Pendiente de subir" : navigator.onLine ? "Drive no responde" : "Sin conexión");
+    } finally {
+      syncing = false;
+      if ((again || cola.length) && !failed) setTimeout(sync, 0);
+      else schedule(failed);
+    }
+  }
+
+  // Con la app a la vista pregunta cada 5 s; si nadie toca nada en 2 minutos, cada 20 s; oculta, nada.
+  function schedule(failed) {
+    clearTimeout(pollTimer);
+    if (document.hidden || !clave) return;
+    pollTimer = setTimeout(sync, failed ? 10000 : Date.now() - lastActivity < 120000 ? 5000 : 20000);
+  }
+
+  async function importInitial(input) {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data.config?.fum || !data.config?.fpp) throw new Error("no tiene las fechas");
+      const all = [{ op: "set", id: "config", campos: { ...data.config, tipo: "config" } }];
+      ["appointments", "shopping", "tasks", "notes"].forEach(tipo => (data[tipo] || []).forEach((x, i) => all.push({ op: "set", id: x.id, campos: { ...x, tipo, orden: i + 1 } })));
+      push(all);
+      showToast("Datos cargados");
+    } catch (e) { showToast("No se pudo importar: " + e.message); }
+    input.value = "";
+  }
+
+  // ---------- Entrada ----------
+  function askLogin(msg) {
+    clave = null;
+    clearTimeout(pollTimer);
+    $("loginError").textContent = msg || "";
+    $("loginView").style.display = "flex";
+  }
+
+  async function login(ev) {
+    ev.preventDefault();
+    const btn = $("loginBtn");
+    btn.disabled = true;
+    $("loginError").textContent = "";
+    localStorage.setItem(LOCAL_WHO, $("loginWho").value);
+    $("noteAuthorIn").value = who();
+    clave = $("loginPass").value.trim();
+    try {
+      const r = await api({ op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: [] });
+      if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
+      await kv.set({ clave });
+      $("loginPass").value = "";
+      $("loginView").style.display = "none";
+      started = true;
+      sync();
+    } catch (e) {
+      clave = null;
+      $("loginError").textContent = e instanceof TypeError || e instanceof SyntaxError ? "Drive no responde. Revisa la conexión y la dirección de config.js." : e.message;
+    }
+    btn.disabled = false;
+  }
+
+  async function logout() {
+    if (!confirm(cola.length ? "Hay cambios sin subir y se van a perder. ¿Salir igual?" : "¿Salir y borrar la copia de este móvil?")) return;
+    clave = null;
+    clearTimeout(pollTimer);
+    await kv.set({ base: undefined, cola: undefined, clave: undefined });
+    location.reload();
+  }
+
+  // ---------- Cabecera y semana ----------
+  function renderHeader() {
+    if (!cfgFechas) return;
+    const g = calcGestation();
+    const trim = g.weeks < 14 ? "1er Trimestre" : g.weeks < 28 ? "2º Trimestre" : "3er Trimestre";
+    $("trimesterLabel").textContent = `${trim} • Edad real`;
+    $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} días`;
+    $("heroLmpSub").textContent = `FUR: ${fmtDay(cfgFechas.fumReal)} (Ciclo ${cfgFechas.ciclo}d)`;
+    $("heroDue").textContent = parseDay(cfgFechas.fpp).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    $("termText").textContent = `A término (37s): ${fmtDay(cfgFechas.termino)}`;
+    $("daysLeftText").textContent = `Faltan ${g.daysLeft} días`;
+    $("progressPct").textContent = `${g.pct}% completado`;
+    $("progressFill").style.width = `${g.pct}%`;
+    if (!weekReady) { weekReady = true; viewWeek = Math.min(40, Math.max(4, g.weeks)); }
+  }
+
+  function getClosestWeekData(w) {
+    const keys = Object.keys(WEEKLY_GUIDE).map(Number).sort((a,b) => a - b);
+    let chosen = keys[0];
+    for (const k of keys) { if (k <= w) chosen = k; }
+    return WEEKLY_GUIDE[chosen];
+  }
+
+  function changeViewWeek(delta) {
+    viewWeek = Math.min(40, Math.max(4, viewWeek + delta));
+    renderBabyWeek();
+  }
+
+  function renderBabyWeek() {
+    const info = getClosestWeekData(viewWeek);
+    document.getElementById("viewWeekBadge").textContent = `Sem ${viewWeek}`;
+    document.getElementById("babyInfoBox").innerHTML = `
+      <div class="baby-badge">🌱 Tamaño aprox: ${info.size}</div>
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${info.title}</div>
+      <div style="font-size:0.84rem; color:var(--muted);">${info.desc}</div>
+    `;
+  }
+
+  // ---------- Hoy ----------
+  const todayData = () => ({ folic: false, iodine: false, vitD: false, omega: false, water: 0, tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
+
+  function renderDaily() {
+    $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
+    const t = todayData();
+    const supps = [
+      { id: "folic", label: "Ácido Fólico 400µg" },
+      { id: "iodine", label: "Yodo 200µg" },
+      { id: "vitD", label: "Vitamina D / Multi" },
+      { id: "omega", label: "Omega-3 (DHA)" }
+    ];
+    $("suppGrid").innerHTML = supps.map(s => `
+      <button class="supp-btn ${t[s.id] ? 'done' : ''}" onclick="toggleSupp('${s.id}')">
+        <span>${t[s.id] ? '✅' : '⬜'}</span>
+        <span>${s.label}</span>
+      </button>
+    `).join("");
+    let cupsHtml = "";
+    for (let i = 1; i <= 8; i++) cupsHtml += `<div class="cup ${t.water >= i ? 'filled' : ''}" onclick="setWater(${i})">💧</div>`;
+    $("waterCups").innerHTML = cupsHtml;
+    renderWeekSaved();
+  }
+
+  function toggleSupp(id) { patchDaily({ [id]: !todayData()[id] }); }
+  function setWater(cups) { patchDaily({ water: todayData().water === cups ? cups - 1 : cups }); }
+  function toggleToma(id) { patchDaily({ ["tomas." + id]: !todayData().tomas[id] }); }
+
+  // Lo guardado con semanas aparece en Hoy mientras dure ese tramo.
+  function renderWeekSaved() {
+    const w = cfgFechas ? calcGestation().weeks : null;
+    const list = w === null ? [] : appState.saved.filter(x => (x.semDesde || x.semHasta) && w >= (x.semDesde || 0) && w <= (x.semHasta || 99));
+    $("weekSavedCard").style.display = list.length ? "block" : "none";
+    const tomas = todayData().tomas;
+    $("weekSaved").innerHTML = list.map(x => x.clase === "medicacion" ? `
+      <div class="check-item ${tomas[x.id] ? 'checked' : ''}" onclick="toggleToma('${esc(x.id)}')">
+        <div class="check-box">${tomas[x.id] ? '✓' : ''}</div>
+        <div class="check-body"><div class="check-title">💊 ${esc(x.text)}</div><div class="check-meta">${weeksText(x)} • marcar la toma de hoy</div></div>
+      </div>` : `
+      <div class="check-item"><div class="check-body"><div class="check-title">${SAVED_TYPES[x.clase]?.icon || "📌"} ${esc(x.text)}</div><div class="check-meta">${weeksText(x)}</div></div></div>`).join("");
+  }
+
+  // ---------- Guardado ----------
+  const SAVED_TYPES = {
+    nota: { icon: "📌", label: "Nota" },
+    enlace: { icon: "🔗", label: "Enlace" },
+    precio: { icon: "💶", label: "Precio" },
+    medicacion: { icon: "💊", label: "Medicación" },
+    visita: { icon: "🩺", label: "Visita / Eco" },
+    recuerdo: { icon: "📷", label: "Foto / Video" }
+  };
+  const weeksText = x => x.semDesde && x.semHasta ? (x.semDesde === x.semHasta ? `Semana ${x.semDesde}` : `Semanas ${x.semDesde} a ${x.semHasta}`)
+    : x.semDesde ? `Desde la semana ${x.semDesde}` : x.semHasta ? `Hasta la semana ${x.semHasta}` : "";
+  const euros = n => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+
+  function parsePrice(s) {
+    s = s.replace(/[€\s]/g, "");
+    if (!s) return null;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");   // 1.299 son mil doscientos noventa y nueve
+    return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+  }
+
+  function guessSavedType() {
+    const sel = $("savedTypeIn");
+    if (sel.dataset.touched) return;
+    const v = $("savedTextIn").value;
+    sel.value = /https?:\/\//i.test(v) ? "enlace" : /\d\s*€|€\s*\d/.test(v) ? "precio" : "nota";
+    onSavedType();
+  }
+  function onSavedType() {
+    const c = $("savedTypeIn").value;
+    $("savedWeeks").style.display = ["medicacion", "visita", "nota"].includes(c) ? "grid" : "none";
+  }
+
+  function loadImage(file) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error("no se puede leer esa imagen")); };
+      img.src = url;
+    });
+  }
+  function toJpeg(img, side, q) {
+    const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  }
+  // Baja tamaño y calidad hasta entrar en "max" caracteres.
+  function shrink(img, sizes, max) {
+    for (const [side, q] of sizes) {
+      const s = toJpeg(img, side, q);
+      if (s.length < max) return s;
+    }
+    throw new Error("la foto pesa demasiado");
+  }
+  const b64 = url => url.slice(url.indexOf(",") + 1);
+  const readB64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(b64(r.result)); r.onerror = () => no(new Error("no se puede leer el archivo")); r.readAsDataURL(file); });
+  const MAX_FILE = 35 * 1024 * 1024;
+
+  async function addSaved() {
+    const text = $("savedTextIn").value.trim();
+    const file = $("savedPhotoIn").files[0];
+    if (!text && !file) return showToast("Escribe algo o elige una foto");
+    const isVideo = file && file.type.startsWith("video/");
+    if (file && !isVideo && !file.type.startsWith("image/")) return showToast("Solo fotos o videos");
+    if (file && file.size > MAX_FILE) return showToast("Pesa más de 35 MB: súbelo a Drive y pega el enlace");
+    const precio = parsePrice($("savedPriceIn").value);
+    if (Number.isNaN(precio)) return showToast("El precio no se entiende. Ej: 129,90");
+    const clase = file && !$("savedTypeIn").dataset.touched ? "recuerdo" : $("savedTypeIn").value;
+    const showWeeks = $("savedWeeks").style.display !== "none";
+    const d = showWeeks ? parseInt($("savedFromIn").value) || null : null, h = showWeeks ? parseInt($("savedToIn").value) || null : null;
+    if (d && h && d > h) return showToast("La semana final es anterior a la inicial");
+    const item = { id: newId("g"), clase, text: text || (isVideo ? "Video" : "Foto"), precio, semDesde: d, semHasta: h, fecha: $("savedDateIn").value || getTodayKey(), orden: -Date.now() };
+    const btn = $("savedBtn");
+    if (file) {
+      btn.disabled = true;
+      btn.textContent = "Subiendo a Drive...";
+      try {
+        let vista = null;
+        if (!isVideo) {
+          const img = await loadImage(file);
+          item.mini = shrink(img, [[240, .6], [200, .5], [140, .4]], 24000);
+          vista = b64(shrink(img, [[1600, .82], [1600, .7], [1280, .7], [1024, .65], [800, .6]], 900000));
+        }
+        const r = await api({ op: "subir", nombre: item.fecha + " " + file.name, mime: file.type, datos: await readB64(file), vista });
+        if (!r.ok) throw new Error(r.error);
+        item.archivo = r.archivo;
+        if (r.vista) item.vista = r.vista;
+        if (isVideo) item.video = true;
+      } catch (e) {
+        return showToast(e instanceof TypeError ? "Sin conexión con Drive: la foto o el video no se subió" : "No se pudo subir: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar";
+      }
+    }
+    addItem("saved", item);
+    ["savedTextIn", "savedPriceIn", "savedFromIn", "savedToIn", "savedDateIn", "savedPhotoIn"].forEach(i => $(i).value = "");
+    delete $("savedTypeIn").dataset.touched;
+    $("savedTypeIn").value = "nota";
+    onSavedType();
+    showToast("Guardado");
+  }
+
+  // Convierte en enlace solo las direcciones http(s); el resto queda como texto escapado.
+  function linkify(text) {
+    return String(text).split(/(https?:\/\/[^\s<>"']+)/i).map((p, i) => {
+      if (i % 2 === 0) return esc(p);
+      let host = p;
+      try { host = new URL(p).hostname.replace(/^www\./, ""); } catch (e) { return esc(p); }
+      return `<a href="${esc(p)}" target="_blank" rel="noopener noreferrer">Abrir en ${esc(host)}</a>`;
+    }).join("");
+  }
+
+  function renderSaved() {
+    $("savedFilters").innerHTML = [["ALL", "Todo"], ...Object.entries(SAVED_TYPES).map(([k, v]) => [k, `${v.icon} ${v.label}`])].map(([k, l]) =>
+      `<button class="chip ${currentSavedFilter === k ? 'active' : ''}" onclick="setSavedFilter('${k}')">${l}</button>`).join("");
+    const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const q = norm($("savedSearch").value.trim());
+    const list = appState.saved.filter(x => (currentSavedFilter === "ALL" || x.clase === currentSavedFilter) && (!q || norm(x.text).includes(q)));
+    const prices = list.filter(x => typeof x.precio === "number");
+    $("savedTotal").textContent = prices.length > 1 ? `${prices.length} precios: de ${euros(Math.min(...prices.map(x => x.precio)))} a ${euros(Math.max(...prices.map(x => x.precio)))}, suma ${euros(prices.reduce((a, x) => a + x.precio, 0))}` : "";
+    $("savedList").innerHTML = list.length ? list.map(x => `
+      <div class="note-card">
+        <div class="note-top">
+          <span><strong>${SAVED_TYPES[x.clase]?.icon || ""} ${esc(SAVED_TYPES[x.clase]?.label || x.clase)}</strong> • ${esc(x.por)}</span>
+          <span>${esc(fmtDay(x.fecha))} <button class="del-btn" onclick="deleteSaved('${esc(x.id)}')">✕</button></span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          ${x.mini ? `<img class="saved-thumb" src="${esc(x.mini)}" alt="Foto guardada" onclick="openPhoto('${esc(x.id)}')">` : ""}
+          <div style="min-width:0; overflow-wrap:anywhere;">
+            <div style="font-size:0.86rem; white-space:pre-line;">${linkify(x.text)}</div>
+            ${typeof x.precio === "number" ? `<div style="font-weight:800; color:var(--accent);">${euros(x.precio)}</div>` : ""}
+            ${/^[\w-]+$/.test(x.archivo || "") ? `<div style="font-size:0.8rem;"><a href="https://drive.google.com/file/d/${x.archivo}/view" target="_blank" rel="noopener noreferrer">${x.video ? "Ver video en Drive" : "Original en Drive"}</a></div>` : ""}
+            ${weeksText(x) ? `<div class="check-meta">${weeksText(x)}</div>` : ""}
+          </div>
+        </div>
+      </div>`).join("") : `<div style="font-size:0.83rem; color:var(--muted);">${appState.saved.length ? "Nada con ese filtro." : "Todavía no hay nada guardado."}</div>`;
+  }
+  function setSavedFilter(k) { currentSavedFilter = k; renderSaved(); }
+  function deleteSaved(id) {
+    const x = appState.saved.find(s => s.id === id);
+    if (!x || !confirm("¿Borrar esto para los dos?")) return;
+    removeItem(id);
+  }
+  async function openPhoto(id) {
+    const x = appState.saved.find(s => s.id === id);
+    $("photoImg").src = x.mini;
+    $("photoView").style.display = "flex";
+    if (!x.vista) return;
+    try {
+      const r = await api({ op: "ver", vista: x.vista });
+      if (r.ok) $("photoImg").src = "data:image/jpeg;base64," + r.datos;
+      else showToast("La foto ya no está en Drive");
+    } catch (e) { showToast("Sin conexión: se ve la miniatura"); }
+  }
+
+  function renderUpcomingSummary() {
+    const pending = appState.appointments.filter(a => !a.done).slice(0, 2);
+    if (!pending.length) {
+      document.getElementById("upcomingSummary").innerHTML = `<div style="font-size:0.84rem; color:var(--accent);">¡Todas las citas marcadas como completadas!</div>`;
+      return;
+    }
+    document.getElementById("upcomingSummary").innerHTML = pending.map(a => `
+      <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+        <div style="font-weight:700; font-size:0.86rem;">${esc(a.title)}</div>
+        <div style="font-size:0.76rem; color:var(--primary-dark); font-weight:600;">📆 ${esc(a.window)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderAppointments() {
+    const container = document.getElementById("appointmentsList");
+    container.innerHTML = appState.appointments.map(a => {
+      const isOpen = !!openApptIds[a.id];
+      return `
+        <div class="appt-card ${a.done ? 'completed' : 'upcoming'}">
+          <div class="appt-header" onclick="toggleApptCard('${a.id}')">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div class="check-box" style="${a.done ? 'background:var(--accent);border-color:var(--accent);' : ''}" onclick="event.stopPropagation(); toggleApptDone('${a.id}')">
+                ${a.done ? '✓' : ''}
+              </div>
+              <div>
+                <div style="font-weight:700; font-size:0.9rem; ${a.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">${esc(a.title)}</div>
+                <div style="font-size:0.75rem; color:var(--primary-dark); font-weight:600;">${esc(a.window || a.date)}</div>
+              </div>
+            </div>
+            <span style="font-size:0.85rem; color:var(--muted);">${isOpen ? '▲' : '▼'}</span>
+          </div>
+
+          <div class="appt-details ${isOpen ? 'open' : ''}">
+            <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">${esc(a.summary)}</p>
+            <div class="field-grid">
+              <div>
+                <label class="mini-label">Fecha exacta cita</label>
+                <input type="date" value="${esc(a.date)}" onchange="updateApptField('${a.id}', 'date', this.value)">
+              </div>
+              <div>
+                <label class="mini-label">${esc(a.metrics?.f1Label || 'Dato 1')}</label>
+                <input type="text" value="${esc(a.metrics?.f1)}" placeholder="Anotar valor..." onchange="updateApptMetric('${a.id}', 'f1', this.value)">
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="mini-label">${esc(a.metrics?.f2Label || 'Dato 2')}</label>
+              <input type="text" value="${esc(a.metrics?.f2)}" placeholder="Anotar resultado..." onchange="updateApptMetric('${a.id}', 'f2', this.value)">
+            </div>
+            <div>
+              <label class="mini-label">Notas / Conclusiones del médico</label>
+              <textarea rows="2" placeholder="Escribe aquí lo que os digan en la ecografía..." onchange="updateApptField('${a.id}', 'notes', this.value)">${esc(a.notes)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleApptCard(id) { openApptIds[id] = !openApptIds[id]; renderAppointments(); }
+
+  const editingAppt = () => $("appointmentsList").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  // Si llega un cambio del otro mientras se escribe en una ficha, se espera a salir del campo.
+  function renderAppointmentsSafe() {
+    if (editingAppt()) { apptRenderPending = true; return; }
+    apptRenderPending = false;
+    renderAppointments();
+  }
+
+  function toggleApptDone(id) {
+    const a = appState.appointments.find(x => x.id === id);
+    if (a) patchItem(id, { done: !a.done });
+  }
+  function updateApptField(id, field, val) { patchItem(id, { [field]: val }); showToast("Ficha actualizada"); }
+  function updateApptMetric(id, key, val) { patchItem(id, { ["metrics." + key]: val }); showToast("Dato médico guardado"); }
+
+  function addAppointment() {
+    const title = $("apptTitleIn").value.trim(), date = $("apptDateIn").value, desc = $("apptDescIn").value.trim();
+    if (!title) return showToast("Escribe un título para la cita");
+    addItem("appointments", {
+      id: newId("ap"), title, window: date ? fmtDay(date) : "Fecha por definir", date, done: false, summary: desc,
+      metrics: { f1Label: "Medida / Peso", f1: "", f2Label: "Observación", f2: "" }, notes: "", orden: Date.now()
+    });
+    ["apptTitleIn", "apptDateIn", "apptDescIn"].forEach(i => $(i).value = "");
+    toggleForm("newApptForm");
+    showToast("Cita añadida");
+  }
+
+  function renderShopping() {
+    const total = appState.shopping.length;
+    const bought = appState.shopping.filter(x => x.bought).length;
+    document.getElementById("shopStats").textContent = `${bought} de ${total} conseguidos (${Math.round((bought/Math.max(1,total))*100)}%)`;
+
+    const cats = ["ALL", "Descanso", "Paseo", "Ropa", "Higiene", "Lactancia", "Hospital"];
+    document.getElementById("shopFilters").innerHTML = cats.map(c => `
+      <button class="chip ${currentShopFilter === c ? 'active' : ''}" onclick="setShopFilter('${c}')">${c === 'ALL' ? 'Todos' : c}</button>
+    `).join("");
+
+    const filtered = appState.shopping.filter(item => currentShopFilter === "ALL" || item.cat === currentShopFilter);
+    const prioMap = {
+      essential: '<span class="pill pill-essential">Imprescindible</span>',
+      useful: '<span class="pill pill-useful">Muy útil</span>',
+      optional: '<span class="pill pill-optional">Opcional</span>'
+    };
+
+    document.getElementById("shoppingList").innerHTML = filtered.map(item => `
+      <div class="check-item ${item.bought ? 'checked' : ''}">
+        <div class="check-box" onclick="toggleShopBought('${item.id}')">${item.bought ? '✓' : ''}</div>
+        <div class="check-body" onclick="toggleShopBought('${item.id}')">
+          <div class="check-title">${esc(item.name)} ${prioMap[item.prio] || ''}</div>
+          <div class="check-meta"><strong>${esc(item.cat)}</strong>${item.note ? ' • ' + esc(item.note) : ''}</div>
+        </div>
+        <button class="del-btn" onclick="deleteShopItem('${item.id}')" title="Eliminar">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function setShopFilter(cat) { currentShopFilter = cat; renderShopping(); }
+
+  function toggleShopBought(id) {
+    const item = appState.shopping.find(x => x.id === id);
+    if (item) patchItem(id, { bought: !item.bought });
+  }
+  function addShopItem() {
+    const name = $("shopNameIn").value.trim();
+    if (!name) return showToast("Escribe el nombre del artículo");
+    addItem("shopping", { id: newId("s"), cat: $("shopCatIn").value, name, prio: $("shopPrioIn").value, bought: false, note: $("shopNoteIn").value.trim(), orden: -Date.now() });
+    $("shopNameIn").value = $("shopNoteIn").value = "";
+    toggleForm("newShopForm");
+    showToast("Artículo añadido");
+  }
+  function deleteShopItem(id) { removeItem(id); }
+
+  function renderChecklist() {
+    const stageNames = { "1T": "1er Trimestre", "2T": "2º Trimestre", "3T": "3er Trimestre", "Parto": "Trámites España" };
+    const filtered = appState.tasks.filter(t => currentTaskFilter === "ALL" || t.stage === currentTaskFilter);
+    document.getElementById("checklistContainer").innerHTML = filtered.map(t => `
+      <div class="check-item ${t.done ? 'checked' : ''}">
+        <div class="check-box" onclick="toggleTaskDone('${t.id}')">${t.done ? '✓' : ''}</div>
+        <div class="check-body" onclick="toggleTaskDone('${t.id}')">
+          <div class="check-title">${esc(t.text)}</div>
+          <div class="check-meta">${stageNames[t.stage] || t.stage}</div>
+        </div>
+        <button class="del-btn" onclick="deleteTask('${t.id}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function setTaskFilter(stage, btn) {
+    currentTaskFilter = stage;
+    document.querySelectorAll("#taskFilters .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderChecklist();
+  }
+
+  function toggleTaskDone(id) {
+    const t = appState.tasks.find(x => x.id === id);
+    if (t) patchItem(id, { done: !t.done });
+  }
+  function addCheckTask() {
+    const text = $("taskTextIn").value.trim();
+    if (!text) return showToast("Escribe la tarea");
+    addItem("tasks", { id: newId("t"), stage: $("taskStageIn").value, text, done: false, orden: -Date.now() });
+    $("taskTextIn").value = "";
+    toggleForm("newTaskForm");
+    showToast("Tarea agregada");
+  }
+  function deleteTask(id) { removeItem(id); }
+
+  function renderFoods() {
+    const q = (document.getElementById("foodSearch").value || "").toLowerCase().trim();
+    const list = FOOD_DB.filter(f => !q || f.name.toLowerCase().includes(q) || f.tip.toLowerCase().includes(q));
+    document.getElementById("foodList").innerHTML = list.map(f => `
+      <div class="food-item">
+        <div>
+          <div style="font-weight:700; font-size:0.85rem;">${f.name}</div>
+          <div style="font-size:0.76rem; color:var(--muted);">${f.tip}</div>
+        </div>
+        <span class="pill status-${f.status}" style="white-space:nowrap;">${f.label}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderNotes() {
+    const list = document.getElementById("notesList");
+    if (!appState.notes.length) {
+      list.innerHTML = `<div style="font-size:0.83rem; color:var(--muted);">Aún no hay notas guardadas.</div>`;
+      return;
+    }
+    list.innerHTML = appState.notes.map(n => `
+      <div class="note-card">
+        <div class="note-top">
+          <span><strong>${esc(n.tag)}</strong> • ${esc(n.author)}</span>
+          <span>${esc(n.date)} <button class="del-btn" onclick="deleteNote('${n.id}')">✕</button></span>
+        </div>
+        <div style="font-size:0.86rem; white-space:pre-line;">${esc(n.text)}</div>
+      </div>
+    `).join("");
+  }
+
+  function addNote() {
+    const text = $("noteTextIn").value.trim();
+    if (!text) return showToast("Escribe algo en la nota");
+    addItem("notes", { id: newId("n"), date: fmtDay(getTodayKey()), author: $("noteAuthorIn").value, tag: $("noteTagIn").value, text, orden: -Date.now() });
+    $("noteTextIn").value = "";
+    showToast("Nota guardada");
+  }
+  function deleteNote(id) { removeItem(id); }
+
+  function copyMedicalSummary() {
+    if (!cfgFechas) return;
+    const g = calcGestation();
+    const questions = appState.notes.filter(n => n.tag.includes("Pregunta")).map(n => `- ${n.text}`).join("\n");
+    const txt = `RESUMEN EMBARAZO\n• FUR real: ${fmtDay(cfgFechas.fumReal)} (Ciclos regulares ${cfgFechas.ciclo} días)\n• Edad gestacional actual: ${g.weeks} semanas + ${g.days} días\n• FPP ajustada: ${fmtDay(cfgFechas.fpp)}\n\nPREGUNTAS PARA CONSULTA:\n${questions || "- Sin preguntas pendientes"}`;
+    navigator.clipboard.writeText(txt).then(() => showToast("Resumen copiado al portapapeles"));
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    if (btn) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+  }
+
+  function toggleForm(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === "none" ? "block" : "none";
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderBabyWeek();
+    renderDaily();
+    renderUpcomingSummary();
+    renderAppointmentsSafe();
+    renderShopping();
+    renderChecklist();
+    renderFoods();
+    renderNotes();
+    renderSaved();
+  }
+
+  (async function init() {
+    $("loginWho").value = who();
+    $("noteAuthorIn").value = who();
+    onSavedType();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    $("appointmentsList").addEventListener("focusout", () => setTimeout(() => { if (apptRenderPending) renderAppointmentsSafe(); }, 0));
+    if (!window.API_URL) { renderAll(); $("loginBtn").disabled = true; return askLogin("Falta pegar en config.js la dirección del .gs."); }
+    // Dos pestañas a la vez se pisarían la cola: la segunda espera.
+    if (navigator.locks) {
+      const wait = setTimeout(() => setSyncStatus("offline", "Abierta en otra pestaña"), 1500);
+      await new Promise(ok => navigator.locks.request("embarazo", () => { ok(); return new Promise(() => {}); }));
+      clearTimeout(wait);
+    }
+    movil = (await kv.get("movil")) || { id: newId("m"), n: 0 };
+    base = (await kv.get("base")) || base;
+    cola = (await kv.get("cola")) || [];
+    clave = (await kv.get("clave")) || null;
+    if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+    rebuild();
+    renderAll();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return clearTimeout(pollTimer);
+      lastActivity = Date.now();
+      if (cfgFechas) { renderHeader(); renderDaily(); }
+      sync();
+    });
+    window.addEventListener("online", () => sync());
+    ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+    if (!clave) return askLogin();
+    started = true;
+    sync();
+  })();
+</script>
+</body>
+</html>
