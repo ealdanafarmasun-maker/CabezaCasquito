@@ -122,7 +122,12 @@
 
     .week-nav { display: flex; align-items: center; gap: 6px; }
     .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
-    .baby-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary-dark); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
+    .baby-img { display: block; width: 100%; max-width: 340px; max-height: 240px; object-fit: contain; margin: 0 auto; border-radius: 12px; }
+    .baby-img.chica { max-width: 180px; }
+    .baby-label { text-align: center; font-size: 0.76rem; color: var(--muted); margin: 4px 0 10px; }
+    .fruit-img { width: 52px; height: 52px; border-radius: 10px; background: #fff; }
+    .baby-src { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+    .baby-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--primary-light); color: var(--primary-dark); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
 
     .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .supp-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
@@ -130,8 +135,6 @@
 
     .water-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
     .water-cups { display: flex; gap: 5px; flex-wrap: wrap; }
-    .cup { width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid #B8D8E8; background: #F4FAFD; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .cup.filled { background: #3B82F6; border-color: #2563EB; color: #fff; }
 
     .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .check-item:last-child { border-bottom: none; padding-bottom: 2px; }
@@ -188,6 +191,9 @@
     .toast.show { transform: translateX(-50%) translateY(0); }
     .del-btn { background: none; border: none; color: #B9A9AF; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
     .del-btn:hover { color: var(--danger); }
+    .glass { width: 34px; height: 42px; padding: 0; border: 2px solid #3B82F6; border-top-width: 1px; border-radius: 3px 3px 9px 9px; background: #fff; color: #2563EB; font: 700 0.95rem inherit; font-family: inherit; cursor: pointer; }
+    .glass.filled { background: #3B82F6; color: #fff; }
+    .hero-btn { margin-top: 6px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; font-weight: 700; font-family: inherit; cursor: pointer; }
     .saved-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; cursor: pointer; flex: none; }
     .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px; }
     #loginView { background: var(--bg); }
@@ -213,6 +219,7 @@
       <div class="hero-sub" id="trimesterLabel">&nbsp;</div>
       <div class="hero-week" id="heroWeekText">…</div>
       <div class="hero-sub" id="heroLmpSub">&nbsp;</div>
+      <button class="hero-btn" onclick="openDating()">Actualizar semanas</button>
     </div>
     <div class="hero-right">
       <div class="hero-sub">Fecha Probable Parto</div>
@@ -258,8 +265,21 @@
         <span id="todayDateStr" style="font-size:0.75rem; color:var(--muted);"></span>
       </div>
       <div class="supp-grid" id="suppGrid"></div>
+      <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="toggleForm('suppForm')">Editar lista</button>
+      <div id="suppForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-top:8px; border:1px solid var(--border);">
+        <div id="suppList" style="margin-bottom:10px;"></div>
+        <div class="field-grid">
+          <div><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn"></div>
+          <div><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" placeholder="La que os indicaron"></div>
+          <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
+          <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
+        </div>
+        <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" id="suppSaveBtn" onclick="saveSupp()">Agregar</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSupp()">Limpiar</button>
+      </div>
       <div class="water-row">
-        <span style="font-size:0.82rem; font-weight:600;">💧 Agua (meta 2L):</span>
+        <div style="font-size:0.82rem;"><strong style="font-weight:600;">💧 Agua: meta 2 l</strong><div id="waterTotal"></div><div style="color:var(--muted); font-size:0.74rem;">Cada vaso, 400 ml</div></div>
         <div class="water-cups" id="waterCups"></div>
       </div>
     </div>
@@ -280,6 +300,24 @@
 
   <!-- TAB 2: ECOGRAFÍAS Y CITAS -->
   <section id="tab-citas" class="tab-panel">
+    <div class="card" id="datingCard">
+      <h2 class="card-title">📏 Semanas que os dijeron</h2>
+      <p style="font-size:0.79rem; color:var(--muted); margin:6px 0 10px;">Anota lo que os diga la matrona o la ecografía. La app rehace las semanas, la FPP y las fechas de los controles.</p>
+      <div class="field-grid">
+        <div><label class="mini-label" for="datDateIn">Cuándo os lo dijeron</label><input type="date" id="datDateIn" oninput="renderDatingPreview()"></div>
+        <div><label class="mini-label" for="datSourceIn">Quién lo dijo</label><select id="datSourceIn"><option>Matrona</option><option>Ecografía</option><option>Médico</option></select></div>
+      </div>
+      <div style="margin-bottom:8px;"><label class="mini-label" for="datModeIn">Qué os dieron</label><select id="datModeIn" onchange="renderDatingPreview()"><option value="semanas">Semanas y días</option><option value="fpp">Fecha probable de parto</option></select></div>
+      <div class="field-grid" id="datWeeksBox">
+        <div><label class="mini-label" for="datWeeksIn">Semanas</label><input type="number" inputmode="numeric" min="4" max="42" id="datWeeksIn" oninput="renderDatingPreview()"></div>
+        <div><label class="mini-label" for="datDaysIn">Días</label><input type="number" inputmode="numeric" min="0" max="6" id="datDaysIn" oninput="renderDatingPreview()"></div>
+      </div>
+      <div id="datDueBox" style="display:none; margin-bottom:8px;"><label class="mini-label" for="datDueIn">Fecha probable de parto</label><input type="date" id="datDueIn" oninput="renderDatingPreview()"></div>
+      <div id="datPreview" style="font-size:0.8rem; font-weight:600; color:var(--accent); min-height:1.3em; margin-bottom:8px;"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="addDating()">Actualizar semanas</button>
+      <div id="datList" style="margin-top:10px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">🩺 Ecografías, Analíticas y Citas</h2>
@@ -527,33 +565,34 @@
 </nav>
 
 <script src="config.js"></script>
+<script src="imagenes.js"></script>
 <script>
   const WEEKLY_GUIDE = {
-    4: { size: "Semilla de amapola (1 mm)", title: "Implantación completada", desc: "El blastocisto ya está implantado en el endometrio y produce hCG. Empieza a formarse el saco vitelino que nutrirá al embrión las primeras semanas." },
-    5: { size: "Semilla de sésamo (2–3 mm)", title: "Inicio del tubo neural y latido primitivo", desc: "Semana clave: el tubo neural (cerebro y médula espinal) comienza a cerrarse. Un pequeño tubo cardíaco empieza a contraerse. Imprescindible ácido fólico 400 µg + yodo 200 µg diarios." },
-    6: { size: "Lenteja (5–6 mm)", title: "Latido cardíaco visible en ecografía", desc: "El corazón late a 100–120 lpm y ya suele verse por ecografía transvaginal. Se esbozan los brotes de brazos y piernas. Pueden aparecer náuseas o mayor olfato." },
-    7: { size: "Arándano (10 mm)", title: "Desarrollo cerebral rápido", desc: "Se forman los hemisferios cerebrales, los cristalinos de los ojos y las fosas nasales. El cordón umbilical ya transporta oxígeno y nutrientes." },
-    8: { size: "Frambuesa (16 mm)", title: "Dedos palmeados y movimientos", desc: "El embrión empieza a moverse aunque aún no se note. Se forman los codos, muñecas y los párpados." },
-    9: { size: "Aceituna (2,3 cm)", title: "Fin de la etapa embrionaria", desc: "Todos los órganos esenciales están ya esbozados. Desaparece la cola embrionaria y el corazón tiene 4 cavidades." },
-    10: { size: "Fresa (3,1 cm)", title: "Comienza la etapa fetal", desc: "A partir de esta semana se llama oficialmente feto. Sus riñones empiezan a producir orina y sus uñas comienzan a crecer." },
-    11: { size: "Higo (4,1 cm)", title: "Ventana para la Ecografía del 1er Trimestre", desc: "Entre esta semana y la 13+6 se realiza la ecografía de cribado combinado y medición CRL para confirmar la fecha probable de parto." },
-    12: { size: "Lima (5,4 cm)", title: "Reflejos activos y placenta funcional", desc: "La placenta asume el control hormonal, por lo que suelen remitir las náuseas y el cansancio extremo del primer trimestre." },
-    13: { size: "Vaina de guisante (7,4 cm)", title: "Fin del primer trimestre", desc: "Ya tiene huellas dactilares únicas. El riesgo de pérdida gestacional cae drásticamente a partir de aquí." },
-    14: { size: "Limón (8,7 cm)", title: "Bienvenido al 2º trimestre", desc: "Empieza a hacer gestos faciales, fruncir el ceño y chuparse el pulgar. Suele ser la etapa de mayor energía materna." },
-    15: { size: "Manzana (10 cm)", title: "Percibe la luz", desc: "Aunque mantiene los párpados cerrados, es sensible a la luz intensa a través del abdomen." },
-    16: { size: "Aguacate (11,6 cm)", title: "Esqueleto en osificación", desc: "Sus huesos retienen más calcio cada día y los músculos de la espalda ganan fuerza." },
-    17: { size: "Pera (13 cm)", title: "Tejido adiposo y audición", desc: "Comienza a acumular grasa parda para regular su temperatura tras nacer y empieza a oír los latidos maternos." },
-    18: { size: "Pimiento (14,2 cm)", title: "Primeras pataditas ('mariposas')", desc: "En madres con embarazos previos suelen notarse ya sus primeros movimientos suaves." },
-    19: { size: "Mango (15,3 cm)", title: "Vérnix caseosa protectora", desc: "Su piel se cubre de una capa grasa blanca (vérnix) que la protege dentro del líquido amniótico." },
-    20: { size: "Plátano (25 cm total)", title: "Ecografía Morfológica (Ecuador)", desc: "Mitad del embarazo. Se revisa toda su anatomía órgano por órgano y se suele confirmar el sexo con seguridad." },
-    24: { size: "Mazorca de maíz (30 cm)", title: "Viabilidad fetal y Test de O'Sullivan", desc: "Sus pulmones producen surfactante. Entre las semanas 24 y 28 se realiza la prueba de glucosa (O'Sullivan)." },
-    28: { size: "Berenjena (37 cm)", title: "Inicio del 3er trimestre", desc: "Abre y cierra los ojos, tiene ciclos de sueño REM y reconoce perfectamente las voces de mamá y papá." },
-    32: { size: "Calabaza mediana (42 cm)", title: "Ecografía del 3er trimestre", desc: "Gana unos 200 g por semana y suele colocarse cabeza abajo (posición cefálica)." },
-    36: { size: "Lechuga romana (47 cm)", title: "Cultivo Estreptococo y recta final", desc: "Sus pulmones están prácticamente maduros. Conviene tener lista la bolsa del hospital." },
-    37: { size: "Acelga (48,6 cm)", title: "¡Embarazo a término!", desc: "Desde esta semana el bebé se considera maduro y listo para nacer en cualquier momento." },
-    38: { size: "Puerro (49,8 cm)", title: "Preparando el nacimiento", desc: "Va perdiendo el lanugo y acumulando reservas energéticas para los primeros días de lactancia." },
-    39: { size: "Sandía pequeña (50,7 cm)", title: "A término completo", desc: "Todos sus sistemas están listos. Controlar movimientos fetales diarios y señales de parto." },
-    40: { size: "Calabaza grande (51,2 cm)", title: "Fecha Probable de Parto", desc: "Si no se ha desencadenado el parto espontáneamente, se inician controles en monitores cada 48–72 h." }
+    4: { title: "Implantación completada", desc: "El blastocisto ya está implantado en el endometrio y produce hCG. Empieza a formarse el saco vitelino que nutrirá al embrión las primeras semanas." },
+    5: { title: "Inicio del tubo neural y latido primitivo", desc: "El tubo neural (cerebro y médula espinal) comienza a cerrarse. Un pequeño tubo cardíaco empieza a contraerse. Consulta con la matrona o el médico el ácido fólico y si hace falta yodo." },
+    6: { title: "Latido cardíaco visible en ecografía", desc: "El corazón late a 100–120 lpm y ya suele verse por ecografía transvaginal. Se esbozan los brotes de brazos y piernas. Pueden aparecer náuseas o mayor olfato." },
+    7: { title: "Desarrollo cerebral rápido", desc: "Se forman los hemisferios cerebrales, los cristalinos de los ojos y las fosas nasales. El cordón umbilical ya transporta oxígeno y nutrientes." },
+    8: { title: "Dedos palmeados y movimientos", desc: "El embrión empieza a moverse aunque aún no se note. Se forman los codos, muñecas y los párpados." },
+    9: { title: "Fin de la etapa embrionaria", desc: "Todos los órganos esenciales están ya esbozados. Desaparece la cola embrionaria y el corazón tiene 4 cavidades." },
+    10: { title: "Comienza la etapa fetal", desc: "A partir de esta semana se llama oficialmente feto. Sus riñones empiezan a producir orina y sus uñas comienzan a crecer." },
+    11: { title: "Ventana para la Ecografía del 1er Trimestre", desc: "Entre esta semana y la 13+6 se realiza la ecografía de cribado combinado y medición CRL para confirmar la fecha probable de parto." },
+    12: { title: "Reflejos activos y placenta funcional", desc: "La placenta asume el control hormonal, por lo que suelen remitir las náuseas y el cansancio extremo del primer trimestre." },
+    13: { title: "Fin del primer trimestre", desc: "Ya tiene huellas dactilares únicas. El riesgo de pérdida gestacional cae drásticamente a partir de aquí." },
+    14: { title: "Bienvenido al 2º trimestre", desc: "Empieza a hacer gestos faciales, fruncir el ceño y chuparse el pulgar. Suele ser la etapa de mayor energía materna." },
+    15: { title: "Percibe la luz", desc: "Aunque mantiene los párpados cerrados, es sensible a la luz intensa a través del abdomen." },
+    16: { title: "Esqueleto en osificación", desc: "Sus huesos retienen más calcio cada día y los músculos de la espalda ganan fuerza." },
+    17: { title: "Tejido adiposo y audición", desc: "Comienza a acumular grasa parda para regular su temperatura tras nacer y empieza a oír los latidos maternos." },
+    18: { title: "Primeras pataditas ('mariposas')", desc: "En madres con embarazos previos suelen notarse ya sus primeros movimientos suaves." },
+    19: { title: "Vérnix caseosa protectora", desc: "Su piel se cubre de una capa grasa blanca (vérnix) que la protege dentro del líquido amniótico." },
+    20: { title: "Ecografía Morfológica (Ecuador)", desc: "Mitad del embarazo. Se revisa toda su anatomía órgano por órgano y se suele confirmar el sexo con seguridad." },
+    24: { title: "Viabilidad fetal y Test de O'Sullivan", desc: "Sus pulmones producen surfactante. Entre las semanas 24 y 28 se realiza la prueba de glucosa (O'Sullivan)." },
+    28: { title: "Inicio del 3er trimestre", desc: "Abre y cierra los ojos, tiene ciclos de sueño REM y reconoce perfectamente las voces de mamá y papá." },
+    32: { title: "Ecografía del 3er trimestre", desc: "Gana unos 200 g por semana y suele colocarse cabeza abajo (posición cefálica)." },
+    36: { title: "Cultivo Estreptococo y recta final", desc: "Sus pulmones están prácticamente maduros. Conviene tener lista la bolsa del hospital." },
+    37: { title: "¡Embarazo a término!", desc: "Desde esta semana el bebé se considera maduro y listo para nacer en cualquier momento." },
+    38: { title: "Preparando el nacimiento", desc: "Va perdiendo el lanugo y acumulando reservas energéticas para los primeros días de lactancia." },
+    39: { title: "A término completo", desc: "Todos sus sistemas están listos. Controlar movimientos fetales diarios y señales de parto." },
+    40: { title: "Fecha Probable de Parto", desc: "Si no se ha desencadenado el parto espontáneamente, se inician controles en monitores cada 48–72 h." }
   };
 
   const FOOD_DB = [
@@ -572,16 +611,20 @@
   ];
 
   const LOCAL_WHO = "embarazo_quien";
-  const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved"];
+  const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved", "fechado", "supp"];
+
+  const SUMMARY_AP1 = "Apertura de la cartilla de embarazo y analítica de sangre y orina (TSH, toxoplasma, grupo sanguíneo). Consultar la dosis de ácido fólico y si hace falta yodo u otro suplemento.";
+  const TASK_T1 = "Consultar con la matrona o el médico la dosis de ácido fólico y si hace falta yodo u otro suplemento";
+  const SUPP_FOLIC = { name: "Ácido fólico", dose: "", semDesde: 4, semHasta: null, quien: "", clave: "folic", orden: 1 };
 
   let cfgFechas = null;   // documento "config": llega de la base, no está escrito en este archivo
-  let appState = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [] };
+  let appState = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [], fechado: [], supp: [] };
   let viewWeek = 5, weekReady = false;
   let currentShopFilter = "ALL";
   let currentTaskFilter = "ALL";
   let currentSavedFilter = "ALL";
   let openApptIds = {};
-  let serverSeen = false, apptRenderPending = false;
+  let serverSeen = false, apptRenderPending = false, apptChanging = false;
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -678,13 +721,18 @@
         docs[c.id] = d;
       }
     });
-    const next = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [] };
-    cfgFechas = docs.config || null;
+    const next = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [], fechado: [], supp: [] };
     Object.values(docs).forEach(x => {
       if (x.tipo === "daily") next.daily[x.dia] = x;
       else if (DATA_TYPES.includes(x.tipo)) next[x.tipo].push(x);
     });
     DATA_TYPES.forEach(k => next[k].sort((a, b) => (a.orden || 0) - (b.orden || 0)));
+    // Manda el dato más reciente. Si se borra, vuelve a mandar la anterior.
+    next.fechado.sort((a, b) => a.fecha === b.fecha ? a.orden - b.orden : a.fecha < b.fecha ? -1 : 1);
+    const last = next.fechado[next.fechado.length - 1];
+    const before = cfgFechas?.fum;
+    cfgFechas = docs.config ? { ...docs.config, fumInicial: docs.config.fum, ...(last ? datesFrom(last.fum) : {}), segun: last || null } : null;
+    if (before && cfgFechas && before !== cfgFechas.fum) weekReady = false;
     appState = next;
     $("importBox").style.display = started && serverSeen && !cfgFechas ? "block" : "none";
   }
@@ -735,6 +783,7 @@
       serverSeen = true;
       if (r.docs.length || envio.length || fresh) await kv.set({ base, cola });
       if (r.docs.length || envio.length || first) { rebuild(); renderAll(); }
+      upgradeData();
       const other = first || fresh ? [] : r.docs.filter(d => !d.borrado && !mine.has(d.id) && d.por && d.por !== who());
       if (r.rechazados.length) showToast(REJECTED[r.rechazados[0].motivo] || "Un cambio no se pudo guardar");
       else if (other.length) { lastActivity = Date.now(); showToast(`${other[0].por}: ${LABEL(other[0]).slice(0, 60)}${other.length > 1 ? ` (+${other.length - 1})` : ""}`); }
@@ -762,7 +811,7 @@
       const data = JSON.parse(await file.text());
       if (!data.config?.fum || !data.config?.fpp) throw new Error("no tiene las fechas");
       const all = [{ op: "set", id: "config", campos: { ...data.config, tipo: "config" } }];
-      ["appointments", "shopping", "tasks", "notes"].forEach(tipo => (data[tipo] || []).forEach((x, i) => all.push({ op: "set", id: x.id, campos: { ...x, tipo, orden: i + 1 } })));
+      ["appointments", "shopping", "tasks", "notes", "supp"].forEach(tipo => (data[tipo] || []).forEach((x, i) => all.push({ op: "set", id: x.id, campos: { ...x, tipo, orden: i + 1 } })));
       push(all);
       showToast("Datos cargados");
     } catch (e) { showToast("No se pudo importar: " + e.message); }
@@ -808,13 +857,142 @@
     location.reload();
   }
 
+  // ---------- Semanas que dijeron ----------
+  const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+  const datesFrom = fum => ({ fum, fpp: addDays(fum, 280), termino: addDays(fum, 259) });
+  const ageOn = (fum, day) => { const n = dayDiff(parseDay(fum), parseDay(day)); return `${Math.floor(n / 7)} sem + ${n % 7} ${n % 7 === 1 ? "día" : "días"}`; };
+
+  // Semanas de una cita: las que se editaron o, si no, las que trae el texto inicial "(Sem 11–13+6)".
+  function apptWeeks(a) {
+    if (a.sem1 && a.sem2) return [a.sem1, a.sem2];
+    const m = /\(Sem (\d+)–(\d+)/.exec(a.window || "");
+    return m ? [Number(m[1]), Number(m[2])] : ["", ""];
+  }
+
+  function windowText(a) {
+    if (!cfgFechas) return a.window || fmtDay(a.date);
+    if (a.sem1 && a.sem2) return `${fmtDay(addDays(cfgFechas.fum, a.sem1 * 7))} – ${fmtDay(addDays(cfgFechas.fum, a.sem2 * 7 + 6))} (Sem ${a.sem1}–${a.sem2})`;
+    // Las que nadie editó vienen calculadas con la fecha inicial: se corren los mismos días.
+    const m = /^(\d\d\/\d\d\/\d{4}) – (\d\d\/\d\d\/\d{4}) (\(Sem.*)$/.exec(a.window || "");
+    if (!m) return a.window || fmtDay(a.date);
+    const delta = dayDiff(parseDay(cfgFechas.fumInicial), parseDay(cfgFechas.fum));
+    const move = t => fmtDay(addDays(t.split("/").reverse().join("-"), delta));
+    return `${move(m[1])} – ${move(m[2])} ${m[3]}`;
+  }
+  const whenText = a => a.date ? `Cita: ${fmtDay(a.date)}` : windowText(a);
+
+  function updateApptWeeks(id) {
+    const [x, y] = ["w1_", "w2_"].map(p => $(p + id).value);
+    if (!x || !y) return;
+    const a = Number(x), b = Number(y);
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 4 || b > 42) return showToast("Semanas de 4 a 42");
+    if (a > b) return showToast("La semana final es anterior a la inicial");
+    patchItem(id, { sem1: a, sem2: b });
+    showToast("Semanas de la cita actualizadas");
+  }
+
+  // Arreglos únicos para bases ya cargadas. Lo que alguien editó no se toca.
+  // rev 2: la primera visita va en las semanas 10 a 12 y se vacían las fechas de ejemplo, que parecían citas pedidas.
+  // rev 3: en Hoy solo queda lo que toma de verdad; lo demás pasa a "consultar".
+  // rev 4: la minicuna pasa a cuna grande, salvo que ya la hayan comprado o cambiado.
+  function upgradeData() {
+    const rev = cfgFechas?.rev || 0;
+    if (!serverSeen || cola.length || !cfgFechas || rev >= 4) return;
+    const changes = [];
+    const patch = (id, campos) => { if (Object.keys(campos).length) changes.push({ op: "patch", id, campos }); };
+    appState.appointments.filter(a => /^ap\d$/.test(a.id)).forEach(a => {
+      const campos = {};
+      if (rev < 2) {
+        if (a.id === "ap1" && !a.sem1) Object.assign(campos, { sem1: 10, sem2: 12 });
+        if (a.date && !a.done && (!a.por || (a.id === "ap1" && a.date < addDays(cfgFechas.fum, 70)))) campos.date = "";
+      }
+      if (a.id === "ap1" && /receta ácido fólico \+ yodo/.test(a.summary)) campos.summary = SUMMARY_AP1;
+      patch(a.id, campos);
+    });
+    if (appState.tasks.some(t => t.id === "t1" && /yodo 200/.test(t.text))) patch("t1", { text: TASK_T1, done: false });
+    if (rev < 3 && !appState.supp.length) changes.push({ op: "set", id: "sup_folic", campos: { ...SUPP_FOLIC, tipo: "supp" } });
+    if (appState.shopping.some(x => x.id === "s1" && !x.bought && /^Minicuna de colecho/.test(x.name))) patch("s1", S1_NUEVA);
+    push([...changes, { op: "patch", id: "config", campos: { rev: 4 } }]);
+  }
+
+  function readDating() {
+    const fecha = $("datDateIn").value, modo = $("datModeIn").value;
+    if (!fecha) return { error: "Pon la fecha en que os lo dijeron" };
+    if (fecha > getTodayKey()) return { error: "Esa fecha todavía no llegó" };
+    const base = { fecha, modo, fuente: $("datSourceIn").value };
+    let fum;
+    if (modo === "fpp") {
+      const fpp = $("datDueIn").value;
+      if (!fpp) return { error: "Pon la fecha probable de parto" };
+      fum = addDays(fpp, -280);
+      base.dicho = `FPP ${fmtDay(fpp)}`;
+    } else {
+      if ($("datWeeksIn").value === "") return { error: "Pon las semanas que les dijeron" };
+      const w = Number($("datWeeksIn").value), d = Number($("datDaysIn").value || 0);
+      if (!Number.isInteger(w) || !Number.isInteger(d) || w < 4 || w > 42 || d < 0 || d > 6) return { error: "Semanas de 4 a 42 y días de 0 a 6" };
+      fum = addDays(fecha, -(w * 7 + d));
+      base.dicho = `${w} sem + ${d} ${d === 1 ? "día" : "días"}`;
+    }
+    const n = dayDiff(parseDay(fum), new Date());
+    if (n < 0 || n > 310) return { error: "Con esos datos la cuenta no da. Revisa las fechas" };
+    return { item: { ...base, fum } };
+  }
+
+  function renderDatingPreview() {
+    const fpp = $("datModeIn").value === "fpp";
+    $("datWeeksBox").style.display = fpp ? "none" : "grid";
+    $("datDueBox").style.display = fpp ? "block" : "none";
+    const r = readDating();
+    $("datPreview").textContent = r.item ? `Hoy serían ${ageOn(r.item.fum, getTodayKey())}. FPP: ${fmtDay(addDays(r.item.fum, 280))}` : "";
+  }
+
+  function addDating() {
+    if (!cfgFechas) return showToast("Primero carga los datos iniciales");
+    const r = readDating();
+    if (r.error) return showToast(r.error);
+    const diff = Math.abs(dayDiff(parseDay(cfgFechas.fum), parseDay(r.item.fum)));
+    if (diff > 14 && !confirm(`Esto mueve la cuenta ${diff} días. ¿Seguro?`)) return;
+    addItem("fechado", { ...r.item, id: newId("f"), text: `semanas actualizadas (${r.item.dicho} el ${fmtDay(r.item.fecha)})`, orden: Date.now() });
+    ["datWeeksIn", "datDaysIn", "datDueIn"].forEach(i => $(i).value = "");
+    renderDatingPreview();
+    const top = appState.fechado[appState.fechado.length - 1];
+    showToast(top.fum === r.item.fum ? "Semanas actualizadas" : "Guardado. Sigue mandando el dato más reciente");
+  }
+
+  function deleteDating(id) {
+    if (confirm("¿Borrar este dato? La cuenta vuelve a la anterior.")) removeItem(id);
+  }
+
+  function renderDating() {
+    const list = [...appState.fechado].reverse();
+    const rows = list.map((x, i) => `
+      <div class="food-item">
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:0.85rem;">${esc(x.dicho)}${i === 0 ? ' <span class="pill pill-useful">En uso</span>' : ""}</div>
+          <div class="check-meta">${esc(x.fuente)}, ${esc(fmtDay(x.fecha))} • FPP ${fmtDay(addDays(x.fum, 280))} • anotó ${esc(x.por)}</div>
+        </div>
+        <button class="del-btn" onclick="deleteDating('${esc(x.id)}')">✕</button>
+      </div>`);
+    if (cfgFechas) rows.push(`
+      <div class="food-item"><div>
+        <div style="font-weight:700; font-size:0.85rem;">Cálculo inicial${list.length ? "" : ' <span class="pill pill-useful">En uso</span>'}</div>
+        <div class="check-meta">Ajustado a ciclos de ${esc(cfgFechas.ciclo)} días • FPP ${fmtDay(addDays(cfgFechas.fumInicial, 280))}</div>
+      </div></div>`);
+    $("datList").innerHTML = rows.join("");
+  }
+
+  function openDating() {
+    switchTab("citas", document.querySelectorAll(".nav-btn")[1]);
+    $("datingCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   // ---------- Cabecera y semana ----------
   function renderHeader() {
     if (!cfgFechas) return;
     const g = calcGestation();
     const trim = g.weeks < 14 ? "1er Trimestre" : g.weeks < 28 ? "2º Trimestre" : "3er Trimestre";
-    $("trimesterLabel").textContent = `${trim} • Edad real`;
-    $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} días`;
+    $("trimesterLabel").textContent = `${trim} • ${cfgFechas.segun ? `${cfgFechas.segun.fuente} ${fmtDay(cfgFechas.segun.fecha).slice(0, 5)}` : "Cálculo inicial"}`;
+    $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} ${g.days === 1 ? "día" : "días"}`;
     $("heroLmpSub").textContent = `FUR: ${fmtDay(cfgFechas.fumReal)} (Ciclo ${cfgFechas.ciclo}d)`;
     $("heroDue").textContent = parseDay(cfgFechas.fpp).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
     $("termText").textContent = `A término (37s): ${fmtDay(cfgFechas.termino)}`;
@@ -835,43 +1013,118 @@
     viewWeek = Math.min(40, Math.max(4, viewWeek + delta));
     renderBabyWeek();
   }
+  // Tallas y comparaciones del NHS, semana a semana: https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/
+  // Hasta la 19 miden de la cabeza a las nalgas; desde la 20, de la cabeza a los talones.
+  const BABY_SIZE = {
+    4: ["Semilla de amapola", "2 mm"], 5: ["Semilla de sésamo", "2 mm"], 6: ["Guisante", "6 mm"], 7: ["Uva", "10 mm"],
+    8: ["Frambuesa", "16 mm"], 9: ["Fresa", "22 mm"], 10: ["Albaricoque pequeño", "30 mm"], 11: ["Higo", "41 mm"],
+    12: ["Ciruela", "5,4 cm"], 13: ["Melocotón", "7,4 cm"], 14: ["Kiwi", "8,5 cm"], 15: ["Manzana", "10,1 cm"],
+    16: ["Aguacate", "11,6 cm"], 17: ["Granada", "12 cm"], 18: ["Pimiento", "14,2 cm"], 19: ["Tomate grande", "15,3 cm"],
+    20: ["Plátano", "25,6 cm"], 21: ["Zanahoria", "26,7 cm"], 22: ["Boniato", "27,8 cm"], 23: ["Mango grande", "28,9 cm"],
+    24: ["Mazorca de maíz", "30 cm"], 25: ["Calabacín", "34,6 cm"], 26: ["Pepino", "35,6 cm"], 27: ["Coliflor", "36,6 cm"],
+    28: ["Berenjena", "37,6 cm"], 29: ["Calabaza cacahuete", "38,6 cm"], 30: ["Repollo", "39,9 cm"], 31: ["Coco", "41,1 cm"],
+    32: ["Apio", "42,4 cm"], 33: ["Piña", "43,7 cm"], 34: ["Melón cantalupo", "45 cm"], 35: ["Melón", "46,2 cm"],
+    36: ["Lechuga romana", "47,4 cm"], 37: ["Puerro", "48,6 cm"], 38: ["Ruibarbo", "49,8 cm"], 39: ["Sandía pequeña", "50,7 cm"],
+    40: ["Calabaza", "51,2 cm"]
+  };
+  const NHS_WEEK = w => `https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/${w < 13 ? "1st" : w < 28 ? "2nd" : "3rd"}-trimester/week-${w}/`;
+
+  // Si la semana no tiene ilustración propia, la más cercana; en empate, la anterior.
+  function babyPicture(w) {
+    const all = window.IMAGENES?.bebe;
+    if (!all) return null;
+    const week = w >= 36 ? 36 : Object.keys(all).map(Number).sort((a, b) => Math.abs(a - w) - Math.abs(b - w) || a - b)[0];
+    const name = week === 36 ? "del último mes" : `de la semana ${week}`;
+    const label = week === w && week !== 36 ? `Semana ${week}` : week === 36 && w >= 36 ? "Último mes" : `Semana ${w} sin imagen propia: esta es ${name}`;
+    return { ...all[week], week, label };
+  }
 
   function renderBabyWeek() {
-    const info = getClosestWeekData(viewWeek);
-    document.getElementById("viewWeekBadge").textContent = `Sem ${viewWeek}`;
-    document.getElementById("babyInfoBox").innerHTML = `
-      <div class="baby-badge">🌱 Tamaño aprox: ${info.size}</div>
+    const info = getClosestWeekData(viewWeek), [fruit, size] = BABY_SIZE[viewWeek];
+    const baby = babyPicture(viewWeek), photo = window.IMAGENES?.fruta?.[viewWeek];
+    const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+    $("viewWeekBadge").textContent = `Sem ${viewWeek}`;
+    $("babyInfoBox").innerHTML = `
+      ${baby ? `<img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="Ilustración del bebé. ${esc(baby.label)}">
+      <div class="baby-label">${esc(baby.label)}</div>` : ""}
+      <div class="baby-badge"><span>Tamaño aprox: ${esc(fruit)} (${size})</span>${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${info.title}</div>
       <div style="font-size:0.84rem; color:var(--muted);">${info.desc}</div>
+      <div class="baby-src">Talla ${viewWeek < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}: ${link(NHS_WEEK(viewWeek), "NHS")}.${baby ? ` Ilustración: ${link(baby.url, baby.autor)}, ${esc(baby.lic)}.${baby.nota ? ` ${esc(baby.nota)}` : ""}` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
     `;
   }
 
   // ---------- Hoy ----------
-  const todayData = () => ({ folic: false, iodine: false, vitD: false, omega: false, water: 0, tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
+  const GLASSES = 5, GLASS_ML = 400;
+  // "water" son las gotas de la versión anterior (8 de 250 ml): se leen, no se reescriben.
+  const glasses = t => t.vasos ?? Math.min(GLASSES, Math.round((t.water || 0) * 250 / GLASS_ML));
+  const todayData = () => ({ water: 0, tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
 
   function renderDaily() {
     $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
     const t = todayData();
-    const supps = [
-      { id: "folic", label: "Ácido Fólico 400µg" },
-      { id: "iodine", label: "Yodo 200µg" },
-      { id: "vitD", label: "Vitamina D / Multi" },
-      { id: "omega", label: "Omega-3 (DHA)" }
-    ];
-    $("suppGrid").innerHTML = supps.map(s => `
-      <button class="supp-btn ${t[s.id] ? 'done' : ''}" onclick="toggleSupp('${s.id}')">
-        <span>${t[s.id] ? '✅' : '⬜'}</span>
-        <span>${s.label}</span>
+    const w = cfgFechas ? calcGestation().weeks : 0;
+    const supps = appState.supp.filter(x => w >= (x.semDesde || 0) && w <= (x.semHasta || 99));
+    $("suppGrid").innerHTML = supps.map(x => `
+      <button class="supp-btn ${suppDone(x, t) ? 'done' : ''}" onclick="toggleSupp('${esc(x.id)}')">
+        <span>${suppDone(x, t) ? '✅' : '⬜'}</span>
+        <span>${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</span>
       </button>
-    `).join("");
+    `).join("") || `<div style="grid-column:1/-1; font-size:0.83rem; color:var(--muted);">No hay suplementos anotados para esta semana.</div>`;
+    $("suppList").innerHTML = appState.supp.map(x => `
+      <div class="food-item">
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:0.85rem;">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
+          <div class="check-meta">${[weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${esc(x.quien)}` : ""].filter(Boolean).join(" • ")}</div>
+        </div>
+        <span style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="editSupp('${esc(x.id)}')">Editar</button><button class="del-btn" onclick="deleteSupp('${esc(x.id)}')">✕</button></span>
+      </div>`).join("");
     let cupsHtml = "";
-    for (let i = 1; i <= 8; i++) cupsHtml += `<div class="cup ${t.water >= i ? 'filled' : ''}" onclick="setWater(${i})">💧</div>`;
+    const drunk = glasses(t), liters = (drunk * GLASS_ML / 1000).toLocaleString("es-ES");
+    for (let i = 1; i <= GLASSES; i++) cupsHtml += `<button class="glass ${drunk >= i ? 'filled' : ''}" aria-pressed="${drunk >= i}" aria-label="Vaso ${i} de ${GLASSES}" onclick="setWater(${i})">${i}</button>`;
+    $("waterTotal").textContent = `${drunk} de ${GLASSES} vasos · ${liters} l`;
     $("waterCups").innerHTML = cupsHtml;
     renderWeekSaved();
   }
 
-  function toggleSupp(id) { patchDaily({ [id]: !todayData()[id] }); }
-  function setWater(cups) { patchDaily({ water: todayData().water === cups ? cups - 1 : cups }); }
+  // "clave" conserva las marcas de los días anteriores a que la lista se pudiera editar.
+  const suppDone = (x, t) => !!(x.clave ? t[x.clave] : t.tomas[x.id]);
+  function toggleSupp(id) {
+    const x = appState.supp.find(s => s.id === id);
+    if (x) patchDaily({ [x.clave || "tomas." + id]: !suppDone(x, todayData()) });
+  }
+
+  let suppEditing = null;
+  function editSupp(id) {
+    const x = appState.supp.find(s => s.id === id);
+    if (!x) return;
+    suppEditing = id;
+    $("suppNameIn").value = x.name; $("suppDoseIn").value = x.dose || ""; $("suppFromIn").value = x.semDesde || ""; $("suppToIn").value = x.semHasta || ""; $("suppWhoIn").value = x.quien || "";
+    $("suppSaveBtn").textContent = "Guardar cambios";
+  }
+  function clearSupp() {
+    suppEditing = null;
+    ["suppNameIn", "suppDoseIn", "suppFromIn", "suppToIn", "suppWhoIn"].forEach(i => $(i).value = "");
+    $("suppSaveBtn").textContent = "Agregar";
+  }
+  function saveSupp() {
+    const name = $("suppNameIn").value.trim();
+    if (!name) return showToast("Escribe el nombre");
+    const semDesde = parseInt($("suppFromIn").value) || null, semHasta = parseInt($("suppToIn").value) || null;
+    if (semDesde && semHasta && semDesde > semHasta) return showToast("La semana final es anterior a la inicial");
+    const campos = { name, dose: $("suppDoseIn").value.trim(), semDesde, semHasta, quien: $("suppWhoIn").value.trim() };
+    if (suppEditing) patchItem(suppEditing, campos);
+    else addItem("supp", { id: newId("sup"), ...campos, orden: Date.now() });
+    clearSupp();
+    showToast("Lista actualizada");
+  }
+  function deleteSupp(id) {
+    if (!confirm("¿Quitarlo de la lista?")) return;
+    if (suppEditing === id) clearSupp();
+    removeItem(id);
+  }
+
+  function setWater(n) { patchDaily({ vasos: glasses(todayData()) === n ? n - 1 : n }); }
   function toggleToma(id) { patchDaily({ ["tomas." + id]: !todayData().tomas[id] }); }
 
   // Lo guardado con semanas aparece en Hoy mientras dure ese tramo.
@@ -1057,7 +1310,7 @@
     document.getElementById("upcomingSummary").innerHTML = pending.map(a => `
       <div style="padding:8px 0; border-bottom:1px solid var(--border);">
         <div style="font-weight:700; font-size:0.86rem;">${esc(a.title)}</div>
-        <div style="font-size:0.76rem; color:var(--primary-dark); font-weight:600;">📆 ${esc(a.window)}</div>
+        <div style="font-size:0.76rem; color:var(--primary-dark); font-weight:600;">📆 ${esc(whenText(a))}</div>
       </div>
     `).join("");
   }
@@ -1075,7 +1328,7 @@
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.9rem; ${a.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">${esc(a.title)}</div>
-                <div style="font-size:0.75rem; color:var(--primary-dark); font-weight:600;">${esc(a.window || a.date)}</div>
+                <div style="font-size:0.75rem; color:var(--primary-dark); font-weight:600;">${esc(windowText(a))}${a.date && a.date !== a.window && fmtDay(a.date) !== a.window ? ` • Cita: ${esc(fmtDay(a.date))}` : ""}</div>
               </div>
             </div>
             <span style="font-size:0.85rem; color:var(--muted);">${isOpen ? '▲' : '▼'}</span>
@@ -1083,6 +1336,10 @@
 
           <div class="appt-details ${isOpen ? 'open' : ''}">
             <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">${esc(a.summary)}</p>
+            <div class="field-grid">
+              <div><label class="mini-label" for="w1_${esc(a.id)}">Desde la semana</label><input type="number" inputmode="numeric" min="4" max="42" id="w1_${esc(a.id)}" value="${esc(apptWeeks(a)[0])}" onchange="updateApptWeeks('${esc(a.id)}')"></div>
+              <div><label class="mini-label" for="w2_${esc(a.id)}">Hasta la semana</label><input type="number" inputmode="numeric" min="4" max="42" id="w2_${esc(a.id)}" value="${esc(apptWeeks(a)[1])}" onchange="updateApptWeeks('${esc(a.id)}')"></div>
+            </div>
             <div class="field-grid">
               <div>
                 <label class="mini-label">Fecha exacta cita</label>
@@ -1112,7 +1369,7 @@
   const editingAppt = () => $("appointmentsList").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   // Si llega un cambio del otro mientras se escribe en una ficha, se espera a salir del campo.
   function renderAppointmentsSafe() {
-    if (editingAppt()) { apptRenderPending = true; return; }
+    if (apptChanging || editingAppt()) { apptRenderPending = true; return; }
     apptRenderPending = false;
     renderAppointments();
   }
@@ -1134,6 +1391,65 @@
     ["apptTitleIn", "apptDateIn", "apptDescIn"].forEach(i => $(i).value = "");
     toggleForm("newApptForm");
     showToast("Cita añadida");
+  }
+
+  // Qué es cada cosa y modelos que se venden en España. Precios vistos el 24/12/2026.
+  // Las fotos se cargan desde la web de cada marca o tienda: aquí solo está el enlace.
+  const CATALOGO = {
+    s1: { que: "Cuna de tamaño normal con un lateral que se quita y se sujeta a vuestra cama. Después se usa como cuna suelta. Medid antes la altura del suelo a la parte de arriba de vuestro colchón: los dos tienen que quedar al mismo nivel y sin hueco.", modelos: [
+      { n: "Alondra Omni XL, 140x70", d: "Pegada a la cama hasta los 2 o 3 años, cuna hasta los 4, después cama. Colchón a 40, 43, 50, 56 o 63 cm del suelo. Hace falta el kit de colecho WCO191-70 (49 €), con cintas para camas de hasta 2 m de ancho. La web de la marca la daba por agotada.", p: "495 a 595 €", u: "https://alondra.es/products/cuna-de-colecho-y-montessori-6-en-1-omni-xl-white-70x140-c191", img: "https://alondra.es/cdn/shop/products/portada-C191-M7777.jpg?v=1751023344&width=600" },
+      { n: "Cotinfant Doco Sleeping, 120x60", d: "Hasta los 4 años aprox. Base de 23 a 60 cm del suelo, más unos 12 cm de colchón. Esta tienda incluye el kit que la sujeta a la cama con cinturones; confirmadlo antes de comprar.", p: "479 €", u: "https://elultimokoala.com/habitacion-y-descanso-bebe/9648-cuna-colecho-cotinfant-doco-sleeping-blanca-y-madera-120-x-60-cm.html", img: "https://elultimokoala.com/76397-large_default/cuna-colecho-cotinfant-doco-sleeping-blanca-y-madera-120-x-60-cm.jpg" },
+      { n: "Micuna Nordika, 120x60", d: "Base a 29,5, 39,6, 44,5, 49,4 o 54,8 cm del suelo, más el colchón. Hasta 20 kg. El kit de colecho Micuna con cintas y topes va aparte (76,50 €).", p: "259 €", u: "https://elultimokoala.com/micuna/10774-cuna-nordika-micuna.html", img: "https://elultimokoala.com/24161-large_default/cuna-nordika-micuna.jpg" }] },
+    s2: { que: "Colchón firme, de la medida exacta de la cuna, y fundas que no dejan pasar líquidos. Elegid primero la cuna: el fabricante dice qué grosor lleva, casi siempre 12 cm.", modelos: [
+      { n: "Funda impermeable Velfont Antialérgenos", d: "En 60x120 y 70x140.", p: "", u: "https://velfont.com/producto/funda-colchon-cuna-antialergenos/", img: "https://velfont.com/wp-content/uploads/203040_funda_colchon_cuna_antiacaros_F_1.jpg" }] },
+    s5: { que: "Silla para el coche desde el primer día. Va mirando hacia atrás y se saca con asa.", modelos: [
+      { n: "Maxi-Cosi CabrioFix i-Size", d: "De 40 a 75 cm, hasta 12 kg. Se pone con el cinturón; la base ISOFIX va aparte.", p: "143,40 €", u: "https://bebesvictoria.es/sillas-coche-sin-isofix/27544-maxi-cosi-cabriofix-i-size-40-75-cm", img: "https://bebesvictoria.es/87054-large_default/maxi-cosi-cabriofix-i-size-40-75-cm.jpg" },
+      { n: "Cybex Aton B2 i-Size", d: "De 45 a 87 cm, hasta 13 kg. La base va aparte.", p: "169,95 €", u: "https://www.cybex-online.com/es/es/p/10106872.html", img: "https://www.cybex-online.com/on/demandware.static/-/Sites-cybex-master-catalog/default/dwa95c912d/images/products/10106872/cbxbycybex_24_eu_y045_atonb2_i-size_red_1932aace474a0570.jpeg" }] },
+    s6: { que: "Carrito con capazo, la cesta plana donde el recién nacido va acostado. Más adelante se cambia por la silla.", modelos: [
+      { n: "Chicco Duo Bellagio 2", d: "Con capazo y silla. El chasis con silla pesa 9,9 kg.", p: "619,99 €", u: "https://www.chicco.es/productos/de-paseo-y-en-el-coche/de-paseo/carros-duos/duo-bellagio-2--con-capazo-gran-comfort-8058664196746-00013005000000.html", img: "https://cdn.artsana.com/assets/chicco/powerimages/00013005000000_000_00013005000000_1280x1280.jpg?ts=1770135053719" },
+      { n: "Bugaboo Fox 5 Renew", d: "Con capazo y silla. Pesa 12,3 kg con la silla.", p: "1.299 €", u: "https://www.bugaboo.com/es-es/carritos/carritos-recien-nacido/", img: "https://www.bugaboo.com/dw/image/v2/BDLP_PRD/on/demandware.static/-/Sites-bugaboo-master/default/dw4e6b8e83/images/PV008147/Bugaboo-Fox-5-renew-bassinet-and-seat-stroller-black-base-fern-green-fabrics-fern-green-sun-canopy-x-PV008147-01.avif?sw=636&sfrm=png" }] },
+    s8: { que: "Para llevar al bebé pegado al pecho con las manos libres. El fular es una tela larga que se anuda; la mochila lleva cierres.", modelos: [
+      { n: "Ergobaby Embrace", d: "De 3,2 a 11,3 kg, de 0 a 12 meses. De punto, parecida a un fular pero con cierres.", p: "99,90 €", u: "https://ergobaby.com/es-es/products/portabebes-recien-nacido-embrace", img: "https://ergobaby.com/cdn/shop/files/BCEMAGRY_ergobaby_carrier_knit_embrace_gry_P01_front_31bf0188-6bfd-4a76-9a1a-056c69420ce5.webp?v=1775510850&width=600" },
+      { n: "BabyBjörn Mini 3D Mesh", d: "De 3,2 a 11 kg, de 0 a 12 meses. En malla, más fresca para el verano.", p: "119,99 €", u: "https://www.elcorteingles.es/bebes/A41361297-gris-pr-mochila-portabebes-babyjorn-mini-3d-mesh-2-posiciones/", img: "https://dam.elcorteingles.es/producto/www-001006860111902-00.jpg" }] },
+    s18: { que: "Bañera pequeña para los primeros meses y un termómetro que flota y marca la temperatura del agua.", modelos: [
+      { n: "Stokke Flexi Bath", d: "Se pliega en plano. Desde el nacimiento hasta los 4 años; el soporte para recién nacido va aparte.", p: "49 €", u: "https://www.stokke.com/ESP/es-es/531910.html", img: "https://www.stokke.com/dw/image/v2/AAQF_PRD/on/demandware.static/-/Sites-stokke-master-catalog/default/dw11f2491a/images/inriverimages/mainview/FlexiBath_PDP_BathandFolded_Green_eCom.png?sw=600" },
+      { n: "Termómetro Philips Avent SCH480", d: "Sirve para el baño y para la habitación.", p: "19,99 €", u: "https://www.philips.es/tienda/ES_dia_del_padre/cuidado-de-la-madre-y-del-bebe/vigilabebes-y-termometros/avent-termometro/p/SCH480_00" }] },
+    s20: { que: "Cojín en forma de U. Sube al bebé a la altura del pecho y descansa los brazos.", modelos: [
+      { n: "Chicco Boppy Deluxe", d: "Funda lavable en varios dibujos.", p: "46,74 €", u: "https://www.chicco.es/productos/lactancia-y-chupetes/lactancia/cojines-de-lactancia-boppy/almohada-de-lactancia-boppy-deluxe-8058664183616-06079912630000.html", img: "https://cdn.artsana.com/assets/chicco/images/06079912630000_000_01_07991260024100701_710x710.jpg?ts=1734453632733" }] },
+    s23: { que: "El esterilizador es un recipiente de plástico con tapa: se le pone un poco de agua, se meten los biberones y el vapor del microondas los desinfecta en unos minutos. Los biberones anticólicos tienen una válvula para que el bebé trague menos aire.", modelos: [
+      { n: "Esterilizador Philips Avent SCF281", d: "4 biberones en unos 2 minutos.", p: "", u: "https://www.elcorteingles.es/bebes/A8477224-esterilizador-a-vapor-philips-avent-para-microondas-blancotransparente/", img: "https://dam.elcorteingles.es/producto/www-001006820591094-00.jpg" },
+      { n: "Esterilizador Jané", d: "6 biberones en 4 minutos.", p: "22,95 €", u: "https://janeworld.com/accesorios-limpieza-para-bebes/563906-esterilizador-para-microondas-8420421038789.html", img: "https://alibebe.es/3410-large_default/esterilizador-para-microondas-de-jane.jpg" },
+      { n: "Esterilizador Suavinex", d: "Para microondas, con pinzas.", p: "27,45 €", u: "https://www.farmaciahispanidad.com/esterilizador-limpieza/esterilizador-de-biberones-microondas-suavinex.html", img: "https://www.farmaciahispanidad.com/22519-large_default/esterilizador-de-biberones-microondas-suavinex.jpg" },
+      { n: "Biberón Philips Avent AirFree, 260 ml", d: "Con válvula anticólicos.", p: "14,99 €", u: "https://alibebe.es/comer/biberones-y-tazas/biberon-natural-response-airfree-260ml-de-philips-avent", img: "https://alibebe.es/161788-large_default/biberon-natural-response-airfree-260ml-de-philips-avent.jpg" },
+      { n: "Biberón Dr. Brown's Options+, 250 ml", d: "Con un tubo interior que saca el aire.", p: "11,87 €", u: "https://www.promofarma.com/es/dr-browns-biberon-options-plus-azul-250ml/p-401211", img: "https://statics.promofarma.com/static/promofarma/prod/product_images/mr/MWYDLC_es_ES_0.jpeg" }] }
+  };
+  const S1_NUEVA = { name: "Cuna grande para pegar a nuestra cama (120x60 o 140x70)", note: "Con fijación a la cama. Después sirve como cuna normal" };
+  let openShopIds = {};
+
+  function toggleShopInfo(id) { openShopIds[id] = !openShopIds[id]; renderShopping(); }
+  function toggleModel(id, i) {
+    const item = appState.shopping.find(x => x.id === id), n = CATALOGO[id].modelos[i].n;
+    const now = item.elegidos?.["m" + i] ? null : n;
+    patchItem(id, { ["elegidos.m" + i]: now });
+  }
+  function shopInfo(item) {
+    const c = CATALOGO[item.id];
+    if (!c || (item.id === "s1" && /^Minicuna/.test(item.name))) return "";
+    const open = !!openShopIds[item.id], picked = Object.values(item.elegidos || {}).filter(Boolean);
+    return `<div style="padding:6px 0 10px 32px; border-bottom:1px solid var(--border);">
+      ${picked.length ? `<div style="font-size:0.78rem; font-weight:700; color:var(--accent); margin-bottom:6px;">Nos gusta: ${esc(picked.join(", "))}</div>` : ""}
+      <button class="btn btn-soft btn-sm" onclick="toggleShopInfo('${item.id}')">${open ? "Cerrar" : "Qué es y modelos"}</button>
+      ${open ? `<p style="font-size:0.82rem; margin:8px 0;">${c.que}</p>` + c.modelos.map((m, i) => `
+        <div class="note-card" style="display:flex; gap:10px;">
+          ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="width:92px; height:92px; object-fit:contain; background:#fff; border-radius:10px; flex:none;">` : ""}
+          <div style="min-width:0; font-size:0.8rem;">
+            <div style="font-weight:700;">${m.n}</div>
+            <div style="color:var(--muted);">${m.d}</div>
+            <div style="margin:4px 0 6px;">${m.p ? `<strong style="color:var(--accent);">${m.p}</strong> • ` : ""}<a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a></div>
+            <button class="btn btn-outline btn-sm" onclick="toggleModel('${item.id}', ${i})">${item.elegidos?.["m" + i] ? "✓ Nos gusta" : "Nos gusta"}</button>
+          </div>
+        </div>`).join("") + `<div class="check-meta">Precios vistos el 24/12/2026.</div>` : ""}
+    </div>`;
   }
 
   function renderShopping() {
@@ -1161,7 +1477,7 @@
           <div class="check-meta"><strong>${esc(item.cat)}</strong>${item.note ? ' • ' + esc(item.note) : ''}</div>
         </div>
         <button class="del-btn" onclick="deleteShopItem('${item.id}')" title="Eliminar">✕</button>
-      </div>
+      </div>${shopInfo(item)}
     `).join("");
   }
 
@@ -1261,7 +1577,7 @@
     if (!cfgFechas) return;
     const g = calcGestation();
     const questions = appState.notes.filter(n => n.tag.includes("Pregunta")).map(n => `- ${n.text}`).join("\n");
-    const txt = `RESUMEN EMBARAZO\n• FUR real: ${fmtDay(cfgFechas.fumReal)} (Ciclos regulares ${cfgFechas.ciclo} días)\n• Edad gestacional actual: ${g.weeks} semanas + ${g.days} días\n• FPP ajustada: ${fmtDay(cfgFechas.fpp)}\n\nPREGUNTAS PARA CONSULTA:\n${questions || "- Sin preguntas pendientes"}`;
+    const txt = `RESUMEN EMBARAZO\n• FUR real: ${fmtDay(cfgFechas.fumReal)} (Ciclos regulares ${cfgFechas.ciclo} días)\n• Edad gestacional actual: ${g.weeks} semanas + ${g.days} días\n• FPP: ${fmtDay(cfgFechas.fpp)} (${cfgFechas.segun ? `${cfgFechas.segun.fuente}, ${fmtDay(cfgFechas.segun.fecha)}` : "cálculo inicial"})\n\nPREGUNTAS PARA CONSULTA:\n${questions || "- Sin preguntas pendientes"}`;
     navigator.clipboard.writeText(txt).then(() => showToast("Resumen copiado al portapapeles"));
   }
 
@@ -1290,13 +1606,21 @@
     renderFoods();
     renderNotes();
     renderSaved();
+    renderDating();
   }
 
   (async function init() {
     $("loginWho").value = who();
     $("noteAuthorIn").value = who();
     onSavedType();
+    $("datDateIn").value = getTodayKey();
+    renderDatingPreview();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    // Al pasar de un campo a otro, "change" salta cuando el nuevo todavía no tiene el foco: redibujar ahí lo borraría.
+    $("appointmentsList").addEventListener("change", () => {
+      apptChanging = true;
+      setTimeout(() => { apptChanging = false; if (apptRenderPending) renderAppointmentsSafe(); }, 0);
+    }, true);
     $("appointmentsList").addEventListener("focusout", () => setTimeout(() => { if (apptRenderPending) renderAppointmentsSafe(); }, 0));
     if (!window.API_URL) { renderAll(); $("loginBtn").disabled = true; return askLogin("Falta pegar en config.js la dirección del .gs."); }
     if (!/^https?:\/\/[^?#]+\/exec$/.test(window.API_URL) || /googleusercontent/.test(window.API_URL)) {
