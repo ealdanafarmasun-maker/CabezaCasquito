@@ -180,8 +180,7 @@
     .day-nav > div { display: flex; align-items: center; justify-content: space-between; min-width: 0; font-size: 0.875rem; font-weight: 700; text-align: center; background: var(--soft); border-radius: 22px; }
     .baby-img { display: block; width: calc(100% + 32px); margin: 0 -16px; max-height: 420px; object-fit: contain; }
     .baby-img.chica { width: 100%; max-width: 200px; margin: 0 auto; }
-    .baby-label, .baby-src { font-size: 0.8125rem; color: var(--muted); margin: 6px 0; }
-    .baby-src { margin: 10px 0 0; }
+    .baby-btn { display: block; width: 100%; margin: 0 0 10px; padding: 0; border: 0; background: none; cursor: pointer; }
     .baby-text { display: flex; align-items: center; gap: 14px; }
     .baby-text h2 { margin: 0 0 6px; font: 700 1.4375rem/1.1 var(--title); }
     .baby-text p { margin: 0; }
@@ -301,6 +300,20 @@
     #loginView .mother { width: min(220px, 34vh); flex: none; margin: auto auto -14px; padding-top: calc(16px + env(safe-area-inset-top)); }
     #loginView form { width: 100%; max-width: 640px; flex: none; padding: 26px 20px calc(30px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #fff; }
     #loginView .card-title { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
+    #loginRoles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
+    #loginRoles legend { margin-bottom: 6px; }
+    #loginRoles label { position: relative; min-height: 52px; border-radius: 16px; background: var(--soft); display: grid; place-items: center; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+    #loginRoles label:has(:checked) { background: var(--strong); color: #fff; }
+    #loginRoles label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 2px; }
+    #loginRoles input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    #loginPass::placeholder { font-size: 0.875rem; }
+    .menu-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    #menuAvatar { display: contents; }
+    .menu-top > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .menu-row { width: 100%; min-height: 62px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; display: flex; align-items: center; gap: 14px; text-align: left; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+    .menu-row > span { flex: 1; min-width: 0; }
+    .menu-row .ic { color: var(--strong); }
+    .menu-row.bad .ic { color: inherit; }
     #photoView { z-index: 600; background: rgba(20, 6, 12, 0.94); }
     #photoView .back-btn { position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top)); margin: 0; padding-right: 16px; border-radius: 22px; background: #fff; }
     #photoImg { max-width: 100%; max-height: 100%; }
@@ -340,6 +353,7 @@
   <symbol id="i-panal" viewBox="0 0 24 24"><path d="M4 7h16v3c-4 0-6 3-6 7h-4c0-4-2-7-6-7zM4 10h3M17 10h3"/></symbol>
   <symbol id="i-regla" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M18 8v2"/></symbol>
   <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2c2.2 1 3.5 3 3.5 5.8"/></symbol>
   <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
   <symbol id="i-tubo" viewBox="0 0 24 24"><path d="M9 3h6M10 3v14a2.5 2.5 0 0 0 5 0V3M10 12h5" transform="rotate(12 12 12)"/></symbol>
   <symbol id="i-informe" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></symbol>
@@ -366,13 +380,13 @@
   <button class="back-btn" id="backBtn" style="display:none;" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg>Volver</button>
   <h1 id="heroWeekText">…</h1>
   <button class="call-btn" id="callBtn" onclick="openSheet('llamar')"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Cuándo llamar</button>
-  <button class="avatar" id="whoBtn" style="display:none;" onclick="showToast(who())"></button>
+  <button class="avatar" id="whoBtn" style="display:none;" onclick="openSheet('cuenta')" aria-haspopup="dialog"></button>
   <div class="sync-badge"><span id="syncDot" class="sync-dot"></span><span id="syncText">Conectando...</span></div>
 </div></header>
 
 <div class="card" id="iconCard" style="display:none;">
   <h2 class="card-title">Para tener el icono en el iPhone</h2>
-  <ol class="hint" style="padding-left:20px;"><li>Toca «Copiar enlace».</li><li>En Safari: Compartir, Añadir a pantalla de inicio.</li><li>Abre el icono y pega el enlace donde dice Clave.</li></ol>
+  <ol class="hint" style="padding-left:20px;"><li>Toca «Copiar enlace».</li><li>En Safari: Compartir, Añadir a pantalla de inicio.</li><li>Abre el icono y pega el enlace donde dice «Tu clave».</li></ol>
   <button class="btn btn-soft btn-sm" onclick="copyOwnLink()">Copiar enlace</button>
   <button class="btn btn-outline btn-sm" onclick="closeIconHelp()">Cerrar</button>
 </div>
@@ -461,7 +475,7 @@
         <button class="tile" onclick="switchTab('contracciones')"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg><span>Contracciones</span></button>
         <button class="tile" onclick="switchTab('bebe')"><svg class="ic" aria-hidden="true"><use href="#i-bebe"/></svg><span>Registro del bebé</span></button>
         <button class="tile" onclick="switchTab('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Calendario y citas</span></button>
-        <button class="tile" onclick="switchTab('ajustes')" id="gearBtn"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes: usuarios y lo borrado</span></button>
+        <button class="tile" onclick="openSheet('cuenta')" id="gearBtn"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Cuenta y ajustes</span></button>
       </div>
     </div>
   </section>
@@ -839,7 +853,6 @@
         <p>Id ya si hay contracciones antes de la semana 37, se rompe la bolsa, sangra como una regla o más, o no notáis al bebé.</p>
         <p>Primer parto: contracciones fuertes y seguidas, cada 5 minutos, que no paran al descansar. Si todo lo demás va bien, se puede esperar así unas 2 horas en casa.</p>
         <p>En la duda, llamad o id.</p>
-        <p><a href="#" onclick="switchTab('fuentes'); return false;">Fuentes</a></p>
       </div>
     </div>
     <div class="card">
@@ -851,7 +864,7 @@
   <section id="tab-vacunas" class="tab-panel">
     <div class="card">
       <h2 class="card-title big">Vacunas</h2>
-      <p class="hint">Calendario de España de 2026. El de 2027 puede cambiar. <a href="#" onclick="switchTab('fuentes'); return false;">Fuentes</a></p>
+      <p class="hint">Calendario de España de 2026. El de 2027 puede cambiar.</p>
       <label class="mini-label" for="comIn">Vuestra comunidad</label>
       <select id="comIn" onchange="patchItem('config', { comunidad: this.value })"></select>
       <p class="hint" id="comLink"></p>
@@ -873,24 +886,6 @@
         <li>Pega el Codigo.gs nuevo en lugar del que está y guarda.</li>
         <li>Implementar, Gestionar implementaciones, el lápiz, Versión nueva, Implementar.</li>
       </ol>
-    </div>
-    <div class="card" id="motherCard" style="display:none;">
-      <h2 class="card-title">Este móvil entró como Mamá</h2>
-      <p class="hint" style="margin-bottom:0;">Lo borrado y los usuarios están en el móvil de Papá. Si eres Papá, pulsa «Salir de este móvil» y entra eligiendo Papá.</p>
-    </div>
-    <div class="card" id="historyCard">
-      <div class="card-header">
-        <h2 class="card-title">Lo borrado y los cambios</h2>
-        <button class="btn btn-soft btn-sm" onclick="loadHistory()">Ver</button>
-      </div>
-      <div id="historyBox" class="hint" style="margin-bottom:0;">Recupera lo borrado y mira los últimos cambios.</div>
-    </div>
-    <div class="card" id="usersCard">
-      <div class="card-header">
-        <h2 class="card-title">Usuarios</h2>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('usuarios')">Abrir</button>
-      </div>
-      <p class="hint" style="margin-bottom:0;">Las claves de los dos, y otras personas: matrona, pediatra o familia.</p>
     </div>
     <div class="card" id="gcalCard">
       <div class="card-header">
@@ -919,13 +914,11 @@
       <p class="hint" id="platesText"></p>
       <input type="file" id="platesFile" accept=".json,application/json" onchange="uploadPlates(this)">
     </div>
-    <div class="card">
-      <p class="hint" id="syncLine"></p>
-      <div class="btn-row">
-        <button class="btn btn-soft" onclick="switchTab('fuentes')">Fuentes</button>
-        <button class="btn btn-outline" onclick="logout()">Salir de este móvil</button>
-      </div>
-    </div>
+  </section>
+
+  <section id="tab-historial" class="tab-panel">
+    <h1 class="page-title">Historial</h1>
+    <div class="card" id="historyBox"></div>
   </section>
 
   <section id="tab-usuarios" class="tab-panel">
@@ -976,7 +969,7 @@
     <div class="card">
       <h2 class="card-title big">Fuentes</h2>
       <div class="hint">
-        <p><strong>Tamaño y frutas:</strong> <a href="https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/" target="_blank" rel="noopener">NHS</a>.</p>
+        <p><strong>Tamaño y frutas:</strong> <a href="https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/" target="_blank" rel="noopener">NHS</a>. Hasta la semana 19 se mide de la cabeza a las nalgas; después, a los talones.</p>
         <p><strong>Peso del bebé en el embarazo:</strong> <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220" target="_blank" rel="noopener">OMS, 2017</a>. En color están 8 de cada 10 bebés; la línea punteada es el del medio. Son otros bebés, no el vuestro.</p>
         <p><strong>Peso de mamá:</strong> <a href="https://www.nationalacademies.org/read/12584/chapter/2" target="_blank" rel="noopener">Institute of Medicine (IOM), 2009</a>. Aumento recomendado con un solo bebé, según su peso y altura de antes. Entre semanas la línea es aproximada.</p>
         <p><strong>Peso y talla al nacer y después:</strong> <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noopener">OMS</a>. En color están 94 de cada 100 bebés sanos. Si nació antes de la semana 37, el pediatra corrige la edad.</p>
@@ -986,8 +979,11 @@
         <p><strong>Ficha para la consulta:</strong> cartillas de embarazo de <a href="https://www.juntadeandalucia.es/export/drupaljda/PDF_Cartilla_embarazada_2020.pdf" target="_blank" rel="noopener">Andalucía, 2020</a> y <a href="https://www.comcantabria.es/wp-content/uploads/2018/09/CARTILLA-DE-SALUD-DEL-EMBARAZO-2018.W.pdf" target="_blank" rel="noopener">Cantabria, 2018</a>; SEGO, <a href="https://sego.es/documentos/progresos/v61-2018/n5/GAP_Control%20prenatal%20del%20embarazo%20normal_6105.pdf" target="_blank" rel="noopener">control prenatal, 2018</a> y <a href="https://sego.es/documentos/progresos/v63-2020/n2/GAP-exploracon%20eco%202%20trimestre%20act%202019.pdf" target="_blank" rel="noopener">ecografía de las 20 semanas, 2019</a>. Del bebé: <a href="https://gestiona3.madrid.org/bvirtual/BVCM051708.pdf" target="_blank" rel="noopener">Documento de Salud Infantil de Madrid, 2026</a> y las revisiones de <a href="https://previnfad.aepap.org/recomendacion/actividades-por-edad-rec" target="_blank" rel="noopener">PrevInfad, 2014</a>. Cada comunidad cambia alguna prueba o fecha.</p>
         <p><strong>Qué se recomienda en el embarazo:</strong> <a href="https://portal.guiasalud.es/egpc/embarazo-recomendaciones/" target="_blank" rel="noopener">guía de Sanidad, 2014</a>. No habla de vitamina D ni de omega-3. Del DHA, <a href="https://www.aesan.gob.es/va/dam/jcr:99473e4a-aaca-4aee-9510-b69c48c118f2/Tabla_declaraciones_autorizadas_art_14_1b.pdf.pdf" target="_blank" rel="noopener">AESAN</a>: es la cantidad que se exige para poder anunciarlo.</p>
         <p><strong>Letras de la app:</strong> Outfit y Figtree, licencia SIL OFL 1.1.</p>
-        <p><strong>Imágenes:</strong> el autor está debajo de cada una. La de la semana 5 su autor la llama semana 3, porque cuenta desde la fecundación. Las láminas vuestras no tienen autor conocido.</p>
       </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Imágenes</h2>
+      <div class="hint" id="creditsBox"></div>
     </div>
   </section>
 </main>
@@ -1005,7 +1001,6 @@
     <button class="btn btn-primary wide-btn" id="proSendBtn" onclick="sendProposal()">Enviar propuesta</button>
   </div>
   <div id="proData"></div>
-  <div class="card"><button class="btn btn-outline wide-btn" onclick="logout()">Salir</button></div>
 </div>
 
 <div id="photoView" class="overlay" onclick="goBack()"><button class="back-btn"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg>Volver</button><img id="photoImg" alt="Foto ampliada"></div>
@@ -1014,10 +1009,18 @@
   <svg class="mother" viewBox="0 0 300 340" aria-hidden="true"><use href="#mother"/></svg>
   <form onsubmit="login(event)">
     <h1 class="card-title">Nuestro embarazo</h1>
-    <label class="mini-label" for="loginWho">Quién usa este móvil</label>
-    <select id="loginWho" required class="field"><option value="">Elegir</option><option>Mamá</option><option>Papá</option><option value="pro">Otra persona</option></select>
-    <label class="mini-label" for="loginPass">Clave</label>
-    <input type="password" id="loginPass" autocomplete="current-password" required oninput="onPassInput()" placeholder="La clave o el enlace entero" style="margin-bottom:12px;">
+    <fieldset id="loginRoles" onchange="onRole()">
+      <legend class="mini-label">¿Quién eres?</legend>
+      <label><input type="radio" name="loginWho" value="Mamá" required>Mamá</label>
+      <label><input type="radio" name="loginWho" value="Papá" required>Papá</label>
+      <label><input type="radio" name="loginWho" value="Matrona" required>Matrona</label>
+      <label><input type="radio" name="loginWho" value="Pediatra" required>Pediatra</label>
+      <label><input type="radio" name="loginWho" value="Familia" required>Familia</label>
+      <label><input type="radio" name="loginWho" value="nombre" required>Mi nombre</label>
+    </fieldset>
+    <div id="loginNameBox" style="display:none;"><label class="mini-label" for="loginName">Tu nombre</label><input type="text" id="loginName" class="field" maxlength="40" autocomplete="off" placeholder="El que te pusieron, por ejemplo Ana"></div>
+    <label class="mini-label" for="loginPass">Tu clave</label>
+    <input type="password" id="loginPass" autocomplete="current-password" required oninput="onPassInput()" placeholder="Pega la clave o el enlace que te mandaron" style="margin-bottom:12px;">
     <button class="btn btn-primary wide-btn" id="loginBtn">Entrar</button>
     <div id="loginError" class="bad" role="alert" style="margin-top:10px;"></div>
   </form>
@@ -1030,6 +1033,14 @@
     <p>En la duda, llamad o id.</p>
     <a class="btn btn-primary wide-btn" href="tel:112"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Llamar al 112</a>
     <button class="btn btn-soft wide-btn" id="callMore" style="margin-top:10px;" onclick="leaveSheet('contracciones')">Si empieza el parto</button>
+  </div>
+  <div class="sheet-box" id="sheetCuenta" role="dialog" aria-modal="true" aria-labelledby="menuName">
+    <div class="menu-top"><span id="menuAvatar"></span><div><h2 id="menuName"></h2><div class="check-meta" id="syncLine"></div></div><button class="icon-btn" aria-label="Cerrar" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <button class="menu-row" id="menuUsers" onclick="leaveSheet('usuarios')"><svg class="ic" aria-hidden="true"><use href="#i-gente"/></svg><span>Usuarios<span class="check-meta" style="display:block;">Crear cuentas y ver las claves</span></span><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
+    <button class="menu-row" id="menuHistory" onclick="leaveSheet('historial')"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg><span>Historial<span class="check-meta" style="display:block;">Recuperar lo borrado y volver atrás un cambio</span></span><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
+    <button class="menu-row" id="menuSettings" onclick="leaveSheet('ajustes')"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes<span class="check-meta" style="display:block;">Avisos de las citas</span></span><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
+    <button class="menu-row" onclick="leaveSheet('fuentes')"><svg class="ic" aria-hidden="true"><use href="#i-enlace"/></svg><span>Fuentes<span class="check-meta" style="display:block;">De dónde salen los datos y las imágenes</span></span><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
+    <button class="menu-row bad" onclick="logout()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>Salir</span></button>
   </div>
   <div class="sheet-box" id="sheetAnotar" role="dialog" aria-modal="true" aria-labelledby="addTitle">
     <div class="card-header"><h2 id="addTitle">¿Qué anotamos?</h2><button class="icon-btn" aria-label="Cerrar" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -1093,7 +1104,7 @@
     { name: "Jamón cocido (York) / Pechuga de pavo cocida", status: "ok", label: "Seguro", tip: "Mejor recién abierto." },
     { name: "Queso curado, manchego, mozzarella, requesón, yogur", status: "ok", label: "Seguro", tip: "Si la etiqueta dice leche pasteurizada." },
     { name: "Queso Brie, Camembert, Feta, Roquefort, Azul", status: "no", label: "Evitar", tip: "Por la listeria, aunque sean de leche pasteurizada." },
-    { name: "Atún rojo, pez espada / emperador, tiburón, lucio", status: "no", label: "Evitar", tip: "Tienen mucho mercurio. Según AESAN." },
+    { name: "Atún rojo, pez espada / emperador, tiburón, lucio", status: "no", label: "Evitar", tip: "Tienen mucho mercurio." },
     { name: "Salmón cocinado, merluza, sardina, boquerón frito, bacalao", status: "ok", label: "Muy recomendado", tip: "Poco mercurio y mucho omega-3. Bien cocinados." },
     { name: "Sushi pescado crudo, boquerones en vinagre, salmón ahumado", status: "no", label: "Evitar", tip: "Por la listeria y el anisakis. El sushi vegetal o de langostino cocido sí se puede." },
     { name: "Huevo frito / Tortilla poco cuajada / Mayonesa casera", status: "no", label: "Evitar", tip: "Por la salmonela. La tortilla bien cuajada y la mayonesa de bote sí se pueden." },
@@ -1149,7 +1160,7 @@
 
   const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   function setSyncStatus(mode, text) {
-    $("syncLine").textContent = `Conexión con Drive: ${text}`;
+    $("syncLine").textContent = text;
     $("syncDot").className = "sync-dot" + (mode === "saving" ? " saving" : mode === "offline" ? " offline" : "");
     $("syncText").textContent = text;
   }
@@ -1340,7 +1351,7 @@
   function askLogin(msg) {
     clave = null;
     clearTimeout(pollTimer);
-    $("loginWho").value = pro ? "pro" : quien;
+    pickRole(pro ? "nombre" : quien, quien);
     $("loginError").textContent = msg || "";
     $("loginView").style.display = "flex";
   }
@@ -1353,14 +1364,40 @@
     localStorage.removeItem(TAB_WHO);
     if (!pro) $("noteAuthorIn").value = name;
   }
-  const wrongKey = (owner, name) => `Esa clave es de ${owner} y elegiste ${name}. Cambia el nombre o escribe la otra clave.`;
+  const wrongKey = (owner, name) => `Esa clave es de ${owner} y elegiste ${name}. Cambia una de las dos.`;
 
   // Al llegar de una versión anterior: si la clave es de otro, no se sube nada y se pregunta.
   async function checkWho(r) {
     const name = r.quien || quien;
-    if (!name) askLogin("Elige quién usa este móvil y escribe la clave.");
+    if (!name) askLogin("Elige quién eres y escribe tu clave.");
     else if (quien && name !== quien) askLogin(wrongKey(name, quien));
     else { await setSession(clave, name, false); showRole(); return true; }
+    return false;
+  }
+
+  // Quién dice ser: uno de los botones o el nombre que le pusieron los padres. No se enseña ningún nombre: la página es pública.
+  const ROLES = ["Mamá", "Papá", "Matrona", "Pediatra", "Familia"];
+  const plainName = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  function pickRole(role, name) {
+    document.querySelectorAll("[name=loginWho]").forEach(x => x.checked = x.value === role);
+    $("loginName").value = role === "nombre" ? name : "";
+    onRole();
+  }
+  function onRole() {
+    const named = document.querySelector("[name=loginWho]:checked")?.value === "nombre";
+    $("loginNameBox").style.display = named ? "" : "none";
+    $("loginName").required = named;
+  }
+  function chosenName() {
+    const role = document.querySelector("[name=loginWho]:checked")?.value || "", typed = $("loginName").value.trim();
+    return role !== "nombre" ? role : ROLES.find(x => plainName(x) === plainName(typed)) || typed;
+  }
+  // La clave ya valió: aquí solo se mira que sea la de quien dice ser. El .gs no distingue matrona de pediatra; el nombre, a veces.
+  function isPerson(r, chosen) {
+    const name = plainName(r.nombre), want = plainName(chosen);
+    if (name === want || name.startsWith(want + " ")) return true;
+    if (chosen === "Familia") return r.tipo === "familia";
+    if (chosen === "Matrona" || chosen === "Pediatra") return r.tipo !== "familia" && !/^(matrona|pediatra)\b/.test(name);
     return false;
   }
 
@@ -1371,11 +1408,12 @@
     const btn = $("loginBtn");
     btn.disabled = true;
     $("loginError").textContent = "";
-    const chosen = $("loginWho").value, outside = chosen === "pro", key = $("loginPass").value.trim();
+    const chosen = chosenName(), outside = !["Mamá", "Papá"].includes(chosen), key = $("loginPass").value.trim();
     try {
       const r = await api(outside ? { op: "seguimiento", clave: key } : { op: "sync", clave: key, movil: movil.id, base: base.id, desde: base.version, cambios: [] });
-      if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "operacion" ? "Esa clave no corresponde a lo que elegiste en «Quién usa este móvil»." : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
+      if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "operacion" ? `Esa clave no es de ${chosen}.` : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
       if (r.quien && r.quien !== chosen) throw new Error(wrongKey(r.quien, chosen));
+      if (outside && !isPerson(r, chosen)) throw new Error(wrongKey(r.nombre, chosen));
       const name = outside ? r.nombre : chosen;
       if (cola.length && name !== quien) {
         if (!confirm(`Hay cambios${quien ? ` de ${quien}` : ""} sin subir. Si entras como ${name} se pierden. ¿Seguir?`)) throw new Error(quien ? `Para subirlos, entra como ${quien}.` : "No se entró.");
@@ -1624,8 +1662,7 @@
     if (!own) return null;
     const all = { ...Object.fromEntries(Object.entries(plates.semanas).map(([k, src]) => [k, { src, lamina: true }])), ...own };
     const week = w >= 36 ? 36 : Object.keys(all).map(Number).sort((a, b) => Math.abs(a - w) - Math.abs(b - w) || a - b)[0];
-    const name = week === 36 ? "del último mes" : `de la semana ${week}`;
-    const label = week === w && week !== 36 ? `Semana ${week}` : week === 36 && w >= 36 ? "Último mes" : `Semana ${w} sin imagen propia: esta es ${name}`;
+    const label = week === 36 ? "Imagen del último mes" : `Imagen de la semana ${week}`;
     return { ...all[week], week, label };
   }
 
@@ -1638,15 +1675,23 @@
     $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin:12px 0 8px;">Ese día</div>${dayList(rows)}`;
     $("babyInfoBox").innerHTML = weekHtml(viewWeek);
   }
+  // Las licencias piden autor, licencia y enlace de cada imagen. Van todos en Fuentes, que también ven la matrona y la familia.
+  function renderCredits() {
+    const licUrl = lic => lic === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : lic.startsWith("CC ") ? `https://creativecommons.org/licenses/${lic.slice(3).toLowerCase().replace(" ", "/")}/` : "";
+    const rows = (kind, name) => Object.entries(window.IMAGENES?.[kind] || {}).map(([w, x]) =>
+      `<li>${esc(name(+w))}: ${link(x.url, x.autor)}, ${licUrl(x.lic) ? link(licUrl(x.lic), x.lic) : esc(x.lic)}</li>`).join("");
+    $("creditsBox").innerHTML = `<p><strong>El bebé.</strong> Sin modificar. La de la semana 5 su autor la llama semana 3, porque cuenta desde la fecundación. Las láminas vuestras no tienen autor conocido.</p>
+      <ul>${rows("bebe", w => w === 36 ? "Último mes" : `Semana ${w}`)}</ul>
+      <p><strong>Las frutas.</strong> Fotos recortadas.</p>
+      <ul>${rows("fruta", w => BABY_SIZE[w][0])}</ul>`;
+  }
   function weekHtml(week) {
     const info = getClosestWeekData(week), [fruit, size] = BABY_SIZE[week];
     const baby = babyPicture(week), photo = window.IMAGENES?.fruta?.[week];
     return `
-      ${baby ? `<img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="Ilustración del bebé. ${esc(baby.label)}">
-      <div class="baby-label">${esc(baby.label)}</div>` : ""}
+      ${baby ? `<button class="baby-btn" onclick="showToast('${baby.label}')"><img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="${baby.label}"></button>` : ""}
       <div class="baby-text"><div><h2>${info.title}</h2><p>${info.desc}</p><p><strong>${esc(fruit)}, ${size}</strong></p></div>
         ${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
-      <div class="baby-src">Medida ${week < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}. ${source("NHS")}.${baby ? ` Imagen: ${baby.lamina ? "sin autor conocido" : `${link(baby.url, baby.autor)}, ${esc(baby.lic)}`}.` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
     `;
   }
 
@@ -2323,12 +2368,13 @@
       const r = await api(datos);
       if (r.ok) return r;
       if (r.error === "operacion") setGs(true, calOn);
-      showToast(oldGs ? "Falta actualizar el script de Google. Mira Ajustes" : ASK_ERROR[r.error] || "No se pudo: " + r.error);
+      showToast(oldGs ? "Falta actualizar el script de Google. Mira Ajustes, en tu círculo" : ASK_ERROR[r.error] || "No se pudo: " + r.error);
     } catch (e) { showToast("Sin conexión con Drive"); }
     return null;
   }
 
   async function loadHistory() {
+    if (!clave || who() !== "Papá") return;
     $("historyBox").textContent = "Buscando...";
     historia = await ask({ op: "historial" });
     if (historia) renderHistory();
@@ -2494,7 +2540,7 @@
     entry = null;
     if (!to || to.key === clave) return false;
     if (had && !confirm(`Este enlace es para entrar como ${to.name}, y aquí está abierto ${who()}. ¿Cambiar?`)) return false;
-    $("loginWho").value = to.kind;
+    pickRole(to.kind === "pro" ? "nombre" : to.kind, to.name);
     $("loginPass").value = to.key;
     if (!had) $("loginView").style.display = "flex";
     if (!await login()) { if (had) { $("loginPass").value = ""; showToast($("loginError").textContent); } return false; }
@@ -2507,10 +2553,10 @@
   function showIconHelp() { $("iconCard").style.display = sessionStorage.getItem("embarazo_icono") ? "block" : "none"; }
   function closeIconHelp() { sessionStorage.removeItem("embarazo_icono"); showIconHelp(); }
   const copyOwnLink = () => copyText(linkFor(pro ? "pro" : who(), who(), clave), "Enlace copiado");
-  // En "Clave" también se puede pegar el enlace entero.
+  // En "Tu clave" también se puede pegar el enlace que se copia en Usuarios.
   function onPassInput() {
     const to = readLink($("loginPass").value);
-    if (to) { $("loginWho").value = to.kind; $("loginPass").value = to.key; }
+    if (to) { pickRole(to.kind === "pro" ? "nombre" : to.kind, to.name); $("loginPass").value = to.key; }
   }
 
   const weeksRange = (a, b) => a && b ? `semanas ${a} a ${b}` : a ? `desde la semana ${a}` : b ? `hasta la semana ${b}` : "";
@@ -2580,20 +2626,21 @@
     b.style.display = who() ? "" : "none";
     if (!who()) return;
     [b.textContent, b.style.background] = badge(who());
-    b.setAttribute("aria-label", who());
+    b.setAttribute("aria-label", `${who()}: cuenta y ajustes`);
+    $("menuName").textContent = who();
+    $("menuAvatar").innerHTML = avatar(who());
   }
   function showRole() {
     renderWho();
-    document.querySelector("main").style.display = document.querySelector(".bottom-nav").style.display = $("callBtn").style.display = pro ? "none" : "";
+    document.querySelector(".bottom-nav").style.display = $("callBtn").style.display = pro ? "none" : "";
     if (pro) $("proView").prepend($("heroBox")); else $("wheel").after($("heroBox"));
-    $("proView").style.display = pro ? "block" : "none";
     const show = (id, yes) => $(id).style.display = yes ? "" : "none", father = who() === "Papá";
-    ["historyCard", "usersCard", "platesCard"].forEach(id => show(id, father && !oldGs));
-    show("gcalCard", !oldGs && (calOn || (calOn === false && father))); show("gcalOn", calOn); show("gcalOff", !calOn); show("oldGsCard", oldGs); show("motherCard", !father);
+    ["menuHistory", "menuUsers", "platesCard"].forEach(id => show(id, father && !oldGs));
+    show("gcalCard", !oldGs && (calOn || (calOn === false && father))); show("gcalOn", calOn); show("gcalOff", !calOn); show("oldGsCard", oldGs); show("menuSettings", !pro && (father || calOn || oldGs));
     document.querySelectorAll(".papa").forEach(x => x.style.display = father ? "" : "none");
     if (!calOn) $("gcalBtn").style.display = "none";
+    showPlace();
     if (pro) renderProForm();
-    else if (place().tab === "usuarios") loadUsers();
   }
 
   async function loadPro() {
@@ -2776,7 +2823,7 @@
     const list = babySorted(), feed = list.find(x => FEEDS.includes(x.clase)), breast = list.find(x => x.clase === "pecho"), run = runningFeed();
     $("feedLast").textContent = run ? "" : feed ? `Última: ${babyText(feed)}, ${sinceText(feed.ini)}.${breast ? ` El último pecho fue el ${breast.lado}.` : ""}` : "Todavía no hay tomas.";
     const other = l => l === "izquierdo" ? "derecho" : "izquierdo";
-    $("feedTimer").innerHTML = run ? `<div class="timer" id="feedClock"></div><div class="baby-label">Pecho ${esc(run.lado)}, desde las ${hourText(run.ini)}</div>
+    $("feedTimer").innerHTML = run ? `<div class="timer" id="feedClock"></div><div class="check-meta">Pecho ${esc(run.lado)}, desde las ${hourText(run.ini)}</div>
       <div class="btn-row"><button class="btn btn-primary" onclick="stopFeed()">Terminar</button><button class="btn btn-soft" onclick="stopFeed('${other(run.lado)}')">Pasar al ${other(run.lado)}</button></div>`
       : `<div class="btn-row">${["izquierdo", "derecho"].map(l => `<button class="btn ${breast && breast.lado !== l ? "btn-primary" : "btn-soft"}" onclick="startFeed('${l}')">Pecho ${l}</button>`).join("")}</div>`;
     tickClocks();
@@ -2931,8 +2978,7 @@
   const num1 = (n, d = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: d });
   const readNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" ? null : Number(v); };
   const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-  // La fuente se nombra corta; el enlace y el detalle están solo en la pantalla Fuentes. La matrona no tiene esa pantalla.
-  const source = name => pro ? `Según ${name}` : `<a href="#" onclick="switchTab('fuentes'); return false;">Según ${name}</a>`;
+
   const charts = {};     // lo que necesita cada gráfico para contestar al dedo
 
   // g: { x: [min, max], step, xName, now, at, plots: [{ name, unit, zero, room, band: [[x, bajo, medio|null, alto]], pts: [[x, y]] }] }
@@ -3009,8 +3055,8 @@
     const now = [last && !brief ? `Mamá: ${num1(last.kg)} kg${base ? `, ${last.kg >= base ? "+" : "−"}${num1(Math.abs(last.kg - base))} kg desde antes del embarazo` : ""}` : "",
       isBorn() ? "" : ref ? `Bebé, semana ${w}: lo habitual es entre ${num1(ref[1])} y ${num1(ref[3])} g` : w < 14 ? "Bebé: hay datos desde la semana 14" : ""].filter(Boolean);
     return `${now.map(t => `<div class="row-title">${t}</div>`).join("")}${evolutionChart()}
-      <p class="hint">${r ? `En color: lo recomendado para mamá, de ${num1(r.total[0])} a ${num1(r.total[1])} kg más al final. ${source("IOM")}.` : "Pon su peso de antes y la altura para ver lo recomendado."}</p>
-      <p class="hint">Bebé: lo habitual en otros bebés. ${source("OMS")}.</p>`;
+      <p class="hint">${r ? `En color: lo recomendado para mamá, de ${num1(r.total[0])} a ${num1(r.total[1])} kg más al final.` : "Pon su peso de antes y la altura para ver lo recomendado."}</p>
+      <p class="hint">Bebé: lo habitual en otros bebés.</p>`;
   }
   function renderEvolution() {
     if (!cfgFechas) return;
@@ -3267,7 +3313,7 @@
     if (!isBorn()) return `<p class="hint">Empieza cuando anotéis la fecha de nacimiento.</p>`;
     const month = day => dayDiff(parseDay(cfgFechas.nacimiento), parseDay(day)) / 30.4375, top = Math.min(24, Math.max(6, Math.ceil(month(getTodayKey()) + 2)));
     const one = (id, k, name) => `<div class="row-title" style="margin-top:14px;">${name}</div>` + (chartSvg(id, { name, x: [0, top], step: top > 12 ? 3 : 1, xName: "meses", plots: [{ name, unit: k, band: sexo ? OMS_BEBE[sexo][k].slice(0, top + 1).map((v, m) => [m, ...v]) : [], pts: list.filter(x => x[k]).map(x => [month(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= top) }], now: month(getTodayKey()), at: m => `${num1(m)} meses` }) || `<p class="hint">Falta el primer dato.</p>`);
-    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `En color, lo habitual. ${source("OMS")}.` : "Elegid niño o niña para ver lo habitual."}</p>`;
+    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `En color, lo habitual.` : "Elegid niño o niña para ver lo habitual."}</p>`;
   }
   function renderGrowth() {
     $("sexIn").value = cfgFechas?.sexo || "";
@@ -3526,11 +3572,12 @@
   // Cada pantalla que se abre, y la foto ampliada, es un paso en el historial del navegador: así el atrás del móvil vuelve
   // a la anterior en vez de cerrar la app. En iPhone, abierta desde el icono, no hay atrás y se usa el botón Volver.
   const place = () => history.state?.tab ? history.state : { tab: "hoy", n: 0 };
-  // Las hojas que suben desde abajo ("anotar" y "llamar") son también un paso: se cierran con el atrás.
+  // Las hojas que suben desde abajo son también un paso: se cierran con el atrás.
+  const SHEETS = { anotar: "#sheetAnotar", llamar: "#sheetLlamar", cuenta: "#sheetCuenta" };
   function openSheet(sheet) {
     openPlace({ tab: place().tab, sheet });
     showPlace();
-    document.querySelector(sheet === "anotar" ? "#sheetAnotar .icon-btn" : "#sheetLlamar .icon-btn").focus({ preventScroll: true });
+    document.querySelector(`${SHEETS[sheet]} .icon-btn`).focus({ preventScroll: true });
   }
   // De la hoja a una pantalla: ocupa su lugar en el historial, para que Volver no la vuelva a abrir.
   function leaveSheet(tab, then = () => {}) {
@@ -3562,15 +3609,18 @@
     const { tab, photo, sheet } = place();
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    $("backBtn").style.display = tab === "hoy" || pro ? "none" : "";
-    $("heroWeekText").style.display = tab === "hoy" || pro ? "" : "none";
+    const first = pro ? tab !== "fuentes" : tab === "hoy";      // la matrona y la familia tienen su vista y, desde el menú, Fuentes
+    document.querySelector("main").style.display = pro && first ? "none" : "";
+    $("proView").style.display = pro && first ? "block" : "none";
+    $("backBtn").style.display = first ? "none" : "";
+    $("heroWeekText").style.display = first ? "" : "none";
     $("sheet").style.display = sheet ? "flex" : "none";
-    $("sheetAnotar").style.display = sheet === "anotar" ? "" : "none";
-    $("sheetLlamar").style.display = sheet === "llamar" ? "" : "none";
+    for (const k in SHEETS) document.querySelector(SHEETS[k]).style.display = sheet === k ? "" : "none";
     document.body.style.overflow = sheet ? "hidden" : "";
     if (!photo) $("photoView").style.display = "none";
     if (tab === "informe") renderReport();
     if (tab === "usuarios") loadUsers();
+    if (tab === "historial" && !sheet) loadHistory();
   }
   function switchTab(tab) {
     if (tab !== place().tab) openPlace({ tab });
@@ -3620,6 +3670,7 @@
     if (history.state?.photo || history.state?.sheet) history.replaceState({ ...history.state, photo: false, sheet: "" }, "");
     showPlace();
     $("comIn").innerHTML = `<option value="">Elegir</option>` + Object.keys(COMUNIDADES).map(c => `<option>${esc(c)}</option>`).join("");
+    renderCredits();
     onSavedType();
     $("datDateIn").value = getTodayKey();
     renderDatingPreview();
@@ -3673,7 +3724,7 @@
     if (before && quien && before !== quien) {
       if (!confirm(`Aquí estabas como ${before}, pero en este navegador entró ${quien}. ¿Seguir como ${quien}?`)) {
         askLogin(`Entra otra vez como ${before}.`);
-        $("loginWho").value = ["Mamá", "Papá"].includes(before) ? before : "pro";
+        pickRole(["Mamá", "Papá"].includes(before) ? before : "nombre", before);
         return;
       }
     }
