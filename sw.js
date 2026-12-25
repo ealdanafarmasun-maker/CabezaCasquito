@@ -1,7 +1,7 @@
 // Permite abrir la app sin conexión. Con red usa siempre la última versión publicada.
 // En cada versión nueva hay que subir el número: al activarse borra las copias viejas del móvil.
-const CACHE = "embarazo-v15";
-const FILES = ["./", "index.html", "config.js", "imagenes.js", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
+const CACHE = "embarazo-v17";
+const FILES = ["./", "index.html", "config.js", "imagenes.js", "manifest.webmanifest", "letras-outfit.woff2", "letras-figtree.woff2", "icono-192.png", "icono-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE)
   .then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))

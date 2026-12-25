@@ -3,373 +3,466 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#9D4E6E">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="robots" content="noindex">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="letras-figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="icono-192.png">
   <link rel="apple-touch-icon" href="icono-192.png">
   <title>Nuestro Embarazo</title>
   <style>
+    @font-face { font-family: Outfit; src: url(letras-outfit.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: Figtree; src: url(letras-figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+
     :root {
-      --bg: #FAF7F5;
-      --card: #FFFFFF;
-      --primary: #9D4E6E;
-      --primary-light: #F6EBF0;
-      --primary-dark: #7A3752;
-      --who: #7A3752;
-      --accent: #3B7A6B;
-      --accent-light: #E8F3F0;
-      --warn: #B86B28;
-      --warn-light: #FDF3EA;
-      --danger: #B83A3A;
-      --danger-light: #FDECEC;
-      --text: #262224;
-      --muted: #6E6569;
-      --border: #EAE2E5;
-      --shadow: 0 2px 10px rgba(38, 34, 36, 0.05);
-      --radius: 16px;
+      --bg: #fff;
+      --text: #35111F;
+      --muted: #7A5A66;
+      --line: #F1E3E6;
+      --field: #A58A94;
+      --strong: #C4265E;
+      --soft: #FFEDE4;
+      --peach: #FFC9AE;
+      --ok: #1F6B52;
+      --ok-soft: #E4F3EC;
+      --warn: #8A4B0A;
+      --warn-soft: #FFF0DC;
+      --danger: #A3182A;
+      --danger-soft: #FDE6E6;
+      --title: Outfit, "Trebuchet MS", sans-serif;
+      --body: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font: 500 1rem/1.4 var(--body); background: var(--bg); color: var(--text); padding-bottom: calc(92px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; }
+    button { font-family: inherit; color: inherit; }
+    a { color: var(--strong); font-weight: 600; }
+    :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+    .ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    main, #proView { max-width: 640px; margin: 0 auto; }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 88px;
-      line-height: 1.45;
-    }
-
-    #whoBar { position: sticky; top: 0; z-index: 60; background: var(--who); color: #fff; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 26px; padding: env(safe-area-inset-top) 12px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .who-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
-
-    header {
-      background: var(--who);
-      color: #fff;
-      padding: 10px 16px 20px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 4px 16px rgba(157, 78, 110, 0.25);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .header-title { font-size: 1.1rem; font-weight: 700; margin: 0; }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(255,255,255,0.2);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    /* Barra de arriba. La franja oscura es la zona del reloj, para que se lea si el icono del iPhone se creó con la versión anterior. */
+    #topBar { position: sticky; top: 0; z-index: 60; background: linear-gradient(var(--text) env(safe-area-inset-top), #fff 0); padding-top: env(safe-area-inset-top); }
+    .top-in { position: relative; max-width: 640px; min-height: 64px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 10px; }
+    #heroWeekText { flex: 1; min-width: 0; margin: 0; font: 800 1.5rem/1.05 var(--title); text-wrap: balance; }
+    .back-btn { min-height: 44px; margin: 0 auto 0 -8px; padding: 0 12px 0 4px; border: 0; background: none; display: flex; align-items: center; gap: 2px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .back-btn .ic, .call-btn .ic { pointer-events: none; }
+    .call-btn { flex: none; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--text); color: #fff; font-size: 0.875rem; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .call-btn .ic { width: 18px; height: 18px; }
+    .avatar { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; padding: 0; color: #fff; font: 800 0.9375rem/44px var(--body); text-align: center; }
+    #whoBtn { cursor: pointer; }
+    .sync-badge { position: absolute; left: 16px; top: calc(100% - 4px); padding: 4px 12px; border-radius: 14px; background: var(--text); color: #fff; font-size: 0.8125rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6EE7B7; }
     .sync-dot.saving { background: #FCD34D; animation: pulse 1s infinite; }
-    .sync-dot.offline { background: #FCA5A5; }
+    .sync-dot.offline { background: #FF9E9E; }
+    .sync-badge:has(.sync-dot:not(.saving):not(.offline)) { display: none; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+    @media (max-width: 380px) { #heroWeekText { font-size: 1.25rem; } .call-btn { padding: 0 11px; gap: 5px; } .top-in { gap: 8px; } }
 
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    /* Fila de círculos */
+    .wheel { display: flex; gap: 12px; overflow-x: auto; padding: 6px 16px 14px; scrollbar-width: none; }
+    .wheel::-webkit-scrollbar, .chip-row::-webkit-scrollbar { display: none; }
+    #suppGrid { display: contents; }
+    .wheel button { flex: none; width: 80px; padding: 0; border: 0; background: none; text-align: center; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; cursor: pointer; overflow-wrap: break-word; }
+    .wheel button.wide { width: 90px; }
+    .wheel button.supp-btn { min-height: 0; padding: 0; border-radius: 12px; background: none; box-shadow: none; }
+    .ring { position: relative; width: 72px; height: 72px; margin: 0 auto 5px; display: grid; place-items: center; }
+    .ring > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 4; }
+    .ring circle { stroke: var(--line); }
+    .ring circle + circle { stroke: var(--strong); transition: stroke-dasharray 0.35s ease; }
+    .ring i { width: 56px; height: 56px; border-radius: 50%; background: var(--soft); color: var(--strong); display: grid; place-items: center; transition: background 0.2s; }
+    .ring.full i { background: var(--strong); color: #fff; }
+    .ring .ic { width: 26px; height: 26px; }
+    .two-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 10px;
-      background: rgba(255,255,255,0.13);
-      border-radius: 16px;
-      padding: 12px;
-    }
+    /* Franja con los días que faltan */
+    .band { display: flex; align-items: center; gap: 14px; padding: 18px 16px; background: var(--peach); }
+    .hero-main { padding: 0 0 0 16px; min-height: 150px; overflow: hidden; }
+    .hero-main > div { flex: 1; min-width: 0; }
+    .hero-main .mother { width: 172px; height: 150px; flex: none; }
+    .mother { display: block; }
+    .hero-main > .ic { width: 104px; height: 104px; margin-right: 24px; stroke-width: 1.4; color: var(--strong); }
+    .hero-days { margin: 0 0 4px; font: 800 1.6875rem/1.05 var(--title); }
+    .hero-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 16px; font-size: 0.875rem; color: var(--muted); }
+    .hero-more strong { color: var(--text); font-size: 0.9375rem; }
+    .hero-sub { font-size: 0.875rem; font-weight: 600; }
+    .progress-bar { height: 8px; background: var(--soft); }
+    .progress-fill { height: 100%; background: var(--strong); transition: width 0.4s ease; }
 
-    .hero-week { font-size: 1.65rem; font-weight: 800; line-height: 1.1; margin: 2px 0; }
-    .hero-sub { font-size: 0.76rem; opacity: 0.92; }
-
-    .hero-right {
-      border-left: 1px solid rgba(255,255,255,0.22);
-      padding-left: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .progress-wrap { margin-top: 12px; }
-    .progress-labels { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 5px; opacity: 0.95; }
-    .progress-bar { height: 7px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: #fff; border-radius: 999px; transition: width 0.4s ease; }
-
-    main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
-    #reportPicks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-    .report-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.88rem; }
-    .report-pick input { flex: none; width: 20px; height: 20px; padding: 0; appearance: auto; }
-    .report-row { margin: 4px 0; font-size: 0.85rem; white-space: pre-line; overflow-wrap: anywhere; }
-    .back-btn { position: sticky; top: calc(34px + env(safe-area-inset-top)); z-index: 50; margin-bottom: 10px; padding: 10px 16px; background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    /* Pantallas y apartados */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 13px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .card-title { font-size: 0.98rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 7px; }
-
-    .day-nav { display: flex; gap: 8px; margin: 10px 0; }
-    .day-nav > div { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; font-size: 0.8rem; font-weight: 700; text-align: center; }
-    .day-nav .icon-btn { width: 36px; height: 36px; flex: none; }
-    .week-nav { display: flex; align-items: center; gap: 6px; }
-    .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
-    .baby-img { display: block; width: 100%; max-width: 340px; max-height: 240px; object-fit: contain; margin: 0 auto; border-radius: 12px; }
-    .baby-img.chica { max-width: 180px; }
-    .baby-label { text-align: center; font-size: 0.76rem; color: var(--muted); margin: 4px 0 10px; }
-    .fruit-img { width: 52px; height: 52px; border-radius: 10px; background: #fff; }
-    .baby-src { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
-    .baby-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--primary-light); color: var(--primary-dark); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
-
-    .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .supp-btn, .tool-btn { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
-    .supp-btn.done { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
-
-    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .water-cups { display: flex; gap: 4px; }
-    @media (max-width: 380px) { .water-cups .glass { width: 30px; } }
-
-    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .check-item:last-child { border-bottom: none; padding-bottom: 2px; }
-    .check-box { width: 22px; height: 22px; min-width: 22px; border-radius: 7px; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; margin-top: 1px; cursor: pointer; background: #fff; color: #fff; font-size: 0.8rem; font-weight: 800; }
-    .check-item.checked .check-box { background: var(--accent); border-color: var(--accent); }
-    .check-item.checked .check-title { text-decoration: line-through; color: var(--muted); }
-    .check-body { flex: 1; min-width: 0; }
-    .check-title { font-size: 0.9rem; font-weight: 600; }
-    .check-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
-
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; margin-left: 4px; vertical-align: middle; }
-    .pill-essential { background: var(--primary-light); color: var(--primary-dark); }
-    .pill-useful { background: var(--accent-light); color: var(--accent); }
-    .pill-optional { background: var(--warn-light); color: var(--warn); }
-
-    .appt-card { border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .appt-card.completed { border-left: 4px solid var(--accent); background: #FCFDFC; }
-    .appt-card.upcoming { border-left: 4px solid var(--primary); }
-    .appt-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; cursor: pointer; }
-    .appt-details { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); display: none; }
-    .appt-details.open { display: block; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-
-    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text); }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    label.mini-label { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-
-    .btn { border: none; border-radius: 11px; padding: 10px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-soft { background: var(--primary-light); color: var(--primary-dark); }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-
-    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-    .chip-row::-webkit-scrollbar { display: none; }
-    .chip { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .food-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .food-item:last-child { border-bottom: none; }
-    .status-ok { background: var(--accent-light); color: var(--accent); }
-    .status-caution { background: var(--warn-light); color: var(--warn); }
-    .status-no { background: var(--danger-light); color: var(--danger); }
-
-    .note-card { background: var(--bg); border-radius: 12px; padding: 11px; margin-bottom: 9px; border: 1px solid var(--border); }
-    .note-top { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.04); }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.67rem; font-weight: 600; color: var(--muted); cursor: pointer; padding: 4px 2px; }
-    .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 1.2rem; line-height: 1; }
-
-    .toast { width: max-content; max-width: calc(100vw - 32px); position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-160px); background: #262224; color: #fff; padding: 9px 16px; border-radius: 18px; font-size: 0.8rem; font-weight: 600; z-index: 999; transition: transform 0.25s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
-    .toast button { background: none; border: none; color: #FCD34D; font: inherit; cursor: pointer; padding: 4px 0 4px 12px; }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    .del-btn { background: none; border: none; color: #B9A9AF; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
-    .del-btn:hover { color: var(--danger); }
-    .glass { width: 34px; height: 42px; padding: 0; border: 2px solid #3B82F6; border-top-width: 1px; border-radius: 3px 3px 9px 9px; background: #fff; color: #2563EB; font: 700 0.95rem inherit; font-family: inherit; cursor: pointer; }
-    .glass.filled { background: #3B82F6; color: #fff; }
-    @media (max-width: 380px) { .header-title { font-size: 1rem; white-space: nowrap; } }
-    .ficha-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-    .ficha-row span:first-child { color: var(--muted); }
-    .ficha-row span:last-child { text-align: right; font-weight: 600; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
-    .ficha-row small { font-weight: 400; color: var(--muted); }
-    .ficha-block summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-    .ficha-block summary .check-meta { font-weight: 400; text-align: right; flex: none; max-width: 50%; }
-    details > summary.card-title { cursor: pointer; list-style: none; margin: 0; }
-    .ficha-block summary > span:first-child::before, details > summary.card-title::before { content: "▸ "; color: var(--muted); }
-    .ficha-block[open] summary > span:first-child::before, details[open] > summary.card-title::before { content: "▾ "; }
-    #fichaForm { scroll-margin-top: 86px; }
-    .ficha-field { margin-bottom: 8px; }
-    .check-line { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
-    .check-line input { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 4px; appearance: auto; }
-    .gear-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.2); font-size: 1.05rem; line-height: 1; padding: 0; cursor: pointer; }
-    .hero-btn { margin-top: 6px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-    .saved-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; cursor: pointer; flex: none; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-    .cal-head { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
-    .cal-day { position: relative; height: 62px; padding: 2px 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-    .cal-day.window { background: var(--primary-light); }
-    .cal-day.today .cal-num { background: var(--primary); color: #fff; }
-    .cal-day.picked { border: 2px solid var(--primary); padding: 1px 0; }
-    .cal-num { font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 0 5px; }
-    .cal-day img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
-    .cal-icon { font-size: 1.15rem; line-height: 26px; }
-    .cal-rest { font-size: 0.56rem; line-height: 1.2; white-space: nowrap; }
-    .cal-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; flex: none; }
+    .page-title { margin: 0; padding: 6px 16px 14px; font: 800 2rem/1.05 var(--title); }
+    .card { padding: 20px 16px; border-top: 1px solid var(--line); }
+    .tab-panel > .card:first-child, .band + .card, #heroBox + .card, .page-title + .card, #importBox { border-top: 0; }
+    .page-title + .card, .tab-panel > .card:first-child { padding-top: 6px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+    .card-title { margin: 0 0 10px; font: 700 1.375rem/1.1 var(--title); }
+    .card-header .card-title { margin: 0; }
+    .card-header .btn { flex: none; }
+    .card-title.big { font-size: 2rem; font-weight: 800; line-height: 1.05; }
+    .row-title { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+    .check-meta, .hint { font-size: 0.875rem; color: var(--muted); }
+    .check-meta { margin-top: 2px; }
+    .hint { margin: 6px 0 12px; }
+    .nowrap { white-space: nowrap; }
     .cap { display: inline-block; }
     .cap::first-letter { text-transform: uppercase; }
-    .chart-read { font-size: 0.79rem; font-weight: 600; min-height: 1.4em; }
-    input, select, textarea, .field-grid > div { min-width: 0; }
-    .form-box { background: var(--bg); padding: 12px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .hint { font-size: 0.79rem; color: var(--muted); margin: 6px 0 10px; }
-    .row-title { color: var(--text); font-weight: 700; font-size: 0.85rem; overflow-wrap: anywhere; }
-    .nowrap { white-space: nowrap; }
-    .timer { font-size: 2rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
-    .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px; }
-    #loginView { background: var(--bg); }
-    #photoView { background: rgba(0,0,0,0.9); z-index: 600; }
-    #photoImg { max-width: 100%; max-height: 100%; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > .btn { flex: 1; }
+
+    .btn { min-height: 50px; padding: 0 18px; border: 0; border-radius: 18px; font-weight: 700; font-size: 1rem; line-height: 1.15; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-primary { background: var(--strong); color: #fff; }
+    .btn-soft { background: var(--soft); color: var(--text); }
+    .btn-outline { background: #fff; box-shadow: inset 0 0 0 1.5px var(--field); }
+    .btn-sm { min-height: 44px; padding: 0 14px; font-size: 0.9375rem; border-radius: 16px; }
+    .btn:disabled { opacity: 0.45; }
+    .wide-btn { width: 100%; }
+    .icon-btn { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 50%; background: var(--soft); display: grid; place-items: center; cursor: pointer; }
+    .del-btn { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
+
+    input, select, textarea { width: 100%; min-width: 0; min-height: 48px; padding: 11px 13px; border-radius: 14px; border: 1.5px solid var(--field); font: 500 1rem/1.3 var(--body); background: #fff; color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--strong); box-shadow: 0 0 0 1px var(--strong); }
+    input[type="checkbox"] { appearance: auto; flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; accent-color: var(--strong); }
+    input[type="file"] { border-style: dashed; font-size: 0.8125rem; padding: 8px; }
+    ::file-selector-button { min-height: 30px; margin-right: 8px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--soft); color: var(--text); font: inherit; font-weight: 700; }
+    label.mini-label { display: block; margin-bottom: 4px; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; align-items: end; }
+    .field-grid > div { min-width: 0; }
+    .field { margin-bottom: 10px; }
+    .form-box { background: var(--soft); padding: 16px; border-radius: 22px; margin: 10px 0 14px; }
+    .form-box .btn-soft { background: #fff; }
+    .check-line { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; }
+    #reportPicks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+    .report-pick { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; font-size: 0.9375rem; line-height: 1.2; }
+    .report-row { margin: 4px 0; font-size: 0.9375rem; white-space: pre-line; overflow-wrap: anywhere; }
+    #reportSheet svg { max-width: 100%; }
+
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; }
+    .chip { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: var(--soft); font-size: 0.9375rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--strong); color: #fff; }
+
+    /* Listas */
+    .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .food-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .check-box { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2.5px solid var(--strong); display: grid; place-items: center; background: #fff; color: #fff; font-weight: 800; cursor: pointer; }
+    .checked .check-box { background: var(--strong); }
+    .checked .check-title { text-decoration: line-through; color: var(--muted); }
+    .check-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .check-title { font-weight: 700; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+    .pill-essential { background: var(--strong); color: #fff; }
+    .pill-useful { background: var(--peach); }
+    .pill-optional { background: var(--soft); }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
+    .status-caution { background: var(--warn-soft); color: var(--warn); }
+    .status-no { background: var(--danger-soft); color: var(--danger); }
+    .price { font: 800 1.125rem/1.3 var(--title); }
+    .good { color: var(--ok); font-weight: 600; }
+    .bad { color: var(--danger); }
+
+    /* Publicaciones: notas, guardado y propuestas */
+    .note-card { padding: 14px 0; border-top: 1px solid var(--line); }
+    .note-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.875rem; color: var(--muted); }
+    .note-top > div { flex: 1; min-width: 0; }
+    .note-top strong { display: block; font-size: 1rem; color: var(--text); }
+    .note-text { font-size: 1.0625rem; white-space: pre-line; overflow-wrap: anywhere; }
+    .note-icon { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--strong); display: grid; place-items: center; }
+    .saved-photo { display: block; width: 100%; max-height: 420px; object-fit: cover; margin: 0 0 8px; border-radius: 22px; cursor: pointer; }
+    .model-img { width: 96px; height: 96px; flex: none; object-fit: contain; border-radius: 14px; }
+    #lastNotes .note-text { font: 600 1.4375rem/1.2 var(--title); }
+
+    /* Hoy: la semana */
+    .day-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+    .day-nav > div { display: flex; align-items: center; justify-content: space-between; min-width: 0; font-size: 0.875rem; font-weight: 700; text-align: center; background: var(--soft); border-radius: 22px; }
+    .baby-img { display: block; width: calc(100% + 32px); margin: 0 -16px; max-height: 420px; object-fit: contain; }
+    .baby-img.chica { width: 100%; max-width: 200px; margin: 0 auto; }
+    .baby-label, .baby-src { font-size: 0.8125rem; color: var(--muted); margin: 6px 0; }
+    .baby-src { margin: 10px 0 0; }
+    .baby-text { display: flex; align-items: center; gap: 14px; }
+    .baby-text h2 { margin: 0 0 6px; font: 700 1.4375rem/1.1 var(--title); }
+    .baby-text p { margin: 0; }
+    .fruit-img { width: 76px; height: 76px; flex: none; margin-left: auto; object-fit: cover; border-radius: 18px; }
+
+    .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .supp-btn { min-height: 52px; padding: 10px 14px; border: 0; border-radius: 16px; background: #fff; text-align: left; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+    .supp-btn .check-meta { font-weight: 500; }
+    .supp-btn.done { box-shadow: inset 0 0 0 3px var(--strong); }
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    #waterTotal { font-size: 0.9375rem; white-space: nowrap; }
+    .water-cups { display: flex; gap: 5px; }
+    .glass { width: 36px; height: 48px; padding: 0; border: 2.5px solid var(--strong); border-top-width: 1px; border-radius: 4px 4px 13px 13px; background: #fff; color: var(--strong); font: 700 1rem var(--title); cursor: pointer; }
+    @media (max-width: 380px) { .glass { width: 32px; } .water-cups { gap: 4px; } }
+    .glass.filled { background: var(--strong); color: #fff; }
+
+    /* Cuadrícula de accesos y de la ficha */
+    .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 -16px; grid-auto-flow: dense; }
+    .tile, .ficha-block { background: var(--soft); }
+    .tile, .ficha-block summary { aspect-ratio: 1; padding: 12px; border: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; text-align: left; font-size: 0.9375rem; font-weight: 700; line-height: 1.15; cursor: pointer; overflow-wrap: break-word; }
+    .tile .ic, .ficha-block .ic { width: 26px; height: 26px; color: var(--strong); }
+    .ficha-block summary { list-style: none; }
+    .ficha-block summary::-webkit-details-marker, summary.card-title::-webkit-details-marker { display: none; }
+    .ficha-block summary .check-meta { display: block; font-size: 0.8125rem; font-weight: 600; margin-top: 3px; }
+    .ficha-block.due summary, .ficha-block.due .ic, .ficha-block.due summary .check-meta { color: #fff; }
+    .ficha-block.due { background: var(--strong); }
+    .ficha-block[open] { grid-column: 1 / -1; padding: 0 16px 12px; background: none; }
+    .ficha-block[open] summary { background: var(--soft); }
+    .ficha-block.due[open] summary { background: var(--strong); }
+    @media (max-width: 380px) { .tile, .ficha-block summary { padding: 11px 8px 11px 10px; font-size: 0.875rem; } }
+    .ficha-block[open] summary { aspect-ratio: auto; flex-direction: row; justify-content: flex-start; align-items: center; min-height: 64px; margin: 0 -16px 6px; padding: 12px 16px; font-size: 1.0625rem; }
+    summary.card-title { cursor: pointer; list-style: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+    summary.card-title::after { content: ""; width: 10px; height: 10px; margin-right: 6px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+    details[open] > summary.card-title::after { transform: rotate(225deg); }
+    details[open] > summary.card-title { margin-bottom: 10px; }
+    .ficha-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+    .ficha-row span:first-child { color: var(--muted); }
+    .ficha-row span:last-child { text-align: right; font-weight: 700; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+    .ficha-row small { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+    .ficha-field { margin-bottom: 10px; }
+    #fichaForm { scroll-margin-top: 90px; }
+
+    /* Próxima cita, en Hoy y en la Ficha */
+    .visit { width: 100%; border: 0; text-align: left; font-size: 1rem; cursor: pointer; }
+    .visit > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .visit b { display: block; font-size: 1.125rem; line-height: 1.2; }
+    .visit .date { flex: none; min-width: 48px; text-align: center; font: 800 2.75rem/0.95 var(--title); }
+    .date small { display: block; font: 700 0.875rem/1.3 var(--body); }
+    .date .ic { width: 40px; height: 40px; }
+    #nextVisit { display: block; border-top: 0; }
+    #nextVisit .hint, #nextVisit .check-meta { color: var(--text); }
+    #nextVisit .btn-soft { background: #fff; }
+    #nextVisit a { color: inherit; }
+    .visit-head { display: flex; align-items: center; gap: 14px; }
+    .visit-head .date { flex: none; font: 800 3.25rem/0.95 var(--title); text-align: center; }
+    .visit-head .card-title { margin: 2px 0; }
+
+    .appt-card { border-top: 1px solid var(--line); padding: 14px 0; }
+    .appt-header { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    .appt-header > div:nth-child(2) { flex: 1; min-width: 0; }
+    .appt-header .ic { color: var(--muted); transform: rotate(90deg); }
+    .open .appt-header .ic { transform: rotate(-90deg); }
+    .appt-details { display: none; margin-top: 12px; }
+    .appt-details.open { display: block; }
+
+    /* Calendario */
+    .week-nav { display: flex; align-items: center; gap: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px 2px; margin: 0 -6px; }
+    .cal-head { text-align: center; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+    .cal-day { height: 72px; padding: 6px 0 4px; border: 0; border-radius: 22px; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow: hidden; }
+    .cal-day.window { background: var(--soft); }
+    .cal-day.week { color: var(--strong); }
+    .cal-day.visit-day { background: var(--strong); color: #fff; }
+    .cal-day.today .cal-num { background: var(--text); color: #fff; }
+    .cal-day.picked { box-shadow: inset 0 0 0 2.5px var(--text); }
+    .cal-num { font-weight: 700; line-height: 1.35; border-radius: 12px; padding: 0 7px; }
+    .cal-day img { width: 26px; height: 26px; object-fit: cover; border-radius: 9px; }
+    .cal-icon .ic { display: block; width: 22px; height: 22px; }
+    .cal-rest { display: flex; gap: 1px; }
+    .cal-rest .ic { width: 12px; height: 12px; stroke-width: 2.5; }
+    .cal-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 14px; flex: none; }
+    .day-event { width: 100%; justify-content: flex-start; background: none; border-width: 1px 0 0; text-align: left; font-size: 1rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+    .day-event .ic { color: var(--strong); }
+
+    .weight-now { margin: 0; font: 800 3.125rem/1 var(--title); white-space: nowrap; }
+    .weight-now + p { margin: 4px 0 0; font-size: 0.9375rem; font-weight: 600; }
+    .chart-read { font-size: 0.9375rem; font-weight: 700; min-height: 1.4em; }
+    .who-row { display: flex; align-items: center; gap: 12px; }
+    .key-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .key-out { margin-top: 10px; }
+    .timer { font: 800 3.5rem/1.1 var(--title); text-align: center; font-variant-numeric: tabular-nums; }
+    #painBtn { min-height: 96px; border-radius: 28px; font: 700 1.375rem/1.1 var(--title); }
+
+    /* Barra de abajo */
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; background: #fff; border-top: 1px solid var(--line); padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .nav-btn { min-height: 52px; padding: 0; border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .nav-btn.active { color: var(--strong); }
+    .add-btn { width: 58px; height: 52px; padding: 0; border: 0; border-radius: 20px; background: var(--strong); color: #fff; justify-self: center; display: grid; place-items: center; cursor: pointer; }
+    .add-btn .ic { width: 28px; height: 28px; stroke-width: 2.6; }
+    @media (min-width: 640px) { nav.bottom-nav { padding-left: calc(50% - 320px); padding-right: calc(50% - 320px); } }
+
+    /* Lo que se abre por encima */
+    .toast { position: fixed; top: calc(74px + env(safe-area-inset-top)); left: 50%; z-index: 999; width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 18px; background: var(--text); color: #fff; font-size: 0.9375rem; font-weight: 600; transform: translateX(-50%) translateY(-220px); transition: transform 0.25s ease; }
+    .toast.show { transform: translateX(-50%); }
+    .toast button { min-height: 32px; padding: 0 0 0 14px; border: 0; background: none; color: var(--peach); font: inherit; font-weight: 800; cursor: pointer; }
+    .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; }
+    #sheet { align-items: flex-end; background: rgba(53, 17, 31, 0.55); }
+    .sheet-box { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #fff; animation: rise 0.22s ease-out; }
+    @keyframes rise { from { transform: translateY(60px); } }
+    .sheet-box h2 { margin: 0; font: 800 1.625rem/1.1 var(--title); }
+    .sheet-box ul { margin: 0; padding-left: 20px; font-size: 1.0625rem; }
+    .sheet-box li { margin-bottom: 10px; }
+    .add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .add-grid button { height: 94px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); display: grid; place-content: center; justify-items: center; gap: 6px; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+    .add-grid .ic { width: 28px; height: 28px; color: var(--strong); }
+    #loginView { z-index: 550; flex-direction: column; justify-content: flex-start; background: var(--peach); overflow-y: auto; }
+    #loginView .mother { width: min(220px, 34vh); flex: none; margin: auto auto -14px; padding-top: calc(16px + env(safe-area-inset-top)); }
+    #loginView form { width: 100%; max-width: 640px; flex: none; padding: 26px 20px calc(30px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #fff; }
+    #loginView .card-title { font-size: 2rem; font-weight: 800; margin-bottom: 16px; }
+    #photoView { z-index: 600; background: rgba(20, 6, 12, 0.94); }
+    #photoView .back-btn { position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top)); margin: 0; padding-right: 16px; border-radius: 22px; background: #fff; }
+    #photoImg { max-width: 100%; max-height: 100%; }
+    @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast">Guardado</div>
-<div id="whoBar">&nbsp;</div>
+<!-- Dibujos: se usan con ic("nombre") -->
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-peso" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0zM12 10l1-2"/></symbol>
+  <symbol id="i-ficha" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 3h6v4H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol>
+  <symbol id="i-pastilla" viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></symbol>
+  <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 13h3"/></symbol>
+  <symbol id="i-bolsa" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></symbol>
+  <symbol id="i-vacuna" viewBox="0 0 24 24"><path d="M14 4l6 6M17 7l-9 9-3 .5L5.5 13l9-9M5 17l-2 4M10 9l2 2"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol>
+  <symbol id="i-sig" viewBox="0 0 24 24"><path d="M10 5l7 7-7 7"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 4l4 3.5M5 13v6h14v-6"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-cora" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/></symbol>
+  <symbol id="i-medico" viewBox="0 0 24 24"><path d="M6 3H4.5v5a4.5 4.5 0 0 0 9 0V3H12M9 12.5V16a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11.5" r="2.3"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M4 7l1.5 1.5L8 6M4 15l1.5 1.5L8 14M11 7h9M11 16h9"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10.5h9M4 13.5h8"/></symbol>
+  <symbol id="i-bebe" viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8"/><path d="M12 4.5c0-2 3-2 3 0M9 11.5v.5M15 11.5v.5M9.5 15.5q2.5 2 5 0"/></symbol>
+  <symbol id="i-biberon" viewBox="0 0 24 24"><path d="M10 6c0-3 4-3 4 0M8 6h8v3H8zM8 9l-1 3v7a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7l-1-3M7 14h4M7 17h3"/></symbol>
+  <symbol id="i-panal" viewBox="0 0 24 24"><path d="M4 7h16v3c-4 0-6 3-6 7h-4c0-4-2-7-6-7zM4 10h3M17 10h3"/></symbol>
+  <symbol id="i-regla" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M18 8v2"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-tubo" viewBox="0 0 24 24"><path d="M9 3h6M10 3v14a2.5 2.5 0 0 0 5 0V3M10 12h5" transform="rotate(12 12 12)"/></symbol>
+  <symbol id="i-informe" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="mother" viewBox="0 0 300 340">
+<path d="M112 34c-20-8-42 6-42 26s18 32 36 27z" fill="#4A1F2B"/>
+<path d="M96 92c-8-44 24-74 62-68 26 4 42 22 42 44l-20 10-38 60-30-6z" fill="#4A1F2B"/>
+<path d="M124 118l44 6 6 40-60 4z" fill="#D9966F"/>
+<path d="M142 74c14-16 44-14 54 4 3 8 5 16 5 24l9 14c1 4-3 5-7 5 1 14-3 24-17 25-22 1-42-12-48-34-3-14-2-28 4-38z" fill="#F0B591"/>
+<path d="M136 96c-2-30 20-48 62-26-8-26-52-38-72-6-10 18-4 40 6 56z" fill="#4A1F2B"/>
+<ellipse cx="142" cy="104" rx="7" ry="10" fill="#F0B591"/>
+<path d="M180 103q9 6 17 0" fill="none" stroke="#4A1F2B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M184 131q8 4 14-2" fill="none" stroke="#4A1F2B" stroke-width="3" stroke-linecap="round"/>
+<circle cx="177" cy="119" r="7" fill="#FFB08F" opacity=".45"/>
+<path d="M118 150c-30 8-48 30-52 66-5 44-2 84 2 124h142c34-18 52-48 50-82-2-30-22-50-48-56 4-26-10-46-36-54-14 18-42 20-58 2z" fill="#C4265E"/>
+<path d="M212 202c26 6 46 26 48 56 2 34-16 64-50 82h-50c50-14 76-60 52-138z" fill="#A81C4E"/>
+<path d="M104 176c-22 38-26 72-8 96 26 22 64 24 104 10" fill="none" stroke="#A81C4E" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 176c-22 38-26 72-8 96 26 22 64 24 100 12" fill="none" stroke="#C4265E" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M192 272c14-8 32-12 44-8 6 3 3 9-3 10 5 2 4 8-3 9 2 4-2 8-8 8-12 2-20 4-28 4z" fill="#F0B591"/>
+<path d="M226 250c-7-14-26-7-19 7 4 7 12 11 19 16 7-5 15-9 19-16 7-14-12-21-19-7z" transform="translate(29 4) scale(.9)" fill="#FFB08F"/>
+</symbol>
+</svg>
 
-<header>
-  <div class="header-top">
-    <h1 class="header-title">🤰 Nuestro Embarazo</h1>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <div class="sync-badge" title="Estado de la sincronización">
-        <span id="syncDot" class="sync-dot"></span>
-        <span id="syncText">Conectando...</span>
-      </div>
-      <button class="gear-btn" id="gearBtn" aria-label="Ajustes" onclick="switchTab('ajustes')">⚙️</button>
-    </div>
-  </div>
+<header id="topBar"><div class="top-in">
+  <button class="back-btn" id="backBtn" style="display:none;" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg>Volver</button>
+  <h1 id="heroWeekText">…</h1>
+  <button class="call-btn" id="callBtn" onclick="openSheet('llamar')"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Cuándo llamar</button>
+  <button class="avatar" id="whoBtn" style="display:none;" onclick="showToast(who())"></button>
+  <div class="sync-badge"><span id="syncDot" class="sync-dot"></span><span id="syncText">Conectando...</span></div>
+</div></header>
 
-  <div class="hero-grid">
-    <div>
-      <div class="hero-sub" id="trimesterLabel">&nbsp;</div>
-      <div class="hero-week" id="heroWeekText">…</div>
-      <div class="hero-sub" id="heroLmpSub">&nbsp;</div>
-      <button class="hero-btn" onclick="openDating()">Actualizar semanas</button>
-    </div>
-    <div class="hero-right">
-      <div class="hero-sub" id="heroDueLabel">Fecha de parto</div>
-      <div id="heroDue" style="font-size:1.12rem; font-weight:800;">…</div>
-      <div class="hero-sub" id="daysLeftText">&nbsp;</div>
-    </div>
-  </div>
-
-  <div class="progress-wrap">
-    <div class="progress-labels">
-      <span id="progressPct">&nbsp;</span>
-      <span id="termText"></span>
-    </div>
-    <div class="progress-bar">
-      <div id="progressFill" class="progress-fill" style="width: 0;"></div>
-    </div>
-  </div>
-</header>
+<div class="card" id="iconCard" style="display:none;">
+  <h2 class="card-title">Para tener el icono en el iPhone</h2>
+  <ol class="hint" style="padding-left:20px;"><li>Toca «Copiar enlace».</li><li>En Safari: Compartir, Añadir a pantalla de inicio.</li><li>Abre el icono y pega el enlace donde dice Clave.</li></ol>
+  <button class="btn btn-soft btn-sm" onclick="copyOwnLink()">Copiar enlace</button>
+  <button class="btn btn-outline btn-sm" onclick="closeIconHelp()">Cerrar</button>
+</div>
 
 <main>
-  <button class="btn btn-sm back-btn" id="backBtn" style="display:none;" onclick="goBack()">‹ Volver</button>
   <div class="card" id="importBox" style="display:none;">
     <h2 class="card-title">La base está vacía</h2>
-    <p style="font-size:0.84rem; color:var(--muted);">Elige el archivo datos-iniciales.json. Se hace una sola vez.</p>
+    <p class="hint">Elige el archivo datos-iniciales.json. Se hace una sola vez.</p>
     <input type="file" id="importFile" accept=".json,application/json" onchange="importInitial(this)">
   </div>
   <!-- TAB 1: HOY -->
   <section id="tab-hoy" class="tab-panel active">
+    <div class="wheel" id="wheel"><div id="suppGrid"></div><div id="wheelMore" style="display:contents;"></div></div>
+    <div id="heroBox">
+      <div class="band hero-main">
+        <div><p class="hero-days" id="daysLeftText"></p><div class="hero-sub"><span id="heroDueLabel">Fecha de parto</span>: <span id="heroDue">…</span></div></div>
+        <svg id="heroMother" class="mother" viewBox="0 0 300 262" aria-hidden="true"><use href="#mother"/></svg>
+        <svg id="heroBaby" style="display:none;" class="ic" aria-hidden="true"><use href="#i-bebe"/></svg>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0;"></div></div></div>
+      <div class="hero-more">
+        <div><strong id="trimesterLabel"></strong><div id="progressPct"></div><div id="heroLmpSub"></div><div id="termText"></div></div>
+        <button class="btn btn-soft btn-sm hero-btn" onclick="openDating()">Actualizar semanas</button>
+      </div>
+    </div>
     <div class="card" id="propuestasCard" style="display:none;">
-      <h2 class="card-title">🩺 Propuestas por contestar</h2>
+      <h2 class="card-title">Propuestas por contestar</h2>
       <div id="propuestasList"></div>
     </div>
     <div class="card" id="weekCard">
-      <div class="card-header">
-        <h2 class="card-title">👶 Desarrollo del bebé</h2>
-        <button class="btn btn-soft btn-sm" id="viewTodayBtn" onclick="moveViewDay(0)">Volver a hoy</button>
-      </div>
-      <div class="day-nav" id="viewNav"></div>
       <div id="babyInfoBox"></div>
+      <div class="day-nav" id="viewNav"></div>
+      <button class="btn btn-soft btn-sm" id="viewTodayBtn" onclick="moveViewDay(0)">Volver a hoy</button>
       <div id="viewDayBox"></div>
     </div>
 
+    <div id="upcomingSummary"></div>
+
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">💊 Suplementos y agua</h2>
-        <span id="todayDateStr" style="font-size:0.75rem; color:var(--muted);"></span>
+        <h2 class="card-title">Suplementos y agua</h2>
+        <span id="todayDateStr" class="check-meta nowrap"></span>
       </div>
-      <div class="supp-grid" id="suppGrid"></div>
-      <p class="hint" id="suppTwice" style="margin:8px 0 0;"></p>
-      <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="toggleForm('suppForm'); closeSupp();">Agregar o cambiar</button>
-      <div id="suppForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-top:8px; border:1px solid var(--border);">
-        <div id="suppList" style="margin-bottom:10px;"></div>
+      <div class="water-row">
+        <div><strong>Agua: meta 2 l</strong><div id="waterTotal"></div><div class="check-meta">Cada vaso, 400 ml</div></div>
+        <div class="water-cups" id="waterCups"></div>
+      </div>
+      <p class="hint" id="suppTwice"></p>
+      <button class="btn btn-soft btn-sm" onclick="toggleForm('suppForm'); closeSupp();">Agregar o cambiar</button>
+      <div id="suppForm" class="form-box" style="display:none;">
+        <div id="suppList" class="field"></div>
         <div id="suppPick"></div>
         <div id="suppManual" style="display:none;">
-          <div class="row-title" id="suppManualTitle" style="margin-bottom:8px;"></div>
-          <div id="suppNameBox" style="margin-bottom:8px;"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
-          <div style="margin-bottom:8px;"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
+          <div class="row-title field" id="suppManualTitle"></div>
+          <div id="suppNameBox" class="field"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
+          <div class="field"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
           <div class="field-grid">
             <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
             <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
           </div>
-          <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" style="margin-bottom:8px;">
+          <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" class="field">
           <button class="btn btn-primary btn-sm" onclick="saveSupp()">Guardar</button>
           <button class="btn btn-outline btn-sm" onclick="closeSupp()">Cancelar</button>
         </div>
         <button class="btn btn-outline btn-sm" id="suppCloseBtn" style="margin-top:12px;" onclick="toggleForm('suppForm')">Cerrar</button>
       </div>
-      <div class="water-row">
-        <div style="font-size:0.82rem;"><strong style="font-weight:600;">💧 Agua: meta 2 l</strong><div id="waterTotal"></div><div style="color:var(--muted); font-size:0.74rem;">Cada vaso, 400 ml</div></div>
-        <div class="water-cups" id="waterCups"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2 class="card-title" style="margin-bottom:10px;">🧰 Más</h2>
-      <div class="supp-grid">
-        <button class="tool-btn" onclick="switchTab('evolucion')"><span>📈</span><span>Peso y evolución</span></button>
-        <button class="tool-btn" onclick="switchTab('vacunas')"><span>💉</span><span>Vacunas</span></button>
-        <button class="tool-btn" onclick="switchTab('contracciones')"><span>⏱️</span><span>Contracciones</span></button>
-        <button class="tool-btn" onclick="switchTab('bebe')"><span>👶</span><span>Registro del bebé</span></button>
-        <button class="tool-btn" onclick="switchTab('ficha')"><span>🩺</span><span>Ficha para la consulta</span></button>
-        <button class="tool-btn" onclick="switchTab('informe')"><span>📄</span><span>Informe para la consulta</span></button>
-        <button class="tool-btn" onclick="switchTab('ajustes')"><span>⚙️</span><span>Ajustes: usuarios y lo borrado</span></button>
-      </div>
     </div>
 
     <div class="card" id="weekSavedCard" style="display:none;">
-      <h2 class="card-title">📌 Para esta semana</h2>
+      <h2 class="card-title">Para esta semana</h2>
       <div id="weekSaved"></div>
     </div>
 
+    <div id="lastNotes"></div>
     <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">📅 Próximas citas</h2>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('citas')">Ver todos</button>
+      <h2 class="card-title">Todo lo demás</h2>
+      <div class="tiles">
+        <button class="tile" onclick="switchTab('evolucion')"><svg class="ic" aria-hidden="true"><use href="#i-peso"/></svg><span>Peso y evolución</span></button>
+        <button class="tile" onclick="switchTab('ficha')"><svg class="ic" aria-hidden="true"><use href="#i-ficha"/></svg><span>Ficha para la consulta</span></button>
+        <button class="tile" onclick="switchTab('informe')"><svg class="ic" aria-hidden="true"><use href="#i-informe"/></svg><span>Informe para la consulta</span></button>
+        <button class="tile" onclick="switchTab('compras')"><svg class="ic" aria-hidden="true"><use href="#i-bolsa"/></svg><span>Compras</span></button>
+        <button class="tile" onclick="switchTab('checklist')"><svg class="ic" aria-hidden="true"><use href="#i-lista"/></svg><span>Tareas y comida</span></button>
+        <button class="tile" onclick="switchTab('diario')"><svg class="ic" aria-hidden="true"><use href="#i-nota"/></svg><span>Diario</span></button>
+        <button class="tile" onclick="switchTab('guardado')"><svg class="ic" aria-hidden="true"><use href="#i-marca"/></svg><span>Guardado</span></button>
+        <button class="tile" onclick="switchTab('vacunas')"><svg class="ic" aria-hidden="true"><use href="#i-vacuna"/></svg><span>Vacunas</span></button>
+        <button class="tile" onclick="switchTab('contracciones')"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg><span>Contracciones</span></button>
+        <button class="tile" onclick="switchTab('bebe')"><svg class="ic" aria-hidden="true"><use href="#i-bebe"/></svg><span>Registro del bebé</span></button>
+        <button class="tile" onclick="switchTab('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Calendario y citas</span></button>
+        <button class="tile" onclick="switchTab('ajustes')" id="gearBtn"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes: usuarios y lo borrado</span></button>
       </div>
-      <div id="upcomingSummary"></div>
     </div>
   </section>
 
@@ -377,47 +470,47 @@
   <section id="tab-citas" class="tab-panel">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title cap" id="calTitle"></h2>
+        <h2 class="card-title big cap" id="calTitle"></h2>
         <div class="week-nav">
           <button class="btn btn-soft btn-sm" onclick="goToday()">Hoy</button>
-          <button class="icon-btn" aria-label="Mes anterior" onclick="moveMonth(-1)">‹</button>
-          <button class="icon-btn" aria-label="Mes siguiente" onclick="moveMonth(1)">›</button>
+          <button class="icon-btn" aria-label="Mes anterior" onclick="moveMonth(-1)"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg></button>
+          <button class="icon-btn" aria-label="Mes siguiente" onclick="moveMonth(1)"><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
         </div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <p class="hint" style="margin-bottom:0;">En rosa: toca un control y falta pedir cita.</p>
+      <p class="hint">Color fuerte: hay cita. Color claro: toca un control y falta pedirla. Corazón: empieza otra semana.</p>
       <div id="calDetail"></div>
     </div>
 
     <div class="card" id="datingCard">
-      <h2 class="card-title">📏 Semanas que os dijeron</h2>
-      <p style="font-size:0.79rem; color:var(--muted); margin:6px 0 10px;">Pon lo que os dijeron y la app corrige las fechas.</p>
+      <h2 class="card-title">Semanas que os dijeron</h2>
+      <p class="hint">Pon lo que os dijeron y la app corrige las fechas.</p>
       <div class="field-grid">
         <div><label class="mini-label" for="datDateIn">Cuándo os lo dijeron</label><input type="date" id="datDateIn" oninput="renderDatingPreview()"></div>
         <div><label class="mini-label" for="datSourceIn">Quién lo dijo</label><select id="datSourceIn"><option>Matrona</option><option>Ecografía</option><option>Médico</option></select></div>
       </div>
-      <div style="margin-bottom:8px;"><label class="mini-label" for="datModeIn">Qué os dieron</label><select id="datModeIn" onchange="renderDatingPreview()"><option value="semanas">Semanas y días</option><option value="fpp">Fecha probable de parto</option></select></div>
+      <div class="field"><label class="mini-label" for="datModeIn">Qué os dieron</label><select id="datModeIn" onchange="renderDatingPreview()"><option value="semanas">Semanas y días</option><option value="fpp">Fecha probable de parto</option></select></div>
       <div class="field-grid" id="datWeeksBox">
         <div><label class="mini-label" for="datWeeksIn">Semanas</label><input type="number" inputmode="numeric" min="4" max="42" id="datWeeksIn" oninput="renderDatingPreview()"></div>
         <div><label class="mini-label" for="datDaysIn">Días</label><input type="number" inputmode="numeric" min="0" max="6" id="datDaysIn" oninput="renderDatingPreview()"></div>
       </div>
       <div id="datDueBox" style="display:none; margin-bottom:8px;"><label class="mini-label" for="datDueIn">Fecha probable de parto</label><input type="date" id="datDueIn" oninput="renderDatingPreview()"></div>
-      <div id="datPreview" style="font-size:0.8rem; font-weight:600; color:var(--accent); min-height:1.3em; margin-bottom:8px;"></div>
-      <button class="btn btn-primary" style="width:100%;" onclick="addDating()">Actualizar semanas</button>
+      <div id="datPreview" class="good field" style="min-height:1.4em;"></div>
+      <button class="btn btn-primary wide-btn" onclick="addDating()">Actualizar semanas</button>
       <div id="datList" style="margin-top:10px;"></div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🩺 Citas y pruebas</h2>
+        <h2 class="card-title">Citas y pruebas</h2>
         <button class="btn btn-primary btn-sm" onclick="toggleForm('newApptForm')">+ Nueva cita</button>
       </div>
-      <p style="font-size:0.79rem; color:var(--muted); margin-top:0;">
+      <p class="hint">
         Toca una para anotar medidas o preguntas.
       </p>
 
-      <div id="newApptForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Nueva cita</div>
+      <div id="newApptForm" class="form-box" style="display:none;">
+        <div class="row-title field">Nueva cita</div>
         <div class="field-grid">
           <div>
             <label class="mini-label">Título de la cita</label>
@@ -428,12 +521,12 @@
             <input type="date" id="apptDateIn">
           </div>
         </div>
-        <div style="margin-bottom:8px;"><label class="mini-label" for="apptTimeIn">Hora (opcional)</label><input type="time" id="apptTimeIn"></div>
-        <div style="margin-bottom:8px;">
+        <div class="field"><label class="mini-label" for="apptTimeIn">Hora (opcional)</label><input type="time" id="apptTimeIn"></div>
+        <div class="field">
           <label class="mini-label">Notas / Preparación</label>
           <input type="text" id="apptDescIn" placeholder="Ej. Llevar analítica impresa">
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="btn-row">
           <button class="btn btn-primary btn-sm" onclick="addAppointment()">Guardar cita</button>
           <button class="btn btn-outline btn-sm" onclick="toggleForm('newApptForm')">Cancelar</button>
         </div>
@@ -448,15 +541,15 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">🛍️ Lista de Compras</h2>
-          <div id="shopStats" style="font-size:0.76rem; color:var(--muted); margin-top:2px;"></div>
+          <h2 class="card-title big">Compras</h2>
+          <div id="shopStats" class="check-meta"></div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="toggleForm('newShopForm')">+ Añadir</button>
       </div>
 
-      <div id="newShopForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Agregar artículo a la lista</div>
-        <div style="margin-bottom:8px;">
+      <div id="newShopForm" class="form-box" style="display:none;">
+        <div class="row-title field">Agregar artículo a la lista</div>
+        <div class="field">
           <label class="mini-label">Nombre del artículo</label>
           <input type="text" id="shopNameIn" placeholder="Ej. Muselinas bambú extra grandes">
         </div>
@@ -464,12 +557,12 @@
           <div>
             <label class="mini-label">Categoría</label>
             <select id="shopCatIn">
-              <option value="Descanso">🛏️ Descanso</option>
-              <option value="Paseo">🚗 Paseo y Verano</option>
-              <option value="Ropa">👕 Ropa (Verano)</option>
-              <option value="Higiene">🛁 Higiene y Cura</option>
-              <option value="Lactancia">🍼 Lactancia</option>
-              <option value="Hospital">🏥 Maleta Hospital</option>
+              <option value="Descanso">Descanso</option>
+              <option value="Paseo">Paseo y verano</option>
+              <option value="Ropa">Ropa (verano)</option>
+              <option value="Higiene">Higiene y cura</option>
+              <option value="Lactancia">Lactancia</option>
+              <option value="Hospital">Maleta del hospital</option>
             </select>
           </div>
           <div>
@@ -481,11 +574,11 @@
             </select>
           </div>
         </div>
-        <div style="margin-bottom:8px;">
+        <div class="field">
           <label class="mini-label">Consejo o modelo preferido</label>
           <input type="text" id="shopNoteIn" placeholder="Ej. Tejido transpirable 100% algodón">
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="btn-row">
           <button class="btn btn-primary btn-sm" onclick="addShopItem()">Agregar artículo</button>
           <button class="btn btn-outline btn-sm" onclick="toggleForm('newShopForm')">Cancelar</button>
         </div>
@@ -500,12 +593,12 @@
   <section id="tab-checklist" class="tab-panel">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">✅ Tareas y trámites</h2>
+        <h2 class="card-title big">Tareas y trámites</h2>
         <button class="btn btn-primary btn-sm" onclick="toggleForm('newTaskForm')">+ Tarea</button>
       </div>
 
-      <div id="newTaskForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
-        <div style="margin-bottom:8px;">
+      <div id="newTaskForm" class="form-box" style="display:none;">
+        <div class="field">
           <label class="mini-label">Nueva tarea o recordatorio</label>
           <input type="text" id="taskTextIn" placeholder="Ej. Pedir cita dentista revisión gratuita embarazo">
         </div>
@@ -513,23 +606,23 @@
           <div>
             <label class="mini-label">Etapa</label>
             <select id="taskStageIn">
-              <option value="1T">1er Trimestre (Sem 5–13)</option>
-              <option value="2T">2º Trimestre (Sem 14–27)</option>
-              <option value="3T">3er Trimestre (Sem 28–40)</option>
+              <option value="1T">1er trimestre (Sem 5–13)</option>
+              <option value="2T">2º trimestre (Sem 14–27)</option>
+              <option value="3T">3er trimestre (Sem 28–40)</option>
               <option value="Parto">Trámites Nacimiento (España)</option>
             </select>
           </div>
           <div style="display:flex; align-items:flex-end; gap:6px;">
-            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCheckTask()">Guardar</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('newTaskForm')">Cancelar</button>
+            <button class="btn btn-primary btn-sm wide-btn" onclick="addCheckTask()">Guardar</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('newTaskForm')">Cancelar</button>
           </div>
         </div>
       </div>
 
       <div class="chip-row" id="taskFilters">
         <button class="chip active" onclick="setTaskFilter('ALL', this)">Todas</button>
-        <button class="chip" onclick="setTaskFilter('1T', this)">1er Trimestre</button>
-        <button class="chip" onclick="setTaskFilter('2T', this)">2º Trimestre</button>
-        <button class="chip" onclick="setTaskFilter('3T', this)">3er Trimestre</button>
+        <button class="chip" onclick="setTaskFilter('1T', this)">1er trimestre</button>
+        <button class="chip" onclick="setTaskFilter('2T', this)">2º trimestre</button>
+        <button class="chip" onclick="setTaskFilter('3T', this)">3er trimestre</button>
         <button class="chip" onclick="setTaskFilter('Parto', this)">Trámites España</button>
       </div>
 
@@ -538,7 +631,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🥗 ¿Puede comerlo?</h2>
+        <h2 class="card-title">¿Puede comerlo?</h2>
       </div>
       <input type="text" id="foodSearch" placeholder="Busca alimento: jamón, queso, atún, café, sushi..." oninput="renderFoods()">
       <div id="foodList" style="margin-top:8px;"></div>
@@ -547,19 +640,20 @@
 
   <!-- TAB 5: DIARIO Y NOTAS -->
   <section id="tab-diario" class="tab-panel">
+    <h1 class="page-title">Diario</h1>
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📝 Nueva nota</h2>
+        <h2 class="card-title">Nueva nota</h2>
       </div>
       <div class="field-grid">
         <div>
           <label class="mini-label">Categoría</label>
           <select id="noteTagIn">
-            <option value="🩺 Pregunta Médico">🩺 Pregunta Médico</option>
-            <option value="🤢 Síntoma / Bienestar">🤢 Síntoma / Bienestar</option>
-            <option value="⚖️ Peso / Tensión">⚖️ Peso / Tensión</option>
-            <option value="👶 Ideas Nombres">👶 Ideas Nombres</option>
-            <option value="💛 Recuerdo">💛 Recuerdo</option>
+            <option value="🩺 Pregunta Médico">Pregunta</option>
+            <option value="🤢 Síntoma / Bienestar">Síntoma</option>
+            <option value="⚖️ Peso / Tensión">Peso o tensión</option>
+            <option value="👶 Ideas Nombres">Nombres</option>
+            <option value="💛 Recuerdo">Recuerdo</option>
           </select>
         </div>
         <div>
@@ -570,16 +664,16 @@
           </select>
         </div>
       </div>
-      <div style="margin-bottom:8px;">
+      <div class="field">
         <textarea id="noteTextIn" rows="3" placeholder="Una pregunta, cómo se siente, una idea..."></textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="addNote()">Guardar nota</button>
+      <button class="btn btn-primary wide-btn" onclick="addNote()">Guardar nota</button>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📚 Notas</h2>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('informe')">📄 Informe</button>
+        <h2 class="card-title">Notas</h2>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('informe')">Informe</button>
       </div>
       <div id="notesList"></div>
     </div>
@@ -587,14 +681,15 @@
 
   <!-- TAB 6: GUARDADO -->
   <section id="tab-guardado" class="tab-panel">
+    <h1 class="page-title">Guardado</h1>
     <div class="card">
-      <h2 class="card-title">📌 Guardar para más adelante</h2>
+      <h2 class="card-title">Guardar para más adelante</h2>
       <textarea id="savedTextIn" rows="3" maxlength="10000" style="margin:10px 0 8px;" placeholder="Pega un enlace, apunta un precio, una indicación de la matrona..." oninput="guessSavedType()"></textarea>
       <div class="field-grid">
         <div><label class="mini-label" for="savedTypeIn">Tipo</label>
           <select id="savedTypeIn" onchange="this.dataset.touched = 1; onSavedType()">
-            <option value="nota">📌 Nota</option><option value="enlace">🔗 Enlace</option><option value="precio">💶 Precio</option>
-            <option value="medicacion">💊 Medicación</option><option value="visita">🩺 Visita / Eco</option><option value="recuerdo">📷 Foto / Video</option>
+            <option value="nota">Nota</option><option value="enlace">Enlace</option><option value="precio">Precio</option>
+            <option value="medicacion">Medicación</option><option value="visita">Visita / Eco</option><option value="recuerdo">Foto / Video</option>
           </select></div>
         <div><label class="mini-label" for="savedPriceIn">Precio en € (opcional)</label><input type="text" inputmode="decimal" id="savedPriceIn" placeholder="129,90"></div>
       </div>
@@ -606,21 +701,22 @@
         <div><label class="mini-label" for="savedDateIn">Fecha (vacío = hoy)</label><input type="date" id="savedDateIn"></div>
         <div><label class="mini-label" for="savedPhotoIn">Foto o video (opcional)</label><input type="file" accept="image/*,video/*" id="savedPhotoIn"></div>
       </div>
-      <p style="font-size:0.76rem; color:var(--muted); margin:0 0 8px;">Fotos y videos, hasta 35 MB. Lo que tenga semanas sale en Hoy.</p>
-      <button class="btn btn-primary" id="savedBtn" style="width:100%;" onclick="addSaved()">Guardar</button>
+      <p class="hint">Fotos y videos, hasta 35 MB. Lo que tenga semanas sale en Hoy.</p>
+      <button class="btn btn-primary wide-btn" id="savedBtn" onclick="addSaved()">Guardar</button>
     </div>
     <div class="card">
-      <input type="text" id="savedSearch" placeholder="Buscar en lo guardado" oninput="renderSaved()" style="margin-bottom:8px;">
+      <input type="text" id="savedSearch" placeholder="Buscar en lo guardado" oninput="renderSaved()" class="field">
       <div class="chip-row" id="savedFilters"></div>
-      <div id="savedTotal" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></div>
+      <div id="savedTotal" class="check-meta"></div>
       <div id="savedList"></div>
     </div>
   </section>
 
   <!-- TAB 7: BEBÉ. El botón de abajo sale desde la semana 36 -->
   <section id="tab-bebe" class="tab-panel">
+    <h1 class="page-title">Bebé</h1>
     <div class="card" id="bornCard">
-      <h2 class="card-title">👶 ¿Ya nació?</h2>
+      <h2 class="card-title">¿Ya nació?</h2>
       <p class="hint">La app pasa a mostrar su edad.</p>
       <div class="field-grid">
         <input type="date" id="bornIn" aria-label="Fecha de nacimiento">
@@ -628,7 +724,7 @@
       </div>
     </div>
     <div class="card">
-      <h2 class="card-title">🍼 Tomas</h2>
+      <h2 class="card-title">Tomas</h2>
       <p class="hint" id="feedLast"></p>
       <div id="feedTimer"></div>
       <div style="display:flex; gap:8px; margin-top:10px;">
@@ -640,7 +736,7 @@
           <div><label class="mini-label" for="bottleMlIn">Cuánto tomó (ml)</label><input type="number" inputmode="numeric" min="1" max="500" id="bottleMlIn"></div>
           <div><label class="mini-label" for="bottleMilkIn">Leche</label><select id="bottleMilkIn"><option value="materna">Materna</option><option value="fórmula">Fórmula</option></select></div>
         </div>
-        <label class="mini-label" for="bottleAtIn">Cuándo</label><input type="datetime-local" id="bottleAtIn" style="margin-bottom:8px;">
+        <label class="mini-label" for="bottleAtIn">Cuándo</label><input type="datetime-local" id="bottleAtIn" class="field">
         <button class="btn btn-primary btn-sm" onclick="addBottle()">Guardar biberón</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('bottleForm')">Cancelar</button>
       </div>
       <div id="breastForm" class="form-box" style="display:none; margin-top:10px;">
@@ -648,13 +744,13 @@
           <div><label class="mini-label" for="breastSideIn">Pecho</label><select id="breastSideIn"><option value="izquierdo">Izquierdo</option><option value="derecho">Derecho</option></select></div>
           <div><label class="mini-label" for="breastMinIn">Minutos</label><input type="number" inputmode="numeric" min="1" max="180" id="breastMinIn"></div>
         </div>
-        <label class="mini-label" for="breastAtIn">Empezó</label><input type="datetime-local" id="breastAtIn" style="margin-bottom:8px;">
+        <label class="mini-label" for="breastAtIn">Empezó</label><input type="datetime-local" id="breastAtIn" class="field">
         <button class="btn btn-primary btn-sm" onclick="addBreast()">Guardar toma</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('breastForm')">Cancelar</button>
       </div>
     </div>
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">💊 Medicinas del bebé</h2>
+        <h2 class="card-title">Medicinas del bebé</h2>
         <button class="btn btn-primary btn-sm" onclick="openBabyForm('medForm', 'medAtIn')">+ Anotar</button>
       </div>
       <div id="medForm" class="form-box" style="display:none;">
@@ -662,14 +758,14 @@
           <div><label class="mini-label" for="medNameIn">Medicina</label><input type="text" id="medNameIn" list="medNames"><datalist id="medNames"></datalist></div>
           <div><label class="mini-label" for="medDoseIn">Cantidad</label><input type="text" id="medDoseIn" placeholder="La que diga el pediatra"></div>
         </div>
-        <label class="mini-label" for="medAtIn">Cuándo</label><input type="datetime-local" id="medAtIn" style="margin-bottom:8px;">
+        <label class="mini-label" for="medAtIn">Cuándo</label><input type="datetime-local" id="medAtIn" class="field">
         <button class="btn btn-primary btn-sm" onclick="addMedicine()">Guardar medicina</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('medForm')">Cancelar</button>
       </div>
       <div id="medLast"></div>
     </div>
     <div class="card">
-      <h2 class="card-title" style="margin-bottom:10px;">🧷 Pañales</h2>
-      <div style="display:flex; gap:8px;">
+      <h2 class="card-title field">Pañales</h2>
+      <div class="btn-row">
         <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(true, false)">Pis</button>
         <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(false, true)">Caca</button>
         <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(true, true)">Los dos</button>
@@ -677,7 +773,7 @@
       <p class="hint" id="diaperLast" style="margin-bottom:0;"></p>
     </div>
     <div class="card">
-      <h2 class="card-title">📏 Peso y talla</h2>
+      <h2 class="card-title">Peso y talla</h2>
       <div class="field-grid" style="margin-top:10px;">
         <div><label class="mini-label" for="grKgIn">Peso (kg)</label><input type="text" inputmode="decimal" id="grKgIn" placeholder="3,4"></div>
         <div><label class="mini-label" for="grCmIn">Talla (cm)</label><input type="text" inputmode="decimal" id="grCmIn" placeholder="50"></div>
@@ -689,19 +785,21 @@
       <div id="growthList"></div>
     </div>
     <div class="card">
-      <h2 class="card-title">📋 Registro</h2>
+      <h2 class="card-title">Registro</h2>
       <div id="babyLog"></div>
     </div>
   </section>
 
   <!-- Las que siguen se abren desde Hoy, "Para el seguimiento" -->
   <section id="tab-evolucion" class="tab-panel">
+    <h1 class="page-title">Peso</h1>
+    <div class="band" id="weightNow"></div>
     <div class="card">
-      <h2 class="card-title">📈 Peso de mamá y del bebé</h2>
+      <h2 class="card-title">Mamá y bebé</h2>
       <div id="evoBox"></div>
     </div>
     <div class="card">
-      <h2 class="card-title">⚖️ Anotar un peso</h2>
+      <h2 class="card-title" id="weightTitle">Anotar un peso</h2>
       <div class="field-grid" style="margin-top:10px;">
         <div><label class="mini-label" for="moKgIn">Mamá (kg)</label><input type="text" inputmode="decimal" id="moKgIn" placeholder="62,4"></div>
         <div><label class="mini-label" for="moDateIn">Fecha (vacío = hoy)</label><input type="date" id="moDateIn"></div>
@@ -723,21 +821,21 @@
       <button class="btn btn-primary btn-sm" onclick="addMeasure('eco')">Guardar ecografía</button>
     </div>
     <div class="card">
-      <h2 class="card-title">📋 Pesos anotados</h2>
+      <h2 class="card-title">Pesos anotados</h2>
       <div id="measureList"></div>
     </div>
   </section>
 
   <section id="tab-contracciones" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">⏱️ Contracciones</h2>
+      <h2 class="card-title big">Contracciones</h2>
       <div class="timer" id="painClock"></div>
-      <button class="btn btn-primary" id="painBtn" style="width:100%; margin-top:10px; padding:18px;" onclick="togglePain()"></button>
-      <p class="hint" id="painSummary" style="font-weight:600; color:var(--text);"></p>
+      <button class="btn btn-primary" id="painBtn" style="width:100%; margin-top:10px;" onclick="togglePain()"></button>
+      <p class="hint" id="painSummary"></p>
     </div>
     <div class="card">
-      <h2 class="card-title">🏥 Cuándo ir al hospital</h2>
-      <div class="hint">
+      <h2 class="card-title">Cuándo ir al hospital</h2>
+      <div>
         <p>Id ya si hay contracciones antes de la semana 37, se rompe la bolsa, sangra como una regla o más, o no notáis al bebé.</p>
         <p>Primer parto: contracciones fuertes y seguidas, cada 5 minutos, que no paran al descansar. Si todo lo demás va bien, se puede esperar así unas 2 horas en casa.</p>
         <p>En la duda, llamad o id.</p>
@@ -745,14 +843,14 @@
       </div>
     </div>
     <div class="card">
-      <h2 class="card-title">📋 Anotadas</h2>
+      <h2 class="card-title">Anotadas</h2>
       <div id="painList"></div>
     </div>
   </section>
 
   <section id="tab-vacunas" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">💉 Vacunas</h2>
+      <h2 class="card-title big">Vacunas</h2>
       <p class="hint">Calendario de España de 2026. El de 2027 puede cambiar. <a href="#" onclick="switchTab('fuentes'); return false;">Fuentes</a></p>
       <label class="mini-label" for="comIn">Vuestra comunidad</label>
       <select id="comIn" onchange="patchItem('config', { comunidad: this.value })"></select>
@@ -767,8 +865,9 @@
   </section>
 
   <section id="tab-ajustes" class="tab-panel">
+    <h1 class="page-title">Ajustes</h1>
     <div class="card" id="oldGsCard" style="display:none;">
-      <h2 class="card-title">⚠️ Falta actualizar el script de Google</h2>
+      <h2 class="card-title">Falta actualizar el script de Google</h2>
       <p class="hint">Los usuarios, las claves y lo borrado necesitan el Codigo.gs nuevo. En script.google.com:</p>
       <ol class="hint" style="padding-left:20px; margin-bottom:0;">
         <li>Pega el Codigo.gs nuevo en lugar del que está y guarda.</li>
@@ -776,26 +875,26 @@
       </ol>
     </div>
     <div class="card" id="motherCard" style="display:none;">
-      <h2 class="card-title">👤 Este móvil entró como Mamá</h2>
+      <h2 class="card-title">Este móvil entró como Mamá</h2>
       <p class="hint" style="margin-bottom:0;">Lo borrado y los usuarios están en el móvil de Papá. Si eres Papá, pulsa «Salir de este móvil» y entra eligiendo Papá.</p>
     </div>
     <div class="card" id="historyCard">
       <div class="card-header">
-        <h2 class="card-title">🕘 Lo borrado y los cambios</h2>
+        <h2 class="card-title">Lo borrado y los cambios</h2>
         <button class="btn btn-soft btn-sm" onclick="loadHistory()">Ver</button>
       </div>
       <div id="historyBox" class="hint" style="margin-bottom:0;">Recupera lo borrado y mira los últimos cambios.</div>
     </div>
     <div class="card" id="usersCard">
       <div class="card-header">
-        <h2 class="card-title">👥 Usuarios</h2>
+        <h2 class="card-title">Usuarios</h2>
         <button class="btn btn-soft btn-sm" onclick="switchTab('usuarios')">Abrir</button>
       </div>
       <p class="hint" style="margin-bottom:0;">Las claves de los dos, y otras personas: matrona, pediatra o familia.</p>
     </div>
     <div class="card" id="gcalCard">
       <div class="card-header">
-        <h2 class="card-title">🔔 Avisos de las citas</h2>
+        <h2 class="card-title">Avisos de las citas</h2>
         <button class="btn btn-soft btn-sm papa" id="gcalBtn" onclick="phoneCalendar('ver')">Ver</button>
       </div>
       <div id="gcalOff">
@@ -816,31 +915,37 @@
       </div>
     </div>
     <div class="card" id="platesCard">
-      <h2 class="card-title">🖼️ Láminas de las semanas</h2>
+      <h2 class="card-title">Láminas de las semanas</h2>
       <p class="hint" id="platesText"></p>
       <input type="file" id="platesFile" accept=".json,application/json" onchange="uploadPlates(this)">
     </div>
-    <button class="btn btn-outline btn-sm" onclick="switchTab('fuentes')">Fuentes</button>
-    <button class="btn btn-outline btn-sm" onclick="logout()">Salir de este móvil</button>
+    <div class="card">
+      <p class="hint" id="syncLine"></p>
+      <div class="btn-row">
+        <button class="btn btn-soft" onclick="switchTab('fuentes')">Fuentes</button>
+        <button class="btn btn-outline" onclick="logout()">Salir de este móvil</button>
+      </div>
+    </div>
   </section>
 
   <section id="tab-usuarios" class="tab-panel">
+    <h1 class="page-title">Usuarios</h1>
     <div class="card">
-      <h2 class="card-title">🔑 Vosotros dos</h2>
+      <h2 class="card-title">Vosotros dos</h2>
       <p class="hint">Cada uno entra con su clave y puede cambiarlo todo.</p>
       <div id="keysBox"></div>
     </div>
     <div class="card">
-      <h2 class="card-title">👥 Otras personas</h2>
+      <h2 class="card-title">Otras personas</h2>
       <p class="hint">Cada una entra con su clave y no puede cambiar nada.</p>
       <div id="usersBox"></div>
     </div>
     <div class="card">
       <h2 class="card-title">Agregar a alguien</h2>
-      <label class="mini-label" for="userNameIn">Nombre</label>
-      <input type="text" id="userNameIn" maxlength="40" placeholder="Ej. Abuela, o Matrona Ana" style="margin-bottom:8px;">
       <label class="mini-label" for="userTypeIn">Quién es</label>
-      <select id="userTypeIn" style="margin-bottom:8px;" onchange="onUserType()"><option value="familia">Familia o amigos</option><option value="salud">Matrona o pediatra</option></select>
+      <select id="userTypeIn" class="field" onchange="onUserType()"><option value="familia">Familia o amigos</option><option value="matrona">Matrona</option><option value="pediatra">Pediatra</option></select>
+      <label class="mini-label" for="userNameIn">Nombre</label>
+      <input type="text" id="userNameIn" maxlength="40" placeholder="Ej. Abuela" class="field">
       <p class="hint" id="userTypeHint"></p>
       <div id="userSeesIn"></div>
       <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="addUser()">Crear su clave</button>
@@ -848,17 +953,19 @@
   </section>
 
   <section id="tab-ficha" class="tab-panel">
+    <h1 class="page-title">Ficha para la consulta</h1>
     <div id="fichaBox"></div>
+    <div class="card"><button class="btn btn-primary wide-btn" onclick="switchTab('informe')"><svg class="ic" aria-hidden="true"><use href="#i-enviar"/></svg>Preparar el informe</button></div>
   </section>
 
   <section id="tab-informe" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">📄 Informe para la consulta</h2>
+      <h2 class="card-title big">Informe para la consulta</h2>
       <p class="hint">Marca lo que quieres que salga.</p>
       <div id="reportPicks"></div>
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-primary" id="reportSend" style="flex:1;" onclick="sendReport()">Enviar</button>
-        <button class="btn btn-outline" id="reportSave" style="flex:1;" onclick="saveReport()">Guardar PDF</button>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary" id="reportSend" onclick="sendReport()">Enviar</button>
+        <button class="btn btn-outline" id="reportSave" onclick="saveReport()">Guardar PDF</button>
       </div>
       <p class="hint" id="reportNote" style="margin-bottom:0;"></p>
     </div>
@@ -867,75 +974,87 @@
 
   <section id="tab-fuentes" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">📚 Fuentes</h2>
+      <h2 class="card-title big">Fuentes</h2>
       <div class="hint">
         <p><strong>Tamaño y frutas:</strong> <a href="https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/" target="_blank" rel="noopener">NHS</a>.</p>
-        <p><strong>Peso del bebé en el embarazo:</strong> <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220" target="_blank" rel="noopener">OMS, 2017</a>. En gris están 8 de cada 10 bebés; la línea punteada es el del medio. Son otros bebés, no el vuestro.</p>
+        <p><strong>Peso del bebé en el embarazo:</strong> <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220" target="_blank" rel="noopener">OMS, 2017</a>. En color están 8 de cada 10 bebés; la línea punteada es el del medio. Son otros bebés, no el vuestro.</p>
         <p><strong>Peso de mamá:</strong> <a href="https://www.nationalacademies.org/read/12584/chapter/2" target="_blank" rel="noopener">Institute of Medicine (IOM), 2009</a>. Aumento recomendado con un solo bebé, según su peso y altura de antes. Entre semanas la línea es aproximada.</p>
-        <p><strong>Peso y talla al nacer y después:</strong> <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noopener">OMS</a>. En gris están 94 de cada 100 bebés sanos. Si nació antes de la semana 37, el pediatra corrige la edad.</p>
+        <p><strong>Peso y talla al nacer y después:</strong> <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noopener">OMS</a>. En color están 94 de cada 100 bebés sanos. Si nació antes de la semana 37, el pediatra corrige la edad.</p>
         <p><strong>Vacunas:</strong> <a href="https://www.saludcastillayleon.es/profesionales/en/vacunaciones/calendario-comun-vacunacion-inmunizacion-largo-toda-vida-re" target="_blank" rel="noopener">Consejo Interterritorial, 2026</a>.</p>
         <p><strong>Cuándo ir al hospital:</strong> <a href="https://www.saludcastillayleon.es/institucion/es/publicaciones-consejeria/buscador/salud-principio-guia-salud-materno-infantil.ficheros/327899-Cap__2__Parto.pdf" target="_blank" rel="noopener">Junta de Castilla y León</a>, <a href="https://www.euskadi.eus/gobierno-vasco/-/parto/" target="_blank" rel="noopener">Osakidetza</a> y <a href="https://vida-saludable.sergas.gal/cartafol/Embarazo-motivos-para-asistir-hospital" target="_blank" rel="noopener">Sergas</a>.</p>
         <p><strong>Dosis de farmacia:</strong> los medicamentos salen de <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA (AEMPS)</a> y los complementos, de la web de cada marca, vistos en diciembre de 2026. Las cantidades de Femibion 2 son las que publica una <a href="https://charrodesdecasa.com/embarazo/16713-femibion-2-28-comprimidos-y-28-capsulas-8700216177955.html" target="_blank" rel="noopener">farmacia</a>, porque la marca no las da en su página.</p>
         <p><strong>Ficha para la consulta:</strong> cartillas de embarazo de <a href="https://www.juntadeandalucia.es/export/drupaljda/PDF_Cartilla_embarazada_2020.pdf" target="_blank" rel="noopener">Andalucía, 2020</a> y <a href="https://www.comcantabria.es/wp-content/uploads/2018/09/CARTILLA-DE-SALUD-DEL-EMBARAZO-2018.W.pdf" target="_blank" rel="noopener">Cantabria, 2018</a>; SEGO, <a href="https://sego.es/documentos/progresos/v61-2018/n5/GAP_Control%20prenatal%20del%20embarazo%20normal_6105.pdf" target="_blank" rel="noopener">control prenatal, 2018</a> y <a href="https://sego.es/documentos/progresos/v63-2020/n2/GAP-exploracon%20eco%202%20trimestre%20act%202019.pdf" target="_blank" rel="noopener">ecografía de las 20 semanas, 2019</a>. Del bebé: <a href="https://gestiona3.madrid.org/bvirtual/BVCM051708.pdf" target="_blank" rel="noopener">Documento de Salud Infantil de Madrid, 2026</a> y las revisiones de <a href="https://previnfad.aepap.org/recomendacion/actividades-por-edad-rec" target="_blank" rel="noopener">PrevInfad, 2014</a>. Cada comunidad cambia alguna prueba o fecha.</p>
         <p><strong>Qué se recomienda en el embarazo:</strong> <a href="https://portal.guiasalud.es/egpc/embarazo-recomendaciones/" target="_blank" rel="noopener">guía de Sanidad, 2014</a>. No habla de vitamina D ni de omega-3. Del DHA, <a href="https://www.aesan.gob.es/va/dam/jcr:99473e4a-aaca-4aee-9510-b69c48c118f2/Tabla_declaraciones_autorizadas_art_14_1b.pdf.pdf" target="_blank" rel="noopener">AESAN</a>: es la cantidad que se exige para poder anunciarlo.</p>
+        <p><strong>Letras de la app:</strong> Outfit y Figtree, licencia SIL OFL 1.1.</p>
         <p><strong>Imágenes:</strong> el autor está debajo de cada una. La de la semana 5 su autor la llama semana 3, porque cuenta desde la fecundación. Las láminas vuestras no tienen autor conocido.</p>
       </div>
     </div>
   </section>
 </main>
 
-<div id="proView" style="display:none; max-width:640px; margin:0 auto; padding:14px;">
+<div id="proView" style="display:none;">
   <div id="proFicha"></div>
   <div class="card" id="proCard" style="display:none;">
     <div class="card-header"><h2 class="card-title">Proponer un cambio</h2></div>
     <p class="hint">Los padres lo reciben y lo aceptan o no.</p>
     <label class="mini-label" for="proKindIn">Sobre qué</label>
-    <select id="proKindIn" onchange="renderProForm()" style="margin-bottom:8px;"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
+    <select id="proKindIn" onchange="renderProForm()" class="field"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
     <div id="proFields"></div>
     <label class="mini-label" for="proTextIn">Comentario</label>
-    <textarea id="proTextIn" rows="3" maxlength="2000" style="margin-bottom:8px;"></textarea>
-    <button class="btn btn-primary" id="proSendBtn" style="width:100%;" onclick="sendProposal()">Enviar propuesta</button>
+    <textarea id="proTextIn" rows="3" maxlength="2000" class="field"></textarea>
+    <button class="btn btn-primary wide-btn" id="proSendBtn" onclick="sendProposal()">Enviar propuesta</button>
   </div>
   <div id="proData"></div>
-  <button class="btn btn-outline btn-sm" onclick="logout()">Salir</button>
+  <div class="card"><button class="btn btn-outline wide-btn" onclick="logout()">Salir</button></div>
 </div>
 
-<div id="photoView" class="overlay" onclick="goBack()"><button class="btn btn-sm back-btn" style="position:absolute; left:14px;">‹ Volver</button><img id="photoImg" alt="Foto ampliada"></div>
+<div id="photoView" class="overlay" onclick="goBack()"><button class="back-btn"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg>Volver</button><img id="photoImg" alt="Foto ampliada"></div>
 
 <div id="loginView" class="overlay">
-  <form class="card" style="width:100%; max-width:360px;" onsubmit="login(event)">
-    <h2 class="card-title" style="margin-bottom:12px;">🤰 Nuestro Embarazo</h2>
+  <svg class="mother" viewBox="0 0 300 340" aria-hidden="true"><use href="#mother"/></svg>
+  <form onsubmit="login(event)">
+    <h1 class="card-title">Nuestro embarazo</h1>
     <label class="mini-label" for="loginWho">Quién usa este móvil</label>
-    <select id="loginWho" required style="margin-bottom:8px;"><option value="">Elegir</option><option>Mamá</option><option>Papá</option><option value="pro">Otra persona</option></select>
+    <select id="loginWho" required class="field"><option value="">Elegir</option><option>Mamá</option><option>Papá</option><option value="pro">Otra persona</option></select>
     <label class="mini-label" for="loginPass">Clave</label>
-    <input type="password" id="loginPass" autocomplete="current-password" required style="margin-bottom:12px;">
-    <button class="btn btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
-    <div id="loginError" role="alert" style="color:var(--danger); font-size:0.8rem; margin-top:8px;"></div>
+    <input type="password" id="loginPass" autocomplete="current-password" required oninput="onPassInput()" placeholder="La clave o el enlace entero" style="margin-bottom:12px;">
+    <button class="btn btn-primary wide-btn" id="loginBtn">Entrar</button>
+    <div id="loginError" class="bad" role="alert" style="margin-top:10px;"></div>
   </form>
 </div>
 
+<div id="sheet" class="overlay" onclick="if (event.target === this) goBack()">
+  <div class="sheet-box" id="sheetLlamar" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <div class="card-header"><h2 id="callTitle">Id a urgencias ya si</h2><button class="icon-btn" aria-label="Cerrar" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <ul id="callList"><li>Sangra como una regla o más.</li><li>Se rompe la bolsa.</li><li>Hay contracciones antes de la semana 37.</li><li>Ya lo notabais moverse y ahora no.</li></ul>
+    <p>En la duda, llamad o id.</p>
+    <a class="btn btn-primary wide-btn" href="tel:112"><svg class="ic" aria-hidden="true"><use href="#i-tel"/></svg>Llamar al 112</a>
+    <button class="btn btn-soft wide-btn" id="callMore" style="margin-top:10px;" onclick="leaveSheet('contracciones')">Si empieza el parto</button>
+  </div>
+  <div class="sheet-box" id="sheetAnotar" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="card-header"><h2 id="addTitle">¿Qué anotamos?</h2><button class="icon-btn" aria-label="Cerrar" onclick="goBack()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="add-grid">
+      <button onclick="quickAdd('peso')"><svg class="ic" aria-hidden="true"><use href="#i-peso"/></svg><span>Peso</span></button>
+      <button onclick="quickAdd('foto')"><svg class="ic" aria-hidden="true"><use href="#i-foto"/></svg><span>Foto</span></button>
+      <button onclick="quickAdd('nota')"><svg class="ic" aria-hidden="true"><use href="#i-nota"/></svg><span>Nota</span></button>
+      <button onclick="quickAdd('cita')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Cita</span></button>
+      <button onclick="quickAdd('sintoma')"><svg class="ic" aria-hidden="true"><use href="#i-cora"/></svg><span>Síntoma</span></button>
+      <button onclick="quickAdd('medicina')"><svg class="ic" aria-hidden="true"><use href="#i-pastilla"/></svg><span>Medicina</span></button>
+      <button onclick="quickAdd('compra')"><svg class="ic" aria-hidden="true"><use href="#i-bolsa"/></svg><span>Compra</span></button>
+      <button onclick="quickAdd('tarea')"><svg class="ic" aria-hidden="true"><use href="#i-lista"/></svg><span>Tarea</span></button>
+      <button onclick="quickAdd('contraccion')" id="addPain"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg><span>Contracción</span></button>
+      <button onclick="quickAdd('bebe')" id="addBaby" style="display:none;"><svg class="ic" aria-hidden="true"><use href="#i-biberon"/></svg><span>Toma o pañal</span></button>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="hoy" onclick="switchTab('hoy')">
-    <span class="nav-icon">🤰</span><span>Hoy</span>
-  </button>
-  <button class="nav-btn" data-tab="citas" onclick="switchTab('citas')">
-    <span class="nav-icon">📅</span><span>Calendario</span>
-  </button>
-  <button class="nav-btn" data-tab="compras" onclick="switchTab('compras')">
-    <span class="nav-icon">🛍️</span><span>Compras</span>
-  </button>
-  <button class="nav-btn" data-tab="checklist" onclick="switchTab('checklist')">
-    <span class="nav-icon">✅</span><span>Tareas</span>
-  </button>
-  <button class="nav-btn" data-tab="diario" onclick="switchTab('diario')">
-    <span class="nav-icon">📝</span><span>Diario</span>
-  </button>
-  <button class="nav-btn" data-tab="guardado" onclick="switchTab('guardado')">
-    <span class="nav-icon">📌</span><span>Guardado</span>
-  </button>
-  <button class="nav-btn" data-tab="bebe" id="navBebe" style="display:none;" onclick="switchTab('bebe')">
-    <span class="nav-icon">👶</span><span>Bebé</span>
-  </button>
+  <button class="nav-btn" data-tab="hoy" onclick="switchTab('hoy')"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Hoy</span></button>
+  <button class="nav-btn" data-tab="citas" onclick="switchTab('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Calendario</span></button>
+  <button class="add-btn" aria-label="Anotar" onclick="openSheet('anotar')"><svg class="ic" aria-hidden="true"><use href="#i-mas"/></svg></button>
+  <button class="nav-btn" data-tab="evolucion" id="navPeso" onclick="switchTab('evolucion')"><svg class="ic" aria-hidden="true"><use href="#i-peso"/></svg><span>Peso</span></button>
+  <button class="nav-btn" data-tab="bebe" id="navBebe" style="display:none;" onclick="switchTab('bebe')"><svg class="ic" aria-hidden="true"><use href="#i-bebe"/></svg><span>Bebé</span></button>
+  <button class="nav-btn" data-tab="ficha" onclick="switchTab('ficha')"><svg class="ic" aria-hidden="true"><use href="#i-ficha"/></svg><span>Ficha</span></button>
 </nav>
 
 <script src="config.js"></script>
@@ -1028,7 +1147,9 @@
     };
   }
 
+  const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   function setSyncStatus(mode, text) {
+    $("syncLine").textContent = `Conexión con Drive: ${text}`;
     $("syncDot").className = "sync-dot" + (mode === "saving" ? " saving" : mode === "offline" ? " offline" : "");
     $("syncText").textContent = text;
   }
@@ -1243,8 +1364,10 @@
     return false;
   }
 
+  // Devuelve si se entró. Mientras no se comprueba la clave, la sesión de antes sigue igual.
   async function login(ev) {
-    ev.preventDefault();
+    ev?.preventDefault();
+    let done = false;
     const btn = $("loginBtn");
     btn.disabled = true;
     $("loginError").textContent = "";
@@ -1260,7 +1383,12 @@
         await kv.set({ cola });
         rebuild();
       }
+      if (outside) {       // en el móvil de otra persona no queda copia de los datos
+        base = { id: "", version: 0, docs: {} };
+        await kv.set({ base: undefined, plates: undefined });
+      }
       await setSession(key, name, outside);
+      done = true;
       $("loginPass").value = "";
       $("loginView").style.display = "none";
       started = true;
@@ -1271,6 +1399,7 @@
       $("loginError").textContent = e instanceof TypeError || e instanceof SyntaxError ? "Drive no responde. Revisa la conexión y la dirección de config.js." : e.message;
     }
     btn.disabled = false;
+    return done;
   }
 
   async function logout() {
@@ -1394,14 +1523,14 @@
     const rows = list.map((x, i) => `
       <div class="food-item">
         <div style="min-width:0;">
-          <div style="font-weight:700; font-size:0.85rem;">${esc(x.dicho)}${i === 0 ? ' <span class="pill pill-useful">En uso</span>' : ""}</div>
+          <div class="row-title">${esc(x.dicho)}${i === 0 ? ' <span class="pill pill-useful">En uso</span>' : ""}</div>
           <div class="check-meta">${esc(x.fuente)}, ${esc(fmtDay(x.fecha))} • parto ${fmtDay(addDays(x.fum, 280))} • anotó ${esc(x.por)}</div>
         </div>
         <button class="del-btn" onclick="deleteDating('${esc(x.id)}')">✕</button>
       </div>`);
     if (cfgFechas) rows.push(`
       <div class="food-item"><div>
-        <div style="font-weight:700; font-size:0.85rem;">Cálculo inicial${list.length ? "" : ' <span class="pill pill-useful">En uso</span>'}</div>
+        <div class="row-title">Cálculo inicial${list.length ? "" : ' <span class="pill pill-useful">En uso</span>'}</div>
         <div class="check-meta">Ajustado a ciclos de ${esc(cfgFechas.ciclo)} días • parto ${fmtDay(addDays(cfgFechas.fumInicial, 280))}</div>
       </div></div>`);
     $("datList").innerHTML = rows.join("");
@@ -1416,26 +1545,29 @@
   const isBorn = () => !!cfgFechas?.nacimiento;
   function babyAge() {
     const d = Math.max(0, dayDiff(parseDay(cfgFechas.nacimiento), new Date()));
-    return d < 14 ? `${d} ${d === 1 ? "día" : "días"}` : `${Math.floor(d / 7)} sem + ${d % 7} ${d % 7 === 1 ? "día" : "días"}`;
+    return d < 14 ? `${d} ${d === 1 ? "día" : "días"}` : `${Math.floor(d / 7)} semanas${d % 7 ? ` y ${d % 7} ${d % 7 === 1 ? "día" : "días"}` : ""}`;
   }
 
+  const longDay = k => parseDay(k).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
   function renderHeader() {
     if (!cfgFechas) return;
     const g = calcGestation();
-    document.querySelectorAll(".progress-wrap, .hero-btn").forEach(x => x.style.display = isBorn() || (pro && x.className === "hero-btn") ? "none" : "");
+    document.querySelectorAll(".progress-wrap, .hero-more").forEach(x => x.style.display = isBorn() ? "none" : "");
+    document.querySelector(".hero-btn").style.display = pro ? "none" : "";
+    $("heroMother").style.display = isBorn() ? "none" : "";
+    $("heroBaby").style.display = isBorn() ? "" : "none";
     $("heroDueLabel").textContent = isBorn() ? "Nació" : "Fecha de parto";
     if (isBorn()) {
-      $("trimesterLabel").textContent = "Edad del bebé";
       $("heroWeekText").textContent = babyAge();
-      $("heroLmpSub").textContent = $("daysLeftText").textContent = "";
-      $("heroDue").textContent = fmtDay(cfgFechas.nacimiento);
+      $("daysLeftText").textContent = "Ya está aquí";
+      $("heroDue").textContent = longDay(cfgFechas.nacimiento);
       return;
     }
-    const trim = g.weeks < 14 ? "1er Trimestre" : g.weeks < 28 ? "2º Trimestre" : "3er Trimestre";
-    $("trimesterLabel").textContent = `${trim} • ${pro && !cfgFechas.fumReal ? "Embarazo" : cfgFechas.segun ? `${cfgFechas.segun.fuente} ${fmtDay(cfgFechas.segun.fecha).slice(0, 5)}` : "Cálculo inicial"}`;
-    $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} ${g.days === 1 ? "día" : "días"}`;
+    const trim = g.weeks < 14 ? "1er trimestre" : g.weeks < 28 ? "2º trimestre" : "3er trimestre";
+    $("trimesterLabel").textContent = `${trim}${pro && !cfgFechas.fumReal ? "" : cfgFechas.segun ? `, según ${cfgFechas.segun.fuente.toLowerCase()} del ${fmtDay(cfgFechas.segun.fecha).slice(0, 5)}` : ", cálculo inicial"}`;
+    $("heroWeekText").textContent = `${g.weeks} semanas${g.days ? ` y ${g.days} ${g.days === 1 ? "día" : "días"}` : ""}`;
     $("heroLmpSub").textContent = cfgFechas.fumReal ? `Última regla: ${fmtDay(cfgFechas.fumReal)}` : "";
-    $("heroDue").textContent = parseDay(cfgFechas.fpp).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    $("heroDue").textContent = longDay(cfgFechas.fpp);
     $("termText").textContent = `Semana 37: ${fmtDay(cfgFechas.termino)}`;
     $("daysLeftText").textContent = `Faltan ${g.daysLeft} días`;
     $("progressPct").textContent = `${g.pct}% completado`;
@@ -1450,7 +1582,7 @@
   }
 
   // Flechas de semana en semana y de día en día. "move" recibe cuánto y si son semanas.
-  const dayNav = (move, week, day) => [[true, "Semana", week], [false, "Día", day]].map(([weeks, name, text]) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-1, ${weeks})">‹</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(1, ${weeks})">›</button></div>`).join("");
+  const dayNav = (move, week, day) => [[true, "Semana", week], [false, "Día", day]].map(([weeks, name, text]) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-1, ${weeks})">${ic("atras")}</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(1, ${weeks})">${ic("sig")}</button></div>`).join("");
   const weekLabel = day => { const n = dayDiff(parseDay(cfgFechas.fum), parseDay(day)); return `Sem ${Math.floor(n / 7)} + ${n % 7}`; };
   // La semana salta a su primer día, el +0. Se cuenta desde la regla o, si ya nació, desde el nacimiento.
   function stepDay(day, n, weeks) {
@@ -1503,7 +1635,7 @@
     const isToday = day === getTodayKey(), rows = dayRows(day).filter(e => !e.week);
     $("viewTodayBtn").style.display = isToday ? "none" : "";
     $("viewNav").innerHTML = dayNav("moveViewDay", weekLabel(day), isToday ? "Hoy" : shortDay(day));
-    $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin-top:12px;">Ese día</div>${dayList(rows)}`;
+    $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin:12px 0 8px;">Ese día</div>${dayList(rows)}`;
     $("babyInfoBox").innerHTML = weekHtml(viewWeek);
   }
   function weekHtml(week) {
@@ -1512,9 +1644,8 @@
     return `
       ${baby ? `<img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="Ilustración del bebé. ${esc(baby.label)}">
       <div class="baby-label">${esc(baby.label)}</div>` : ""}
-      <div class="baby-badge"><span>Tamaño aprox: ${esc(fruit)} (${size})</span>${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
-      <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${info.title}</div>
-      <div style="font-size:0.84rem; color:var(--muted);">${info.desc}</div>
+      <div class="baby-text"><div><h2>${info.title}</h2><p>${info.desc}</p><p><strong>${esc(fruit)}, ${size}</strong></p></div>
+        ${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
       <div class="baby-src">Medida ${week < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}. ${source("NHS")}.${baby ? ` Imagen: ${baby.lamina ? "sin autor conocido" : `${link(baby.url, baby.autor)}, ${esc(baby.lic)}`}.` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
     `;
   }
@@ -1524,23 +1655,33 @@
   const glasses = t => t.vasos || 0;
   const todayData = () => ({ tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
 
+  // Un círculo de la fila de arriba. El anillo se llena con "part", de 0 a 1.
+  const ring = (icon, part) => `<span class="ring${part >= 1 ? " full" : ""}"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34"/>${part > 0 ? `<circle cx="36" cy="36" r="34" stroke-dasharray="${Math.min(1, part) * 214} 214"/>` : ""}</svg><i>${ic(icon)}</i></span>`;
+  const share = (list, done) => list.length ? list.filter(done).length / list.length : 0;
+  function renderWheel() {
+    const drunk = glasses(todayData()), go = (tab, icon, name, part = 0) => `<button onclick="switchTab('${tab}')">${ring(icon, part)}${name}</button>`;
+    const trim = !cfgFechas ? "" : isBorn() ? "Parto" : ["1T", "2T", "3T"][calcGestation().weeks < 14 ? 0 : calcGestation().weeks < 28 ? 1 : 2];
+    $("wheelMore").innerHTML = `<button onclick="setWater(Math.min(GLASSES, glasses(todayData()) + 1), true)" aria-label="Agua, ${drunk} de ${GLASSES} vasos. Sumar uno">${ring("gota", drunk / GLASSES)}Agua ${drunk} de ${GLASSES}</button>`
+      + `<button onclick="switchTab('guardado'); setSavedFilter('recuerdo'); $('savedFilters').scrollIntoView({ block: 'center' })">${ring("foto", 0)}Fotos</button>`
+      + go("compras", "bolsa", "Compras", share(appState.shopping, x => x.bought)) + go("checklist", "lista", "Tareas", share(appState.tasks.filter(x => x.stage === trim), x => x.done))
+      + go("diario", "nota", "Diario") + go("vacunas", "vacuna", "Vacunas") + go("guardado", "marca", "Guardado")
+      + (isBorn() ? go("bebe", "bebe", "Bebé") : go("contracciones", "reloj", "Contracciones").replace("<button", '<button class="wide"'));
+  }
   function renderDaily() {
     $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
     const t = todayData();
     const w = cfgFechas ? calcGestation().weeks : 0;
     const supps = appState.supp.filter(x => w >= (x.semDesde || 0) && w <= (x.semHasta || 99));
     $("suppGrid").innerHTML = supps.map(x => `
-      <button class="supp-btn ${suppDone(x, t) ? 'done' : ''}" onclick="toggleSupp('${esc(x.id)}')">
-        <span>${suppDone(x, t) ? '✅' : '⬜'}</span>
-        <span>${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</span>
-      </button>
-    `).join("") || `<div style="grid-column:1/-1; font-size:0.83rem; color:var(--muted);">No hay suplementos anotados para esta semana.</div>`;
+      <button class="supp-btn${suppDone(x, t) ? " done" : ""}" aria-pressed="${suppDone(x, t)}" onclick="toggleSupp('${esc(x.id)}')">${ring("pastilla", suppDone(x, t) ? 1 : 0)}<span class="two-lines">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</span></button>
+    `).join("") || `<button onclick="toggleForm('suppForm'); $('suppForm').scrollIntoView({ block: 'center' })">${ring("pastilla", 0)}Poner suplementos</button>`;
+    renderWheel();
     const twice = repeated(supps);
     $("suppTwice").textContent = twice.length ? `Se repite: ${twice.join(", ")}. Preguntad si hay que quitar alguno.` : "";
     $("suppList").innerHTML = appState.supp.map(x => `
       <div class="food-item">
         <div style="min-width:0;">
-          <div style="font-weight:700; font-size:0.85rem;">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
+          <div class="row-title">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
           <div class="check-meta">${[weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${esc(x.quien)}` : ""].filter(Boolean).join(" • ")}</div>
         </div>
         <span style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="editSupp('${esc(x.id)}')">Editar</button><button class="del-btn" onclick="deleteSupp('${esc(x.id)}')">✕</button></span>
@@ -1634,9 +1775,9 @@
     if (!suppKind) {
       const names = Object.keys(DOSIS);
       mine.forEach(x => { if (!names.some(n => sameName(n, x.n))) names.push(x.n); });
-      $("suppPick").innerHTML = `<div class="row-title" style="margin-bottom:8px;">Toca el medicamento</div><div class="supp-grid">${names.map(n => `
+      $("suppPick").innerHTML = `<div class="row-title field">Toca el medicamento</div><div class="supp-grid">${names.map(n => `
         <button class="supp-btn" data-kind="${esc(n)}" onclick="pickKind(this.dataset.kind)">${esc(n)}</button>`).join("")}
-        <button class="supp-btn" onclick="writeSupp()">✏️ Otro</button></div>`;
+        <button class="supp-btn" onclick="writeSupp()">Otro</button></div>`;
       return;
     }
     const now = suppNow(suppKind), own = !DOSIS[suppKind];
@@ -1652,7 +1793,7 @@
       ${(info?.lista || []).map(([d, marcas, ref, receta, , nota]) => btn(d, d, [marcas, [receta ? "Con receta" : "Sin receta", nota].filter(Boolean).join(". "), twice(d) && `Se repite: ${twice(d)}`], `<a class="hint" style="margin:0;" href="${doseLink(ref)}" target="_blank" rel="noopener">Ficha</a>`)).join("")}
       ${mine.filter(x => x.d && sameName(x.n, suppKind)).map(x => btn(x.d, x.d, [], `<button class="del-btn" aria-label="Quitar este botón" onclick="forgetDose(['${esc(x.id)}'])">✕</button>`)).join("")}
       ${btn("", "Todavía no sé la dosis", [], "")}
-      <button class="supp-btn" style="width:100%;" onclick="writeSupp(suppKind)">✏️ Otra dosis</button>
+      <button class="supp-btn wide-btn" onclick="writeSupp(suppKind)">Otra dosis</button>
       ${own ? `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="forgetDose(myDoses().filter(x => sameName(x.n, suppKind)).map(x => x.id))">Quitar «${esc(suppKind)}» de los botones</button>` : ""}`;
   }
   function pickKind(name) { suppKind = name; renderSuppPick(); }
@@ -1721,7 +1862,7 @@
     removeItem(id);
   }
 
-  function setWater(n) { patchDaily({ vasos: glasses(todayData()) === n ? n - 1 : n }); }
+  function setWater(n, keep) { patchDaily({ vasos: !keep && glasses(todayData()) === n ? n - 1 : n }); }
   function toggleToma(id) { patchDaily({ ["tomas." + id]: !todayData().tomas[id] }); }
 
   // Lo guardado con semanas aparece en Hoy mientras dure ese tramo.
@@ -1733,19 +1874,19 @@
     $("weekSaved").innerHTML = list.map(x => x.clase === "medicacion" ? `
       <div class="check-item ${tomas[x.id] ? 'checked' : ''}" onclick="toggleToma('${esc(x.id)}')">
         <div class="check-box">${tomas[x.id] ? '✓' : ''}</div>
-        <div class="check-body"><div class="check-title">💊 ${esc(x.text)}</div><div class="check-meta">${weeksText(x)} • marcar la toma de hoy</div></div>
+        <div class="check-body"><div class="check-title">${esc(x.text)}</div><div class="check-meta">${weeksText(x)} • marcar la toma de hoy</div></div>
       </div>` : `
-      <div class="check-item"><div class="check-body"><div class="check-title">${SAVED_TYPES[x.clase]?.icon || "📌"} ${esc(x.text)}</div><div class="check-meta">${weeksText(x)}</div></div></div>`).join("");
+      <div class="check-item"><span class="note-icon">${ic(SAVED_TYPES[x.clase]?.icon || "marca")}</span><div class="check-body"><div class="check-title">${esc(x.text)}</div><div class="check-meta">${weeksText(x)}</div></div></div>`).join("");
   }
 
   // ---------- Guardado ----------
   const SAVED_TYPES = {
-    nota: { icon: "📌", label: "Nota" },
-    enlace: { icon: "🔗", label: "Enlace" },
-    precio: { icon: "💶", label: "Precio" },
-    medicacion: { icon: "💊", label: "Medicación" },
-    visita: { icon: "🩺", label: "Visita / Eco" },
-    recuerdo: { icon: "📷", label: "Foto / Video" }
+    nota: { icon: "marca", label: "Nota" },
+    enlace: { icon: "enlace", label: "Enlace" },
+    precio: { icon: "euro", label: "Precio" },
+    medicacion: { icon: "pastilla", label: "Medicación" },
+    visita: { icon: "medico", label: "Visita / Eco" },
+    recuerdo: { icon: "foto", label: "Foto / Video" }
   };
   const weeksText = x => x.semDesde && x.semHasta ? (x.semDesde === x.semHasta ? `Semana ${x.semDesde}` : `Semanas ${x.semDesde} a ${x.semHasta}`)
     : x.semDesde ? `Desde la semana ${x.semDesde}` : x.semHasta ? `Hasta la semana ${x.semHasta}` : "";
@@ -1855,8 +1996,12 @@
     }).join("");
   }
 
+  // Cabecera de una nota o algo guardado: dibujo o persona, título, detalle y lo que va a la derecha.
+  const postTop = (mark, title, meta, side = "") => `<div class="note-top">${mark}<div><strong>${esc(title)}</strong>${esc(meta)}</div>${side}</div>`;
+  const delBtn = call => `<button class="del-btn" aria-label="Borrar" onclick="${call}">✕</button>`;
+
   function renderSaved() {
-    $("savedFilters").innerHTML = [["ALL", "Todo"], ...Object.entries(SAVED_TYPES).map(([k, v]) => [k, `${v.icon} ${v.label}`])].map(([k, l]) =>
+    $("savedFilters").innerHTML = [["ALL", "Todo"], ...Object.entries(SAVED_TYPES).map(([k, v]) => [k, v.label])].map(([k, l]) =>
       `<button class="chip ${currentSavedFilter === k ? 'active' : ''}" onclick="setSavedFilter('${k}')">${l}</button>`).join("");
     const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const q = norm($("savedSearch").value.trim());
@@ -1865,20 +2010,12 @@
     $("savedTotal").textContent = prices.length > 1 ? `${prices.length} precios: de ${euros(Math.min(...prices.map(x => x.precio)))} a ${euros(Math.max(...prices.map(x => x.precio)))}, suma ${euros(prices.reduce((a, x) => a + x.precio, 0))}` : "";
     $("savedList").innerHTML = list.length ? list.map(x => `
       <div class="note-card">
-        <div class="note-top">
-          <span><strong>${SAVED_TYPES[x.clase]?.icon || ""} ${esc(SAVED_TYPES[x.clase]?.label || x.clase)}</strong> • ${esc(x.por)}</span>
-          <span>${esc(fmtDay(x.fecha))} <button class="del-btn" onclick="deleteSaved('${esc(x.id)}')">✕</button></span>
-        </div>
-        <div style="display:flex; gap:10px;">
-          ${x.mini ? `<img class="saved-thumb" src="${esc(x.mini)}" alt="Foto guardada" onclick="openPhoto('${esc(x.id)}')">` : ""}
-          <div style="min-width:0; overflow-wrap:anywhere;">
-            <div style="font-size:0.86rem; white-space:pre-line;">${linkify(x.text)}</div>
-            ${typeof x.precio === "number" ? `<div style="font-weight:800; color:var(--accent);">${euros(x.precio)}</div>` : ""}
-            ${/^[\w-]+$/.test(x.archivo || "") ? `<div style="font-size:0.8rem;"><a href="https://drive.google.com/file/d/${x.archivo}/view" target="_blank" rel="noopener noreferrer">${x.video ? "Ver video en Drive" : "Original en Drive"}</a></div>` : ""}
-            ${weeksText(x) ? `<div class="check-meta">${weeksText(x)}</div>` : ""}
-          </div>
-        </div>
-      </div>`).join("") : `<div style="font-size:0.83rem; color:var(--muted);">${appState.saved.length ? "Nada con ese filtro." : "Todavía no hay nada guardado."}</div>`;
+        ${postTop(`<span class="note-icon">${ic(SAVED_TYPES[x.clase]?.icon || "marca")}</span>`, SAVED_TYPES[x.clase]?.label || x.clase, [x.por, fmtDay(x.fecha), weeksText(x)].filter(Boolean).join(", "), delBtn(`deleteSaved('${esc(x.id)}')`))}
+        ${x.mini ? `<img class="saved-photo" src="${esc(x.mini)}" alt="Foto guardada" onclick="openPhoto('${esc(x.id)}')">` : ""}
+        <div class="note-text">${linkify(x.text)}</div>
+        ${typeof x.precio === "number" ? `<div class="price">${euros(x.precio)}</div>` : ""}
+        ${/^[\w-]+$/.test(x.archivo || "") ? `<a href="https://drive.google.com/file/d/${x.archivo}/view" target="_blank" rel="noopener noreferrer">${x.video ? "Ver video en Drive" : "Original en Drive"}</a>` : ""}
+      </div>`).join("") : `<p class="hint">${appState.saved.length ? "Nada con ese filtro." : "Todavía no hay nada guardado."}</p>`;
   }
   function setSavedFilter(k) { currentSavedFilter = k; renderSaved(); }
   function deleteSaved(id) {
@@ -1897,18 +2034,17 @@
     } catch (e) { showToast("Sin conexión: se ve la miniatura"); }
   }
 
+  // Número grande del día con el mes debajo; sin fecha, un calendario.
+  const bigDate = a => `<span class="date">${a.date ? `${Number(a.date.slice(8))}<small>${parseDay(a.date).toLocaleDateString("es-ES", { month: "short" })}</small>` : ic("cal")}</span>`;
+  function soonText(a) {
+    if (!a.date) return windowText(a);
+    const n = dayDiff(parseDay(getTodayKey()), parseDay(a.date)), day = parseDay(a.date).toLocaleDateString("es-ES", { weekday: "long" });
+    return `${day[0].toUpperCase()}${day.slice(1)}${a.hora ? ` a las ${a.hora}` : ""}${n > 1 ? `, faltan ${n} días` : n === 1 ? ", mañana" : n === 0 ? ", hoy" : ""}`;
+  }
   function renderUpcomingSummary() {
     const pending = appState.appointments.filter(a => !a.done).slice(0, 2);
-    if (!pending.length) {
-      document.getElementById("upcomingSummary").innerHTML = `<div style="font-size:0.84rem; color:var(--accent);">¡Todas las citas marcadas como completadas!</div>`;
-      return;
-    }
-    document.getElementById("upcomingSummary").innerHTML = pending.map(a => `
-      <div style="padding:8px 0; border-bottom:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.86rem;">${esc(a.title)}</div>
-        <div style="font-size:0.76rem; color:var(--primary-dark); font-weight:600;">📆 ${esc(whenText(a))}</div>
-      </div>
-    `).join("");
+    $("upcomingSummary").innerHTML = pending.map((a, i) => `<button class="band visit"${i ? ' style="background:var(--soft);"' : ""} onclick="openFromCalendar('citas')">${bigDate(a)}<span><b>${esc(a.title)}</b>${esc(soonText(a))}</span>${ic("sig")}</button>`).join("")
+      || `<div class="card good">No queda ninguna cita por hacer.</div>`;
   }
 
   function renderAppointments() {
@@ -1916,22 +2052,16 @@
     container.innerHTML = appState.appointments.map(a => {
       const isOpen = !!openApptIds[a.id];
       return `
-        <div class="appt-card ${a.done ? 'completed' : 'upcoming'}">
+        <div class="appt-card${a.done ? " checked" : ""}${isOpen ? " open" : ""}">
           <div class="appt-header" onclick="toggleApptCard('${a.id}')">
-            <div style="display:flex; gap:10px; align-items:flex-start;">
-              <div class="check-box" style="${a.done ? 'background:var(--accent);border-color:var(--accent);' : ''}" onclick="event.stopPropagation(); toggleApptDone('${a.id}')">
-                ${a.done ? '✓' : ''}
-              </div>
-              <div>
-                <div style="font-weight:700; font-size:0.9rem; ${a.done ? 'text-decoration:line-through;color:var(--muted);' : ''}">${esc(a.title)}</div>
-                <div style="font-size:0.75rem; color:var(--primary-dark); font-weight:600;">${esc(windowText(a))}${a.date && a.date !== a.window && fmtDay(a.date) !== a.window ? ` • Cita: ${esc(fmtDay(a.date))}` : ""}</div>
-              </div>
-            </div>
-            <span style="font-size:0.85rem; color:var(--muted);">${isOpen ? '▲' : '▼'}</span>
+            <div class="check-box" role="checkbox" aria-checked="${!!a.done}" aria-label="Hecha" onclick="event.stopPropagation(); toggleApptDone('${a.id}')">${a.done ? "✓" : ""}</div>
+            <div><div class="check-title">${esc(a.title)}</div>
+              <div class="check-meta">${esc(windowText(a))}${a.date && a.date !== a.window && fmtDay(a.date) !== a.window ? `. Cita: ${esc(fmtDay(a.date))}` : ""}</div></div>
+            ${ic("sig")}
           </div>
 
           <div class="appt-details ${isOpen ? 'open' : ''}">
-            <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">${esc(a.summary)}</p>
+            <p class="hint">${esc(a.summary)}</p>
             <div class="field-grid">
               <div><label class="mini-label" for="w1_${esc(a.id)}">Desde la semana</label><input type="number" inputmode="numeric" min="4" max="42" id="w1_${esc(a.id)}" value="${esc(apptWeeks(a)[0])}" onchange="updateApptWeeks('${esc(a.id)}')"></div>
               <div><label class="mini-label" for="w2_${esc(a.id)}">Hasta la semana</label><input type="number" inputmode="numeric" min="4" max="42" id="w2_${esc(a.id)}" value="${esc(apptWeeks(a)[1])}" onchange="updateApptWeeks('${esc(a.id)}')"></div>
@@ -2038,16 +2168,16 @@
     const c = CATALOGO[item.id];
     if (!c || (item.id === "s1" && /^Minicuna/.test(item.name))) return "";
     const open = !!openShopIds[item.id], picked = Object.values(item.elegidos || {}).filter(Boolean);
-    return `<div style="padding:6px 0 10px 32px; border-bottom:1px solid var(--border);">
-      ${picked.length ? `<div style="font-size:0.78rem; font-weight:700; color:var(--accent); margin-bottom:6px;">Nos gusta: ${esc(picked.join(", "))}</div>` : ""}
+    return `<div style="padding:0 0 12px 42px;">
+      ${picked.length ? `<div class="good" style="margin-bottom:6px;">Nos gusta: ${esc(picked.join(", "))}</div>` : ""}
       <button class="btn btn-soft btn-sm" onclick="toggleShopInfo('${item.id}')">${open ? "Cerrar" : "Qué es y modelos"}</button>
-      ${open ? `<p style="font-size:0.82rem; margin:8px 0;">${c.que}</p>` + c.modelos.map((m, i) => `
-        <div class="note-card" style="display:flex; gap:10px;">
-          ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="width:92px; height:92px; object-fit:contain; background:#fff; border-radius:10px; flex:none;">` : ""}
-          <div style="min-width:0; font-size:0.8rem;">
-            <div style="font-weight:700;">${m.n}</div>
-            <div style="color:var(--muted);">${m.d}</div>
-            <div style="margin:4px 0 6px;">${m.p ? `<strong style="color:var(--accent);">${m.p}</strong> • ` : ""}<a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a></div>
+      ${open ? `<p>${c.que}</p>` + c.modelos.map((m, i) => `
+        <div class="note-card" style="display:flex; gap:12px;">
+          ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="model-img">` : ""}
+          <div style="min-width:0;">
+            <div class="row-title">${m.n}</div>
+            <div class="check-meta">${m.d}</div>
+            <div style="margin:4px 0 6px;">${m.p ? `<span class="price">${m.p}</span> ` : ""}<a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a></div>
             <button class="btn btn-outline btn-sm" onclick="toggleModel('${item.id}', ${i})">${item.elegidos?.["m" + i] ? "✓ Nos gusta" : "Nos gusta"}</button>
           </div>
         </div>`).join("") + `<div class="check-meta">Precios del 24/12/2026.</div>` : ""}
@@ -2099,7 +2229,7 @@
   }
 
   function renderChecklist() {
-    const stageNames = { "1T": "1er Trimestre", "2T": "2º Trimestre", "3T": "3er Trimestre", "Parto": "Trámites España" };
+    const stageNames = { "1T": "1er trimestre", "2T": "2º trimestre", "3T": "3er trimestre", "Parto": "Trámites España" };
     const filtered = appState.tasks.filter(t => currentTaskFilter === "ALL" || t.stage === currentTaskFilter);
     document.getElementById("checklistContainer").innerHTML = filtered.map(t => `
       <div class="check-item ${t.done ? 'checked' : ''}">
@@ -2139,29 +2269,29 @@
     document.getElementById("foodList").innerHTML = list.map(f => `
       <div class="food-item">
         <div>
-          <div style="font-weight:700; font-size:0.85rem;">${f.name}</div>
-          <div style="font-size:0.76rem; color:var(--muted);">${f.tip}</div>
+          <div class="row-title">${f.name}</div>
+          <div class="check-meta">${f.tip}</div>
         </div>
-        <span class="pill status-${f.status}" style="white-space:nowrap;">${f.label}</span>
+        <span class="pill status-${f.status}">${f.label}</span>
       </div>
     `).join("");
   }
 
+  // La etiqueta se guarda con un emoji delante ("🩺 Pregunta Médico"): en pantalla sale el dibujo de la app y el nombre solo.
+  const TAGS = [[/Pregunta|Indicación/, "medico"], [/Síntoma/, "cora"], [/Peso/, "peso"], [/Nombres/, "bebe"], [/Recuerdo/, "estrella"]];
+  const TAG_NAMES = { "Pregunta Médico": "Pregunta para la consulta", "Síntoma / Bienestar": "Síntoma", "Peso / Tensión": "Peso o tensión", "Ideas Nombres": "Nombres" };
+  const tagName = tag => { const s = String(tag || "Nota").replace(/^[^\p{L}]+/u, ""); return TAG_NAMES[s] || s; };
+  const tagIcon = tag => (TAGS.find(([re]) => re.test(tag)) || [])[1] || "nota";
   function renderNotes() {
     const list = document.getElementById("notesList");
     if (!appState.notes.length) {
-      list.innerHTML = `<div style="font-size:0.83rem; color:var(--muted);">Aún no hay notas guardadas.</div>`;
+      $("lastNotes").innerHTML = "";
+      list.innerHTML = `<p class="hint">Aún no hay notas guardadas.</p>`;
       return;
     }
-    list.innerHTML = appState.notes.map(n => `
-      <div class="note-card">
-        <div class="note-top">
-          <span><strong>${esc(n.tag)}</strong> • ${esc(n.author)}</span>
-          <span>${esc(n.date)} <button class="del-btn" onclick="removeItem('${n.id}')">✕</button></span>
-        </div>
-        <div style="font-size:0.86rem; white-space:pre-line;">${esc(n.text)}</div>
-      </div>
-    `).join("");
+    const post = (n, side) => `<div class="note-card">${postTop(avatar(n.author), tagName(n.tag), `${n.author}, ${n.date}`, side)}<div class="note-text">${esc(n.text)}</div></div>`;
+    list.innerHTML = appState.notes.map(n => post(n, delBtn(`removeItem('${n.id}')`))).join("");
+    $("lastNotes").innerHTML = `<div class="card"><div class="card-header"><h2 class="card-title">Últimas notas</h2><button class="btn btn-soft btn-sm" onclick="switchTab('diario')">Ver todas</button></div>${appState.notes.slice(0, 2).map(n => post(n, "")).join("")}</div>`;
   }
 
   function addNote() {
@@ -2186,7 +2316,7 @@
   const showValue = v => v === null || v === "" ? "vacío" : v === true ? "sí" : v === false ? "no" : typeof v === "object" ? "…" : String(v).slice(0, 80);
   let historia = null;
 
-  const ASK_ERROR = { nombre: "Ese nombre ya está. Prueba con otro", tipo: "Falta actualizar el script de Google. Avisa a los padres", muchas: "Ya hay demasiados", borrado: "Eso ya no está" };
+  const ASK_ERROR = { datos: "Falta actualizar el script de Google. Pega el Codigo.gs nuevo", nombre: "Ese nombre ya está. Prueba con otro", tipo: "Falta actualizar el script de Google. Avisa a los padres", muchas: "Ya hay demasiados", borrado: "Eso ya no está" };
   // Pide algo al .gs fuera de la cola. Devuelve null si no se pudo, y avisa.
   async function ask(datos) {
     try {
@@ -2277,22 +2407,23 @@
     keys("ver");
     users("ver");
   }
+  const JOB = { matrona: "Matrona", pediatra: "Pediatra" };
   function onUserType() {
     const family = $("userTypeIn").value === "familia";
     $("userTypeHint").textContent = family ? "Ve las semanas y la imagen del bebé. Marca qué más puede ver:"
       : "Ve solo lo médico: semanas, citas, suplementos, pesos, contracciones, vacunas, el registro del bebé y las notas de preguntas, síntomas y peso. Puede proponer cambios, y vosotros los aceptáis o no.";
     $("userSeesIn").innerHTML = family ? seesHtml(["compras"]) : "";
+    $("userNameIn").placeholder = family ? "Ej. Abuela" : `Si lo dejas vacío: ${JOB[$("userTypeIn").value]}`;
   }
-  let userNames = [];
   async function addUser() {
-    const nombre = $("userNameIn").value.trim();
+    const job = JOB[$("userTypeIn").value], nombre = $("userNameIn").value.trim() || job || "";
     if (!nombre) return showToast("Escribe el nombre");
     if (/^(mam[aá]|pap[aá])$/i.test(nombre)) return showToast("Ese nombre es el vuestro. Pon otro");
     // Si ya hay alguien con ese nombre lleva número: Matrona, Matrona 2, Matrona 3.
-    const taken = userNames.map(x => x.toLowerCase());
+    const taken = userList.map(u => u.nombre.toLowerCase());
     let name = nombre, n = 1;
     while (taken.includes(name.toLowerCase())) name = `${nombre.slice(0, 36)} ${++n}`;
-    if (!await users("crear", { nombre: name, tipo: $("userTypeIn").value, ver: picked($("userSeesIn")) })) return;
+    if (!await users("crear", { nombre: name, tipo: job ? "salud" : "familia", ver: picked($("userSeesIn")) })) return;
     $("userNameIn").value = "";
     onUserType();
     showToast(n > 1 ? `Ya había una persona con ese nombre: esta es ${name}` : `Agregado: ${name}`);
@@ -2302,22 +2433,84 @@
     if (accion === "renovar" && !confirm("¿Darle una clave nueva? La de ahora deja de servir ya.")) return;
     const r = await ask({ op: "usuarios", accion, ...datos });
     if (!r) { if (accion === "permisos") users("ver"); return false; }
-    userNames = r.usuarios.map(u => u.nombre);
-    $("usersBox").innerHTML = r.usuarios.map(u => `
-      <div class="food-item" data-user="${u.id}" style="display:block;">
-        <div class="row-title">${whoDot(u.nombre)}${esc(u.nombre)}</div>
-        <div class="check-meta">${u.tipo === "salud" ? "Matrona o pediatra" : "Familia o amigos"}. ${u.visto ? `Entró por última vez el ${esc(fmtWhen(u.visto))}` : "Todavía no entró"}.</div>
-        ${r.nueva?.id === u.id ? `<p class="hint">Pásale esta dirección y su clave. Al entrar elige «Otra persona». La clave se ve solo ahora.</p>
-          <input type="text" readonly aria-label="Dirección de la app" value="${esc(location.origin + location.pathname)}" onclick="this.select()" style="margin-bottom:6px;">
-          <input type="text" readonly id="userKeyOut" aria-label="Clave" value="${esc(r.nueva.clave)}" onclick="this.select()">` : ""}
-        ${u.tipo === "familia" ? `<div style="margin-top:6px;">${seesHtml(u.ver, `onchange="users('permisos', { id: '${u.id}', ver: picked(this.closest('[data-user]')) })"`)}</div>` : ""}
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button class="btn btn-outline btn-sm" onclick="users('renovar', { id: '${u.id}' })">Clave nueva</button>
-          <button class="btn btn-outline btn-sm" onclick="users('quitar', { id: '${u.id}' })">Quitar</button>
-        </div>
-      </div>`).join("") || `<p class="hint">Todavía no hay nadie.</p>`;
-    $("userKeyOut")?.scrollIntoView({ block: "center" });
+    userList = r.usuarios;
+    if (r.nueva) seen[r.nueva.id] = { clave: r.nueva.clave, open: true };
+    renderUsers();
+    if (r.nueva && accion !== "clave") document.querySelector(`[data-user="${r.nueva.id}"]`).scrollIntoView({ block: "center" });
     return true;
+  }
+  function renderUsers() {
+    $("usersBox").innerHTML = userList.map(u => `
+      <div class="food-item" data-user="${u.id}" style="display:block;">
+        <div class="who-row">${avatar(u.nombre)}<div style="min-width:0;"><div class="row-title">${esc(u.nombre)}</div>
+        <div class="check-meta">${u.tipo === "salud" ? "Matrona o pediatra" : "Familia o amigos"}. ${u.visto ? `Entró por última vez el ${esc(fmtWhen(u.visto))}` : "Todavía no entró"}.</div></div></div>
+        ${u.tipo === "familia" ? `<div style="margin-top:6px;">${seesHtml(u.ver, `onchange="users('permisos', { id: '${u.id}', ver: picked(this.closest('[data-user]')) })"`)}</div>` : ""}
+        ${keyHtml(u.id, `<button class="btn btn-outline btn-sm" onclick="users('renovar', { id: '${u.id}' })">Clave nueva</button>
+          <button class="btn btn-outline btn-sm" onclick="users('quitar', { id: '${u.id}' })">Quitar</button>`)}
+      </div>`).join("") || `<p class="hint">Todavía no hay nadie.</p>`;
+  }
+
+  // Las claves se ven al tocar "Ver clave". Se copian con la clave ya en pantalla: Safari no deja copiar tras esperar a Drive.
+  let userList = [], keyState = null;
+  const seen = {};       // id o Mamá/Papá: { clave, open }. Solo mientras la app está abierta
+  const keyHtml = (id, buttons) => `${seen[id]?.open ? `<input type="text" readonly aria-label="Clave" class="key-out" value="${esc(seen[id].clave)}" onclick="this.select()">
+      <div class="key-row"><button class="btn btn-soft btn-sm" onclick="copyText(seen['${id}'].clave, 'Clave copiada')">Copiar clave</button>
+      <button class="btn btn-soft btn-sm" onclick="copyText(entryLink('${id}'), 'Enlace copiado')">Copiar enlace</button></div>
+      <p class="hint" style="margin:6px 0 0;">Quien tenga el enlace entra. Si se pierde, dale una clave nueva.</p>` : ""}
+    <div class="key-row"><button class="btn btn-outline btn-sm" onclick="toggleKey('${id}')">${seen[id]?.open ? "Ocultar" : "Ver clave"}</button>${buttons}</div>`;
+  async function toggleKey(id) {
+    if (!seen[id]) return users("clave", { id });
+    seen[id].open = !seen[id].open;
+    renderUsers();
+    renderKeys();
+  }
+  async function copyText(text, done) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { return showToast("Este móvil no deja copiar. Mantén pulsada la clave"); }
+    showToast(done);
+  }
+
+  // Enlace para entrar: https://.../#entra=pro&nombre=Matrona&clave=... Lo que va después de # no llega a GitHub.
+  const linkFor = (kind, name, key) => `${location.origin}${location.pathname}#${new URLSearchParams({ entra: kind, nombre: name, clave: key })}`;
+  function entryLink(id) {
+    const u = userList.find(x => x.id === id);
+    return linkFor(u ? "pro" : id, u ? u.nombre : id, seen[id].clave);
+  }
+  function readLink(text) {
+    const q = new URLSearchParams(text.split("#")[1] || ""), kind = q.get("entra"), key = q.get("clave");
+    return ["Mamá", "Papá", "pro"].includes(kind) && /^[\w-]{8,64}$/.test(key) ? { kind, key, name: q.get("nombre") || "otra persona" } : null;
+  }
+  // Se quita de la barra nada más abrir, antes de esperar a nadie.
+  let entry = null;
+  function takeLink() {
+    if (!location.hash) return;
+    entry = readLink(location.hash);
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
+  takeLink();
+  window.addEventListener("hashchange", () => { takeLink(); if (movil) useLink(); });
+  async function useLink() {
+    const to = entry, had = !!clave;
+    entry = null;
+    if (!to || to.key === clave) return false;
+    if (had && !confirm(`Este enlace es para entrar como ${to.name}, y aquí está abierto ${who()}. ¿Cambiar?`)) return false;
+    $("loginWho").value = to.kind;
+    $("loginPass").value = to.key;
+    if (!had) $("loginView").style.display = "flex";
+    if (!await login()) { if (had) { $("loginPass").value = ""; showToast($("loginError").textContent); } return false; }
+    if (/iPhone/.test(navigator.userAgent) && !navigator.standalone) sessionStorage.setItem("embarazo_icono", "1");
+    if (had) location.reload();
+    else showIconHelp();
+    return true;
+  }
+  // En iPhone, Safari y el icono de la pantalla de inicio guardan los datos por separado: al icono hay que darle el enlace.
+  function showIconHelp() { $("iconCard").style.display = sessionStorage.getItem("embarazo_icono") ? "block" : "none"; }
+  function closeIconHelp() { sessionStorage.removeItem("embarazo_icono"); showIconHelp(); }
+  const copyOwnLink = () => copyText(linkFor(pro ? "pro" : who(), who(), clave), "Enlace copiado");
+  // En "Clave" también se puede pegar el enlace entero.
+  function onPassInput() {
+    const to = readLink($("loginPass").value);
+    if (to) { $("loginWho").value = to.kind; $("loginPass").value = to.key; }
   }
 
   const weeksRange = (a, b) => a && b ? `semanas ${a} a ${b}` : a ? `desde la semana ${a}` : b ? `hasta la semana ${b}` : "";
@@ -2337,12 +2530,12 @@
     $("propuestasCard").style.display = list.length ? "block" : "none";
     $("propuestasList").innerHTML = list.map(p => {
       const now = allDocs[p.sobre];
-      return `<div class="note-card" style="margin-top:9px;">
-        <div class="note-top"><span><strong>${proposalTitle(p)}</strong> • ${esc(p.por)}</span></div>
+      return `<div class="note-card">
+        ${postTop(avatar(p.por), proposalTitle(p), p.por)}
         ${now ? `<div class="check-meta">Ahora: ${esc(proposalText({ clase: p.clase, campos: now }))}</div>` : ""}
         <div class="row-title">${esc(proposalText(p))}</div>
-        ${p.texto ? `<div style="font-size:0.86rem; white-space:pre-line;">${esc(p.texto)}</div>` : ""}
-        <div style="display:flex; gap:8px; margin-top:8px;">
+        ${p.texto ? `<div class="note-text">${esc(p.texto)}</div>` : ""}
+        <div class="btn-row" style="margin-top:10px;">
           <button class="btn btn-primary btn-sm" onclick="answerProposal('${esc(p.id)}', true)">${p.clase === "notes" ? "Guardar en Notas" : "Aceptar"}</button>
           <button class="btn btn-outline btn-sm" onclick="answerProposal('${esc(p.id)}', false)">${p.clase === "notes" ? "Descartar" : "Rechazar"}</button>
         </div></div>`;
@@ -2369,23 +2562,34 @@
 
   // Pantalla de las otras personas: matrona, pediatra o familia. En su móvil se guarda solo la clave, ningún dato.
   let proData = null;
-  // Un color por persona. Los de fuera salen del nombre: así Matrona, Matrona 2 y Matrona 3 no coinciden.
-  const WHO_COLOR = { "Mamá": "#7A3752", "Papá": "#1F5A8A" };
-  const OTHER_COLOR = ["#1E6B57", "#64479A", "#8A5210", "#3F4A54", "#96352B", "#55651F"];
-  const colorOf = name => !name ? "#6E6569" : WHO_COLOR[name] || OTHER_COLOR[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % OTHER_COLOR.length];
-  const whoDot = name => `<span class="who-dot" style="background:${colorOf(name)};"></span>`;
+  // Un círculo por persona: dos letras y un color. Matrona es MT para no confundirse con Mamá, y la segunda es MT2.
+  const COLORS = ["#7A3FA0", "#0F7380", "#B0305C", "#1B7F4B", "#5E6B1A", "#4F5B66", "#80512F"];
+  function badge(name) {
+    const [, word, num] = /^(.*?)\s*(\d*)$/.exec(name), n = Number(num) || 1, plain = word.normalize("NFD").replace(/[^A-Za-z ]/g, "").toUpperCase().trim();
+    if (name === "Mamá") return ["MA", "#C2540A"];
+    if (name === "Papá") return ["PA", "#1D5FBF"];
+    const job = /^MATRONA/.test(plain) ? ["MT", 0] : /^PEDIATRA/.test(plain) ? ["PE", 3] : null, words = plain.split(/ +/);
+    let text = job ? job[0] : words[1] ? words[0][0] + words[1][0] : plain.slice(0, 2);
+    if (/^(MA|PA)$/.test(text)) text = text[0] + (plain.slice(2).replace(/[A ]/g, "")[0] || "");
+    const extra = [...word].reduce((t, c) => t + c.charCodeAt(0), 0);
+    return [(text || name.slice(0, 1)) + (n > 1 ? n : ""), COLORS[((job ? job[1] + (words[1] ? extra : 0) : extra) + n - 1) % COLORS.length]];
+  }
+  const avatar = name => `<span class="avatar" style="background:${badge(name)[1]};" aria-hidden="true">${esc(badge(name)[0])}</span>`;
   function renderWho() {
-    $("whoBar").textContent = who() ? `Estás como ${who()}` : "Sin entrar";
-    document.documentElement.style.setProperty("--who", colorOf(who()));
-    document.querySelector("meta[name=theme-color]").content = colorOf(who());
+    const b = $("whoBtn");
+    b.style.display = who() ? "" : "none";
+    if (!who()) return;
+    [b.textContent, b.style.background] = badge(who());
+    b.setAttribute("aria-label", who());
   }
   function showRole() {
     renderWho();
-    document.querySelector("main").style.display = document.querySelector(".bottom-nav").style.display = pro ? "none" : "";
+    document.querySelector("main").style.display = document.querySelector(".bottom-nav").style.display = $("callBtn").style.display = pro ? "none" : "";
+    if (pro) $("proView").prepend($("heroBox")); else $("wheel").after($("heroBox"));
     $("proView").style.display = pro ? "block" : "none";
     const show = (id, yes) => $(id).style.display = yes ? "" : "none", father = who() === "Papá";
     ["historyCard", "usersCard", "platesCard"].forEach(id => show(id, father && !oldGs));
-    show("gcalCard", !oldGs && (calOn || (calOn === false && father))); show("gcalOn", calOn); show("gcalOff", !calOn); show("oldGsCard", oldGs); show("motherCard", !father); show("gearBtn", !pro);
+    show("gcalCard", !oldGs && (calOn || (calOn === false && father))); show("gcalOn", calOn); show("gcalOff", !calOn); show("oldGsCard", oldGs); show("motherCard", !father);
     document.querySelectorAll(".papa").forEach(x => x.style.display = father ? "" : "none");
     if (!calOn) $("gcalBtn").style.display = "none";
     if (pro) renderProForm();
@@ -2430,7 +2634,7 @@
       appState.contraccion.length ? card("Contracciones", [row(painSummary().text, `${appState.contraccion.length} en los últimos 30 días`)]) : "",
       appState.vacuna.length ? card("Vacunas puestas", appState.vacuna.map(x => row(x.nombre, fmtDay(x.fecha)))) : "",
       sees("salud") && isBorn() ? `<div class="card"><h2 class="card-title">Peso y talla del bebé</h2>${growthHtml()}${measureRows(["crecimiento"], false)}</div>` : "",
-      sees("notas") ? card(all ? "Preguntas, síntomas y peso" : "Notas", appState.notes.map(n => row(n.text, `${n.tag} • ${n.author}, ${n.date}`)), "Sin notas.") : "",
+      sees("notas") ? card(all ? "Preguntas, síntomas y peso" : "Notas", appState.notes.map(n => row(n.text, `${tagName(n.tag)}. ${n.author}, ${n.date}`)), "Sin notas.") : "",
       !all && sees("compras") ? card("Compras", appState.shopping.map(x => row(`${x.bought ? "✓ " : ""}${x.name}`, [x.cat, x.note].filter(Boolean).join(" • "))), "Nada anotado.") : "",
       sees("salud") && (appState.bebe.length || isBorn()) ? card("Bebé, últimos 30 días", babyRows(false), "Sin registros.") : ""
     ].join("");
@@ -2440,10 +2644,10 @@
     const kind = $("proKindIn").value, list = kind === "supp" ? appState.supp : kind === "appointments" ? appState.appointments : [];
     const f = (id, label, type, extra = "") => `<div><label class="mini-label" for="${id}">${label}</label><input type="${type}" id="${id}" ${extra}></div>`;
     const week = 'inputmode="numeric" min="1" max="42"';
-    $("proFields").innerHTML = (list.length ? `<label class="mini-label" for="proOnIn">Qué cambia</label><select id="proOnIn" onchange="fillProForm()" style="margin-bottom:8px;"><option value="">Es nuevo</option>${list.map(x => `<option value="${esc(x.id)}">${esc(x.name || x.title)}</option>`).join("")}</select>` : "") + ({
+    $("proFields").innerHTML = (list.length ? `<label class="mini-label" for="proOnIn">Qué cambia</label><select id="proOnIn" onchange="fillProForm()" class="field"><option value="">Es nuevo</option>${list.map(x => `<option value="${esc(x.id)}">${esc(x.name || x.title)}</option>`).join("")}</select>` : "") + ({
       supp: `<div class="field-grid">${f("proNameF", "Nombre", "text", 'maxlength="80"')}${f("proDoseF", "Dosis", "text", 'maxlength="80"')}${f("proFromF", "Desde la semana", "number", week)}${f("proToF", "Hasta la semana", "number", week)}</div>`,
-      appointments: `<div class="field-grid">${f("proNameF", "Título", "text", 'maxlength="120"')}${f("proDateF", "Fecha, si ya está", "date")}${f("proFromF", "Desde la semana", "number", week)}${f("proToF", "Hasta la semana", "number", week)}</div><div style="margin-bottom:8px;">${f("proDoseF", "Preparación o qué se mira", "text", 'maxlength="1000"')}</div>`,
-      fechado: `<div class="field-grid">${f("proFromF", "Semanas", "number", week)}${f("proToF", "Días", "number", 'inputmode="numeric" min="0" max="6"')}</div><div style="margin-bottom:8px;">${f("proDateF", "En qué fecha", "date", `value="${getTodayKey()}"`)}</div>`
+      appointments: `<div class="field-grid">${f("proNameF", "Título", "text", 'maxlength="120"')}${f("proDateF", "Fecha, si ya está", "date")}${f("proFromF", "Desde la semana", "number", week)}${f("proToF", "Hasta la semana", "number", week)}</div><div class="field">${f("proDoseF", "Preparación o qué se mira", "text", 'maxlength="1000"')}</div>`,
+      fechado: `<div class="field-grid">${f("proFromF", "Semanas", "number", week)}${f("proToF", "Días", "number", 'inputmode="numeric" min="0" max="6"')}</div><div class="field">${f("proDateF", "En qué fecha", "date", `value="${getTodayKey()}"`)}</div>`
     }[kind] || "");
   }
   function fillProForm() {
@@ -2557,20 +2761,24 @@
   }
   const babyRows = withDelete => babyDays().slice(0, withDelete ? 7 : 30).map(([d, list]) =>
     `<div style="margin-top:12px;"><div class="row-title"><span class="cap">${esc(d)}</span></div><div class="check-meta">${dayTotals(list)}</div></div>` + list.map(x => `
-      <div class="food-item"><div style="min-width:0;"><div class="row-title">${x.clase === "medicina" ? "💊 " : ""}${esc(babyText(x))}</div><div class="check-meta">${hourText(x.ini)}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>
+      <div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(babyText(x))}</div><div class="check-meta">${hourText(x.ini)}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>
       ${withDelete ? `<button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button>` : ""}</div>`).join(""));
 
   function renderBaby() {
     const show = isBorn() || (cfgFechas && calcGestation().weeks >= 36);
     $("navBebe").style.display = show ? "" : "none";
+    $("navPeso").style.display = show ? "none" : "";      // son cinco sitios: al final del embarazo, Peso le deja el suyo a Bebé
+    $("addBaby").style.display = isBorn() ? "" : "none";
+    $("addPain").style.display = $("callList").style.display = $("callMore").style.display = isBorn() ? "none" : "";
+    $("callTitle").textContent = isBorn() ? "Cuándo llamar" : "Id a urgencias ya si";
     $("weekCard").style.display = isBorn() ? "none" : "";
     $("bornCard").style.display = isBorn() ? "none" : "";
     const list = babySorted(), feed = list.find(x => FEEDS.includes(x.clase)), breast = list.find(x => x.clase === "pecho"), run = runningFeed();
     $("feedLast").textContent = run ? "" : feed ? `Última: ${babyText(feed)}, ${sinceText(feed.ini)}.${breast ? ` El último pecho fue el ${breast.lado}.` : ""}` : "Todavía no hay tomas.";
     const other = l => l === "izquierdo" ? "derecho" : "izquierdo";
     $("feedTimer").innerHTML = run ? `<div class="timer" id="feedClock"></div><div class="baby-label">Pecho ${esc(run.lado)}, desde las ${hourText(run.ini)}</div>
-      <div style="display:flex; gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="stopFeed()">Terminar</button><button class="btn btn-soft" style="flex:1;" onclick="stopFeed('${other(run.lado)}')">Pasar al ${other(run.lado)}</button></div>`
-      : `<div style="display:flex; gap:8px;">${["izquierdo", "derecho"].map(l => `<button class="btn ${breast && breast.lado !== l ? "btn-primary" : "btn-soft"}" style="flex:1;" onclick="startFeed('${l}')">Pecho ${l}</button>`).join("")}</div>`;
+      <div class="btn-row"><button class="btn btn-primary" onclick="stopFeed()">Terminar</button><button class="btn btn-soft" onclick="stopFeed('${other(run.lado)}')">Pasar al ${other(run.lado)}</button></div>`
+      : `<div class="btn-row">${["izquierdo", "derecho"].map(l => `<button class="btn ${breast && breast.lado !== l ? "btn-primary" : "btn-soft"}" onclick="startFeed('${l}')">Pecho ${l}</button>`).join("")}</div>`;
     tickClocks();
     const diaper = list.find(x => x.clase === "panal");
     $("diaperLast").textContent = diaper ? `Último: ${babyText(diaper).slice(7)}, ${sinceText(diaper.ini)}.` : "Ninguno anotado.";
@@ -2593,39 +2801,39 @@
   let calMonth = null, calDay = null;    // "2026-12" y "2026-12-25"
   const dayKey = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const msDay = ms => { const d = new Date(ms); return dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
-  const apptIcon = a => /eco/i.test(a.title) ? "👶" : /anal[ií]tica|sangre|cultivo/i.test(a.title) ? "🧪" : "🩺";
+  const apptIcon = a => /eco/i.test(a.title) ? "bebe" : /anal[ií]tica|an[aá]lisis|sangre|cultivo/i.test(a.title) ? "tubo" : "medico";
   const addMonths = (day, n) => { const [y, m, d] = day.split("-").map(Number), last = new Date(y, m + n, 0).getDate(); const t = new Date(y, m - 1 + n, Math.min(d, last)); return dayKey(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
 
-  // Todo lo que tiene fecha, agrupado por día: { icon, text, img?, tab }. Lo primero de la lista es el dibujo grande del día.
+  // Todo lo que tiene fecha, agrupado por día: { icon, text, img?, tab }. "icon" es el nombre del dibujo. Lo primero de la lista es el dibujo grande del día.
   function calendarEvents() {
     const days = {}, add = (day, e, first) => { if (day) (days[day] ||= [])[first ? "unshift" : "push"](e); };
-    appState.appointments.forEach(a => add(a.date, { icon: apptIcon(a), text: `${a.hora ? a.hora + " " : ""}${a.title}${a.done ? " (hecha)" : ""}`, tab: "citas" }));
-    appState.saved.forEach(x => add(x.fecha, { icon: SAVED_TYPES[x.clase]?.icon || "📌", text: x.text, img: x.mini, tab: "guardado" }));
-    appState.medida.forEach(x => add(x.fecha, { icon: x.clase === "eco" ? "👶" : "⚖️", text: x.text, tab: x.clase === "crecimiento" ? "bebe" : "evolucion" }));
-    appState.vacuna.forEach(x => add(x.fecha, { icon: "💉", text: x.nombre, tab: "vacunas" }));
-    appState.fechado.forEach(x => add(x.fecha, { icon: "📏", text: `${x.fuente}: ${x.dicho}`, tab: "citas" }));
-    appState.notes.forEach(n => add(/^\d\d\/\d\d\/\d{4}$/.test(n.date) ? n.date.split("/").reverse().join("-") : "", { icon: String(n.tag).split(" ")[0] || "📝", text: n.text, tab: "diario" }));
+    appState.appointments.forEach(a => add(a.date, { icon: apptIcon(a), text: `${a.hora ? a.hora + " " : ""}${a.title}${a.done ? " (hecha)" : ""}`, tab: "citas", visit: true }));
+    appState.saved.forEach(x => add(x.fecha, { icon: SAVED_TYPES[x.clase]?.icon || "marca", text: x.text, img: x.mini, tab: "guardado" }));
+    appState.medida.forEach(x => add(x.fecha, { icon: x.clase === "eco" ? "bebe" : "peso", text: x.text, tab: x.clase === "crecimiento" ? "bebe" : "evolucion" }));
+    appState.vacuna.forEach(x => add(x.fecha, { icon: "vacuna", text: x.nombre, tab: "vacunas" }));
+    appState.fechado.forEach(x => add(x.fecha, { icon: "regla", text: `${x.fuente}: ${x.dicho}`, tab: "citas" }));
+    appState.notes.forEach(n => add(/^\d\d\/\d\d\/\d{4}$/.test(n.date) ? n.date.split("/").reverse().join("-") : "", { icon: tagIcon(n.tag), text: n.text, tab: "diario" }));
     Object.values(appState.daily).forEach(t => {
       const taken = appState.supp.filter(x => suppDone(x, { tomas: {}, ...t }));
-      if (taken.length) add(t.dia, { icon: "💊", text: `Tomado: ${taken.map(x => x.name).join(", ")}`, tab: "hoy" });
+      if (taken.length) add(t.dia, { icon: "pastilla", text: `Tomado: ${taken.map(x => x.name).join(", ")}`, tab: "hoy" });
     });
     const count = {};
     appState.bebe.forEach(x => { const c = count[msDay(x.ini)] ||= { feeds: 0, meds: [], diapers: 0 }; if (FEEDS.includes(x.clase)) c.feeds++; else if (x.clase === "medicina") c.meds.push(babyText(x)); else c.diapers++; });
     Object.entries(count).forEach(([d, c]) => {
-      if (c.feeds) add(d, { icon: "🍼", text: `${c.feeds} ${c.feeds === 1 ? "toma" : "tomas"}`, tab: "bebe" });
-      if (c.meds.length) add(d, { icon: "💊", text: `Bebé: ${c.meds.join("; ")}`, tab: "bebe" });
-      if (c.diapers) add(d, { icon: "🧷", text: `${c.diapers} ${c.diapers === 1 ? "pañal" : "pañales"}`, tab: "bebe" });
+      if (c.feeds) add(d, { icon: "biberon", text: `${c.feeds} ${c.feeds === 1 ? "toma" : "tomas"}`, tab: "bebe" });
+      if (c.meds.length) add(d, { icon: "pastilla", text: `Bebé: ${c.meds.join("; ")}`, tab: "bebe" });
+      if (c.diapers) add(d, { icon: "panal", text: `${c.diapers} ${c.diapers === 1 ? "pañal" : "pañales"}`, tab: "bebe" });
     });
     const pains = {};
     appState.contraccion.forEach(x => { const d = msDay(x.ini); pains[d] = (pains[d] || 0) + 1; });
-    Object.entries(pains).forEach(([d, n]) => add(d, { icon: "⏱️", text: `${n} ${n === 1 ? "contracción" : "contracciones"}`, tab: "contracciones" }));
+    Object.entries(pains).forEach(([d, n]) => add(d, { icon: "reloj", text: `${n} ${n === 1 ? "contracción" : "contracciones"}`, tab: "contracciones" }));
     if (!cfgFechas) return days;
     if (isBorn()) {
-      add(cfgFechas.nacimiento, { icon: "🎉", text: "Nació", tab: "bebe" }, true);
-      VACUNAS.filter(v => v.mes && !vaccineOff(v.id)).forEach(v => { if (!allDocs["va_" + v.id]) add(addMonths(cfgFechas.nacimiento, v.mes), { icon: "💉", text: `Toca: ${vaccineName(v)}`, tab: "vacunas" }); });
+      add(cfgFechas.nacimiento, { icon: "estrella", text: "Nació", tab: "bebe" }, true);
+      VACUNAS.filter(v => v.mes && !vaccineOff(v.id)).forEach(v => { if (!allDocs["va_" + v.id]) add(addMonths(cfgFechas.nacimiento, v.mes), { icon: "vacuna", text: `Toca: ${vaccineName(v)}`, tab: "vacunas" }); });
     } else {
-      for (let w = 4; w <= 40; w++) add(addDays(cfgFechas.fum, w * 7), w === 40 ? { icon: "⭐", text: "Fecha probable de parto, semana 40", tab: "hoy" }
-        : { icon: "🤰", text: `Empieza la semana ${w}`, tab: "hoy", week: true });
+      for (let w = 4; w <= 40; w++) add(addDays(cfgFechas.fum, w * 7), w === 40 ? { icon: "estrella", text: "Fecha probable de parto, semana 40", tab: "hoy" }
+        : { icon: "cora", text: `Empieza la semana ${w}`, tab: "hoy", week: true });
     }
     return days;
   }
@@ -2648,8 +2856,8 @@
   function pickDay(k) { calDay = k; calMonth = k.slice(0, 7); renderCalendar(); }
   const moveCalDay = (n, weeks) => pickDay(stepDay(calDay, n, weeks));
   // Lo de un día: lo anotado y los controles que están en plazo.
-  const dayRows = (day, events = calendarEvents(), windows = openWindows()) => [...(events[day] || []), ...windows.filter(w => day >= w.from && day <= w.to).map(w => ({ icon: "🗓️", text: `Falta pedir cita: ${w.a.title}`, tab: "citas" }))];
-  const dayList = rows => rows.map(e => `<div class="food-item" onclick="openFromCalendar('${e.tab}')" style="cursor:pointer; justify-content:flex-start;">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : `<span style="font-size:1.3rem;">${esc(e.icon)}</span>`}<div style="min-width:0; overflow-wrap:anywhere; font-size:0.85rem;">${esc(e.text)}</div></div>`).join("");
+  const dayRows = (day, events = calendarEvents(), windows = openWindows()) => [...(events[day] || []), ...windows.filter(w => day >= w.from && day <= w.to).map(w => ({ icon: "cal", text: `Falta pedir cita: ${w.a.title}`, tab: "citas" }))];
+  const dayList = rows => rows.map(e => `<button class="food-item day-event" onclick="openFromCalendar('${e.tab}')">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : ic(e.icon)}<span style="min-width:0;">${esc(e.text)}</span></button>`).join("");
 
   function renderCalendar() {
     calDay ||= getTodayKey();
@@ -2661,15 +2869,15 @@
     for (let d = 1; d <= total; d++) {
       const k = dayKey(y, m, d), list = events[k] || [], main = list.find(e => e.img) || list[0], rest = [...new Set(list.filter(e => e !== main).map(e => e.icon))].slice(0, 3);
       const inWindow = windows.some(w => k >= w.from && k <= w.to);
-      html += `<button class="cal-day${k === today ? " today" : ""}${k === calDay ? " picked" : ""}${inWindow ? " window" : ""}" onclick="pickDay('${k}')" aria-label="${d}: ${list.length ? esc(list.map(e => e.text).join("; ").slice(0, 200)) : "sin nada"}">
-        <span class="cal-num">${d}</span>${main ? main.img ? `<img src="${esc(main.img)}" alt="">` : `<span class="cal-icon">${esc(main.icon)}</span>` : ""}<span class="cal-rest">${esc(rest.join(""))}</span></button>`;
+      html += `<button class="cal-day${k === today ? " today" : ""}${k === calDay ? " picked" : ""}${inWindow ? " window" : ""}${list.some(e => e.week) ? " week" : ""}${list.some(e => e.visit) ? " visit-day" : ""}" onclick="pickDay('${k}')" aria-label="${d}: ${list.length ? esc(list.map(e => e.text).join("; ").slice(0, 200)) : "sin nada"}">
+        <span class="cal-num">${d}</span>${main ? main.img ? `<img src="${esc(main.img)}" alt="">` : `<span class="cal-icon">${ic(main.icon)}</span>` : ""}<span class="cal-rest">${rest.map(ic).join("")}</span></button>`;
     }
     $("calGrid").innerHTML = html;
     const week = !cfgFechas ? "" : isBorn() && calDay >= cfgFechas.nacimiento ? "" : calDay >= cfgFechas.fum && calDay <= addDays(cfgFechas.fum, 294) ? weekLabel(calDay) : "";
-    $("calDetail").innerHTML = `<div class="row-title cap" style="margin-top:12px;">${esc(parseDay(calDay).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</div>
+    $("calDetail").innerHTML = `<h2 class="card-title cap" style="margin:14px 0 0;">${esc(parseDay(calDay).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</h2>
       <div class="day-nav">${dayNav("moveCalDay", week || "Semana", calDay === today ? "Hoy" : shortDay(calDay))}</div>
       ${dayList(dayRows(calDay, events, windows)) || `<p class="hint">Nada anotado este día.</p>`}
-      <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="newApptOn('${calDay}')">+ Cita este día</button>`;
+      <button class="btn btn-primary wide-btn" style="margin-top:12px;" onclick="newApptOn('${calDay}')">${ic("mas")}Cita este día</button>`;
   }
   function openFromCalendar(tab) {
     switchTab(tab);
@@ -2691,7 +2899,7 @@
   async function phoneCalendar(accion) {
     const r = await ask({ op: "calendario", accion });
     if (!r) return;
-    $("gcalBox").innerHTML = (r.fallo ? `<p class="hint" style="color:var(--danger);">Google Calendar no aceptó el último cambio: ${esc(r.fallo)}</p>` : "")
+    $("gcalBox").innerHTML = (r.fallo ? `<p class="bad">Google Calendar no aceptó el último cambio: ${esc(r.fallo)}</p>` : "")
       + (r.creado ? `<div class="row-title">El calendario «Citas» está en tu Google Calendar.</div><p class="hint">Compártelo con ella en la PC, desde ${link("https://calendar.google.com/calendar/r/settings", "los ajustes de Google Calendar")}: Citas, Compartido con, Añadir personas, «Ver todos los detalles».</p>
         <button class="btn btn-outline btn-sm" onclick="phoneCalendar('rehacer')">Volver a pasar todas</button>`
         : `<button class="btn btn-primary btn-sm" onclick="phoneCalendar('crear')">Crear el calendario</button>`);
@@ -2735,30 +2943,30 @@
     if (!plots.length) return "";
     const X = v => +(L + (v - g.x[0]) / (g.x[1] - g.x[0]) * (W - L - R)).toFixed(1);
     charts[id] = { ...g, plots, W, X };
-    const text = (x, y, s, extra = "") => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="10" fill="#6E6569" ${extra}>${esc(s)}</text>`;
+    const text = (x, y, s, extra = "") => `<text x="${x}" y="${y}" font-family="Figtree, sans-serif" font-size="11.5" fill="#7A5A66" ${extra}>${esc(s)}</text>`;
     let out = "", y1 = 14;
     plots.forEach(p => {
-      if (two) { y1 += 14; out += text(W - R, y1 - 5, `${p.name} (${p.unit})`, 'text-anchor="end" font-weight="bold" style="fill:#262224"'); }
+      if (two) { y1 += 14; out += text(W - R, y1 - 5, `${p.name} (${p.unit})`, 'text-anchor="end" font-weight="bold" style="fill:#35111F"'); }
       const y2 = y1 + (two ? 105 : 150), ys = [...p.band.flatMap(b => [b[1], b[3]]), ...p.pts.flatMap(q => [q[1] - (p.room || 0), q[1] + (p.room || 0)])], floor = p.zero ? 0 : Infinity;
       const raw = (Math.max(...ys) - Math.min(...ys, floor)) || 4, mag = 10 ** Math.floor(Math.log10(raw / 4)), gap = [1, 2, 5, 10].map(k => k * mag).find(k => raw / k <= 5);
       const lo = Math.floor(Math.min(...ys, floor) / gap) * gap, hi = Math.max(lo + gap, Math.ceil(Math.max(...ys) / gap) * gap);
       const Y = v => +(y2 - (v - lo) / (hi - lo) * (y2 - y1)).toFixed(1);
-      for (let v = lo; v <= hi + gap / 2; v += gap) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EAE2E5"/>${text(L - 5, Y(v) + 3, num1(v), 'text-anchor="end"')}`;
+      for (let v = lo; v <= hi + gap / 2; v += gap) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F1E3E6"/>${text(L - 5, Y(v) + 3, num1(v), 'text-anchor="end"')}`;
       if (p.band.length) {
-        out += `<polygon points="${[...p.band.map(b => `${X(b[0])},${Y(b[3])}`), ...[...p.band].reverse().map(b => `${X(b[0])},${Y(b[1])}`)].join(" ")}" fill="#DDD6DA"/>`;
-        if (p.band[0][2] !== null) out += `<polyline points="${p.band.map(b => `${X(b[0])},${Y(b[2])}`).join(" ")}" fill="none" stroke="#6E6569" stroke-width="2" stroke-dasharray="5 4"/>`;
+        out += `<polygon points="${[...p.band.map(b => `${X(b[0])},${Y(b[3])}`), ...[...p.band].reverse().map(b => `${X(b[0])},${Y(b[1])}`)].join(" ")}" fill="#FFD9C6"/>`;
+        if (p.band[0][2] !== null) out += `<polyline points="${p.band.map(b => `${X(b[0])},${Y(b[2])}`).join(" ")}" fill="none" stroke="#35111F" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`;
       }
-      if (p.pts.length > 1) out += `<polyline points="${p.pts.map(q => `${X(q[0])},${Y(q[1])}`).join(" ")}" fill="none" stroke="#9D4E6E" stroke-width="2"/>`;
-      p.pts.forEach(q => { out += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" fill="#9D4E6E" stroke="#fff" stroke-width="1.5"/>`; });
+      if (p.pts.length > 1) out += `<polyline points="${p.pts.map(q => `${X(q[0])},${Y(q[1])}`).join(" ")}" fill="none" stroke="#C4265E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      p.pts.forEach(q => { out += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4.5" fill="#C4265E" stroke="#fff" stroke-width="1.5"/>`; });
       const last = p.pts[p.pts.length - 1];
-      if (last) out += text(Math.min(X(last[0]) + 8, W - 46), Y(last[1]) + 3, `${num1(last[1])} ${p.unit}`, 'font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke" style="fill:#262224"');
+      if (last) out += text(Math.min(X(last[0]) + 8, W - 46), Y(last[1]) + 3, `${num1(last[1])} ${p.unit}`, 'font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke" style="fill:#35111F"');
       y1 = y2 + 10;
     });
     const bottom = y1 - 10, H = bottom + 30;
     for (let v = Math.ceil(g.x[0] / g.step) * g.step; v <= g.x[1]; v += g.step) out += text(X(v), H - 16, v, 'text-anchor="middle"');
     out += text(W - R, H - 4, g.xName, 'text-anchor="end"');
-    if (g.now >= g.x[0] && g.now <= g.x[1]) out = `<line x1="${X(g.now)}" x2="${X(g.now)}" y1="14" y2="${bottom}" stroke="#7A3752"/>${text(X(g.now), 10, "hoy", 'text-anchor="middle"')}` + out;
-    out += `<line id="${id}_line" y1="14" y2="${bottom}" stroke="#262224" stroke-dasharray="2 2" visibility="hidden"/>`;
+    if (g.now >= g.x[0] && g.now <= g.x[1]) out = `<line x1="${X(g.now)}" x2="${X(g.now)}" y1="14" y2="${bottom}" stroke="#C4265E" stroke-dasharray="3 3"/>${text(X(g.now), 10, "hoy", 'text-anchor="middle"')}` + out;
+    out += `<line id="${id}_line" y1="14" y2="${bottom}" stroke="#35111F" stroke-width="1.5" visibility="hidden"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; display:block; touch-action:pan-y;" role="img" aria-label="${esc(g.name)}" onpointerdown="readChart('${id}', event)" onpointermove="readChart('${id}', event)">${out}</svg><div class="chart-read" id="${id}_read">Toca el gráfico para leer los valores.</div>`;
   }
   function readChart(id, ev) {
@@ -2796,17 +3004,20 @@
   }
   const measureRows = (clases, del) => clases.flatMap(measures).sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(x => `<div class="food-item"><div><div class="row-title">${esc(x.text)}</div><div class="check-meta">${esc(fmtDay(x.fecha))}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>${del ? `<button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="editMeasure('${esc(x.id)}')">Corregir</button><button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button>` : ""}</div>`).join("");
 
-  function evolutionHtml() {
+  function evolutionHtml(brief) {
     const r = weightRange(), w = Math.floor(weekAt(getTodayKey())), ref = OMS_FETAL.find(x => x[0] === w), last = measures("mama").pop(), base = cfgFechas.pesoPrevio;
-    const now = [last ? `Mamá: ${num1(last.kg)} kg${base ? `, ${last.kg >= base ? "+" : "−"}${num1(Math.abs(last.kg - base))} kg desde antes del embarazo` : ""}` : "",
+    const now = [last && !brief ? `Mamá: ${num1(last.kg)} kg${base ? `, ${last.kg >= base ? "+" : "−"}${num1(Math.abs(last.kg - base))} kg desde antes del embarazo` : ""}` : "",
       isBorn() ? "" : ref ? `Bebé, semana ${w}: lo habitual es entre ${num1(ref[1])} y ${num1(ref[3])} g` : w < 14 ? "Bebé: hay datos desde la semana 14" : ""].filter(Boolean);
     return `${now.map(t => `<div class="row-title">${t}</div>`).join("")}${evolutionChart()}
-      <p class="hint">${r ? `En gris: lo recomendado para mamá, de ${num1(r.total[0])} a ${num1(r.total[1])} kg más al final. ${source("IOM")}.` : "Pon su peso de antes y la altura para ver lo recomendado."}</p>
+      <p class="hint">${r ? `En color: lo recomendado para mamá, de ${num1(r.total[0])} a ${num1(r.total[1])} kg más al final. ${source("IOM")}.` : "Pon su peso de antes y la altura para ver lo recomendado."}</p>
       <p class="hint">Bebé: lo habitual en otros bebés. ${source("OMS")}.</p>`;
   }
   function renderEvolution() {
     if (!cfgFechas) return;
-    $("evoBox").innerHTML = evolutionHtml();
+    const last = measures("mama").pop(), before = cfgFechas.pesoPrevio, more = last && before ? last.kg - before : null;
+    $("weightNow").innerHTML = `<div style="flex:1;">${last ? `<p class="weight-now">${num1(last.kg)} kg</p><p>${more === null ? `Anotado el ${fmtDay(last.fecha)}` : `${num1(Math.abs(more))} kg ${more < 0 ? "menos" : "más"} que antes del embarazo`}</p>` : `<p class="hero-days">Sin pesos todavía</p>`}</div>
+      <button class="btn btn-primary" onclick="$('weightTitle').scrollIntoView({ block: 'center' }); $('moKgIn').focus({ preventScroll: true })">Anotar</button>`;
+    $("evoBox").innerHTML = evolutionHtml(true);
     $("measureList").innerHTML = measureRows(["mama", "eco"], true) || `<p class="hint">Todavía no hay pesos.</p>`;
     $("bodyNow").textContent = cfgFechas.pesoPrevio ? `Antes del embarazo: ${num1(cfgFechas.pesoPrevio)} kg${cfgFechas.altura ? `, ${num1(cfgFechas.altura)} cm` : ""}` : "Falta el peso de antes del embarazo.";
   }
@@ -2941,16 +3152,16 @@
     if (fichaEdit && $("fichaForm")) return;       // no se pisa lo que se está escribiendo
     const a = nextVisit(), review = isBorn() ? nextReview() : null, first = FICHA.filter(b => !!b.bebe === isBorn()), rest = FICHA.filter(b => !!b.bebe !== isBorn());
     const old = isBorn() ? "Del embarazo" : "Cuando nazca";
-    box().innerHTML = (a || review ? visitCard(a, review) : "") + `<div class="card"><h2 class="card-title">${isBorn() ? "Bebé" : "Embarazo"}</h2>${baseRows()}${first.map(blockHtml).join("")}</div>
-      <details class="card"${fichaOpen.rest ? " open" : ""} ontoggle="fichaOpen.rest = this.open"><summary class="card-title">${old}</summary>${rest.map(blockHtml).join("")}</details>`;
+    box().innerHTML = (a || review ? visitCard(a, review) : "") + `<div class="card"><h2 class="card-title">${isBorn() ? "Bebé" : "Embarazo"}</h2>${baseRows()}<div class="tiles" style="margin-top:16px;">${first.map(blockHtml).join("")}</div></div>
+      <details class="card"${fichaOpen.rest ? " open" : ""} ontoggle="fichaOpen.rest = this.open"><summary class="card-title">${old}</summary><div class="tiles">${rest.map(blockHtml).join("")}</div></details>`;
   }
   const askBtn = (id, text = "Anotar", cls = "btn-soft") => `<button class="btn ${cls} btn-sm" onclick="editFicha('${id}')">${text}</button>`;
   function visitCard(a, review) {
     const blocks = a ? visitBlocks(a) : [review], w = a?.date ? weekOf(a.date) : a ? Number(apptWeeks(a)[0]) || weekOf(getTodayKey()) : 0;
     const asks = appState.notes.filter(n => /Pregunta/.test(n.tag));
     const need = b => b.campos.filter(c => (!c[3] || w >= c[3]) && (b.varias ? !/si /.test(c[1]) && c[2] !== LONG : isMissing(b, c) && c[2] !== LONG || (b.id === "ante" && isMissing(b, c)))).map(c => c[1].replace(/:.*| \(.*|, por.*/, ""));
-    return `<div class="card" id="nextVisit"><div class="hint" style="margin:0;">Próxima ${a ? "cita" : "revisión"}</div>
-      <h2 class="card-title">${esc(a ? a.title : review.n)}</h2><div class="check-meta">${a ? esc(whenText(a)) : ""}</div>
+    return `<div class="card band" id="nextVisit"><div class="visit-head">${a?.date ? bigDate(a) : ""}<div><div>Próxima ${a ? "cita" : "revisión"}</div>
+      <h2 class="card-title">${esc(a ? a.title : review.n)}</h2><div>${a ? esc(whenText(a)) : ""}</div></div></div>
       ${pro ? "" : `<div class="row-title" style="margin-top:10px;">Qué llevar</div><p class="hint" style="margin:0;">${isBorn() ? "El documento de salud del bebé, el de vacunas y el informe del alta." : "La cartilla del embarazo, si ya os la dieron, los últimos análisis y ecografías, y la lista de lo que toma."} El <a href="#" onclick="switchTab('informe'); return false;">informe</a> lo junta todo.</p>`}
       ${blocks.map(b => `<div class="row-title" style="margin-top:10px;">${b.n}</div>${b.mira ? `<p class="hint" style="margin:0;">Se mira: ${b.mira}</p>` : ""}<p class="hint" style="margin:0 0 6px;">${b.varias ? "Se mide" : "Falta anotar"}: ${esc(need(b).map((t, i) => i && !/^[A-ZÁÉ]{2}|^(Coombs|O'Sullivan|Down)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t).join(", ") || "nada")}.</p>${askBtn(b.id)}`).join("")}
       ${pro ? "" : `<div class="row-title" style="margin-top:10px;">Vuestras preguntas</div>${asks.map(n => `<div class="check-meta">${esc(n.text)}</div>`).join("") || `<p class="hint" style="margin:0;">Ninguna. Se escriben en <a href="#" onclick="switchTab('diario'); return false;">Diario</a>, con la etiqueta de pregunta.</p>`}`}
@@ -2963,12 +3174,15 @@
       ["Peso de antes", c.pesoPrevio ? num1(c.pesoPrevio, 1) + " kg" : ""], ["Altura", c.altura ? c.altura + " cm" : ""], ["Toma", appState.supp.map(x => [x.name, x.dose].filter(Boolean).join(" ")).join(", ")]];
     return rows.map(([n, v]) => `<div class="ficha-row"><span>${n}</span><span>${esc(v || "sin anotar")}</span></div>`).join("");
   }
+  const BLOCK_ICON = { ante: "nota", grupo: "gota", an1: "tubo", an2: "tubo", an3: "tubo", crib: "lista", eco1: "bebe", eco2: "bebe", eco3: "bebe", control: "medico", nacer: "estrella", cribbebe: "lista" };
+  // En color fuerte, lo que ya toca y sigue vacío.
+  const isDue = (b, done) => !done && !b.varias && (isBorn() ? !!b.bebe && (!b.mes || addMonths(cfgFechas.nacimiento, b.mes) <= getTodayKey()) : !b.bebe && (!b.sem || weekOf(getTodayKey()) >= b.sem[0]));
   function blockHtml(b) {
     const dates = b.varias ? visitDates(b) : [], date = blockDate(b), done = b.campos.filter(c => valueOf(b, c[0], date)).length;
     const count = b.varias ? (dates.length ? `${dates.length} ${dates.length === 1 ? "control" : "controles"}` : "sin anotar") : done ? `${done} de ${b.campos.length}` : "sin anotar";
     const rows = fecha => b.campos.map(c => [c, valueOf(b, c[0], fecha)]).filter(([, v]) => v).map(([c, v]) => `<div class="ficha-row"><span>${esc(c[1])}</span><span>${esc(v.valor)}${v.rango ? `<br><small>rango ${esc(v.rango)}</small>` : ""}</span></div>`).join("");
-    return `<details class="ficha-block" data-block="${b.id}"${fichaOpen[b.id] ? " open" : ""} ontoggle="fichaOpen['${b.id}'] = this.open">
-      <summary><span>${b.n}</span><span class="check-meta">${b.sem ? `sem ${b.sem[0]} a ${b.sem[1]} • ` : ""}${count}</span></summary>
+    return `<details class="ficha-block${isDue(b, done) ? " due" : ""}" data-block="${b.id}"${fichaOpen[b.id] ? " open" : ""} ontoggle="fichaOpen['${b.id}'] = this.open">
+      <summary>${ic(BLOCK_ICON[b.id] || (b.bebe ? "bebe" : "ficha"))}<span>${b.n}<span class="check-meta">${b.sem ? `Sem ${b.sem[0]} a ${b.sem[1]}, ` : ""}${b.sem ? count : count[0].toUpperCase() + count.slice(1)}</span></span></summary>
       ${b.varias ? dates.map(d => `<div class="row-title" style="margin-top:8px;">${fmtDay(d)}, semana ${weekOf(d)} <button class="btn btn-outline btn-sm" onclick="editFicha('${b.id}', '${d}')">Editar</button></div>${rows(d)}`).join("")
         : (date ? `<div class="check-meta">${b.fecha ? fmtDay(date) : ""}</div>` : "") + rows(date)}
       <div style="margin:8px 0;">${askBtn(b.id, done && !b.varias ? "Editar" : "Anotar")}</div></details>`;
@@ -2980,13 +3194,13 @@
     const w = weekOf(day);
     box().innerHTML = `<div class="card" id="fichaForm"><h2 class="card-title">${b.n}</h2>
       <p class="hint">${pro ? "Se envía a los padres, y ellos lo guardan." : "Lo que no sepáis, dejadlo vacío."}${b.campos.some(c => c[2] === LAB) ? " El rango es el que pone el laboratorio al lado del resultado." : ""}</p>
-      ${b.varias || b.fecha ? `<label class="mini-label" for="fichaDate">Fecha</label><input type="date" id="fichaDate" value="${day}" max="${getTodayKey()}" style="margin-bottom:8px;">` : ""}
+      ${b.varias || b.fecha ? `<label class="mini-label" for="fichaDate">Fecha</label><input type="date" id="fichaDate" value="${day}" max="${getTodayKey()}" class="field">` : ""}
       ${b.campos.filter(c => !c[3] || w >= c[3] || old).map(([k, n, tipo]) => {
         const v = old && valueOf(b, k, day) || { valor: "", rango: "" }, el = "fi_" + KEY_OUT(k);
         const input = tipo === LONG ? `<textarea rows="2" id="${el}" maxlength="500">${esc(v.valor)}</textarea>` : `<input type="text" id="${el}" maxlength="200" value="${esc(v.valor)}"${measureKey(k) || /\((mm|cm|g|%|g\/dl|mg\/dl|por minuto)\)/.test(n) ? ' inputmode="decimal"' : ""}>`;
         return `<div class="ficha-field"><label class="mini-label" for="${el}">${esc(n)}</label>${tipo === LAB ? `<div class="field-grid" style="margin:0;">${input}<input type="text" id="${el}_r" maxlength="80" placeholder="Rango" aria-label="Rango de ${esc(n)}" value="${esc(v.rango || "")}"></div>` : input}</div>`;
       }).join("")}
-      <div style="display:flex; gap:8px; margin-top:10px;"><button class="btn btn-primary" id="fichaSave" onclick="saveFicha()">${pro ? "Enviar" : "Guardar"}</button><button class="btn btn-outline" onclick="closeFicha()">Cancelar</button></div></div>`;
+      <div class="btn-row" style="margin-top:10px;"><button class="btn btn-primary" id="fichaSave" onclick="saveFicha()">${pro ? "Enviar" : "Guardar"}</button><button class="btn btn-outline" onclick="closeFicha()">Cancelar</button></div></div>`;
     $("fichaForm").scrollIntoView({ block: "start" });
   }
   function closeFicha() { fichaEdit = null; box().innerHTML = ""; renderFicha(); }
@@ -3052,8 +3266,8 @@
     const sexo = cfgFechas?.sexo, list = measures("crecimiento");
     if (!isBorn()) return `<p class="hint">Empieza cuando anotéis la fecha de nacimiento.</p>`;
     const month = day => dayDiff(parseDay(cfgFechas.nacimiento), parseDay(day)) / 30.4375, top = Math.min(24, Math.max(6, Math.ceil(month(getTodayKey()) + 2)));
-    const one = (id, k, name) => `<div class="row-title" style="margin-top:8px;">${name}</div>` + (chartSvg(id, { name, x: [0, top], step: top > 12 ? 3 : 1, xName: "meses", plots: [{ name, unit: k, band: sexo ? OMS_BEBE[sexo][k].slice(0, top + 1).map((v, m) => [m, ...v]) : [], pts: list.filter(x => x[k]).map(x => [month(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= top) }], now: month(getTodayKey()), at: m => `${num1(m)} meses` }) || `<p class="hint">Falta el primer dato.</p>`);
-    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `En gris, lo habitual. ${source("OMS")}.` : "Elegid niño o niña para ver lo habitual."}</p>`;
+    const one = (id, k, name) => `<div class="row-title" style="margin-top:14px;">${name}</div>` + (chartSvg(id, { name, x: [0, top], step: top > 12 ? 3 : 1, xName: "meses", plots: [{ name, unit: k, band: sexo ? OMS_BEBE[sexo][k].slice(0, top + 1).map((v, m) => [m, ...v]) : [], pts: list.filter(x => x[k]).map(x => [month(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= top) }], now: month(getTodayKey()), at: m => `${num1(m)} meses` }) || `<p class="hint">Falta el primer dato.</p>`);
+    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `En color, lo habitual. ${source("OMS")}.` : "Elegid niño o niña para ver lo habitual."}</p>`;
   }
   function renderGrowth() {
     $("sexIn").value = cfgFechas?.sexo || "";
@@ -3232,7 +3446,7 @@
       ["sintomas", "Síntomas, peso y tensión", notes(/Síntoma|Peso/).slice(0, 25).map(n => `${n.date}: ${n.text}`)],
       ["ficha", "Ficha: antecedentes, análisis y ecografías", fichaReport()],
       ["pesos", "Pesos", weights],
-      ["grafico", "Gráfico de peso", weights.length ? [{ chart: evolutionChart("chReport") }, `En gris, ${weightRange() ? "lo recomendado para mamá según IOM y " : ""}lo habitual en bebés según OMS.`] : []],
+      ["grafico", "Gráfico de peso", weights.length ? [{ chart: evolutionChart("chReport") }, `En color, ${weightRange() ? "lo recomendado para mamá según IOM y " : ""}lo habitual en bebés según OMS.`] : []],
       ["citas", "Citas", appState.appointments.filter(a => a.done || a.date).map(a => `${a.date ? fmtDay(a.date) + ": " : ""}${a.title}${a.done ? " (hecha)" : ""}${["f1", "f2"].map(k => a.metrics?.[k] ? `. ${a.metrics[k + "Label"]}: ${a.metrics[k]}` : "").join("")}${a.notes ? `. ${a.notes}` : ""}`)],
       ["contracciones", "Contracciones", appState.contraccion.length ? [painSummary().text] : []],
       ["crecimiento", "Peso y talla del bebé", measures("crecimiento").map(x => `${fmtDay(x.fecha)}: ${x.text.replace(/^Bebé: /, "")}`)],
@@ -3246,7 +3460,7 @@
     const turn = ++reportTurn, all = reportSections(), chosen = all.filter(x => x.on), today = getTodayKey(), head = `Anotado personalmente. ${fmtDay(today)}`;
     const share = !!navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] });
     $("reportPicks").innerHTML = all.map(x => `<label class="report-pick"><input type="checkbox" ${x.on ? "checked" : ""} onchange="pickReport('${x.id}', this.checked)">${esc(x.name)}</label>`).join("");
-    $("reportSheet").innerHTML = `<div class="row-title" style="font-size:1.05rem;">Resumen para la consulta</div><p class="check-meta">${head}</p>` + (chosen.map(x => `<div class="row-title" style="margin-top:14px;">${esc(x.name)}</div>`
+    $("reportSheet").innerHTML = `<h2 class="card-title">Resumen para la consulta</h2><p class="check-meta">${head}</p>` + (chosen.map(x => `<div class="row-title" style="margin-top:14px;">${esc(x.name)}</div>`
       + x.rows.map(t => t.chart ? /<svg[\s\S]*<\/svg>/.exec(t.chart)[0].replace(/ onpointer\w+="[^"]*"/g, "") : `<p class="report-row">${esc(pdfClean("· " + t))}</p>`).join("")).join("") || `<p class="hint">No hay nada marcado.</p>`);
     $("reportSend").style.display = share ? "" : "none";
     $("reportSave").style.display = IPHONE ? "none" : "";
@@ -3294,9 +3508,17 @@
     adopting = false;
     if (!r) return;
     if (accion === "crear") sync();
-    const row = (name, key, ok) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${whoDot(name)}${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div><input type="text" readonly value="${esc(key)}" aria-label="Clave de ${name}" onclick="this.select()" style="margin-top:4px;"></div><button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Cambiar</button></div>`;
+    keyState = r;
+    [["Mamá", r.mama], ["Papá", r.papa]].forEach(([n, clave]) => { seen[n] = { clave, open: accion === "cambiar" && n === name || !!seen[n]?.open }; });
+    renderKeys();
+  }
+  function renderKeys() {
+    const r = keyState;
+    if (!r) return;
+    const row = (name, ok) => `<div class="food-item" style="display:block;"><div class="who-row">${avatar(name)}<div><div class="row-title">${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div></div></div>
+      ${keyHtml(name, `<button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Clave nueva</button>`)}</div>`;
     $("keysBox").innerHTML = !r.mama ? `<button class="btn btn-primary btn-sm" onclick="keys('crear')">Crear las dos claves</button>`
-      : row("Mamá", r.mama, r.entro.mama) + row("Papá", r.papa, r.entro.papa) + (r.cerrada ? `<p class="hint">La clave común está cerrada.</p>`
+      : row("Mamá", r.entro.mama) + row("Papá", r.entro.papa) + (r.cerrada ? `<p class="hint">La clave común está cerrada.</p>`
         : r.entro.mama && r.entro.papa ? `<p class="hint">Los dos ya usan la suya. Si tenéis la app en otro aparato, abridla ahí antes.</p><button class="btn btn-primary btn-sm" onclick="keys('cerrar')">Cerrar la clave común</button>`
         : `<p class="hint">Abrid la app en los dos móviles: cada uno cambia solo. Después cierra la común aquí.</p>`);
   }
@@ -3304,15 +3526,48 @@
   // Cada pantalla que se abre, y la foto ampliada, es un paso en el historial del navegador: así el atrás del móvil vuelve
   // a la anterior en vez de cerrar la app. En iPhone, abierta desde el icono, no hay atrás y se usa el botón Volver.
   const place = () => history.state?.tab ? history.state : { tab: "hoy", n: 0 };
+  // Las hojas que suben desde abajo ("anotar" y "llamar") son también un paso: se cierran con el atrás.
+  function openSheet(sheet) {
+    openPlace({ tab: place().tab, sheet });
+    showPlace();
+    document.querySelector(sheet === "anotar" ? "#sheetAnotar .icon-btn" : "#sheetLlamar .icon-btn").focus({ preventScroll: true });
+  }
+  // De la hoja a una pantalla: ocupa su lugar en el historial, para que Volver no la vuelva a abrir.
+  function leaveSheet(tab, then = () => {}) {
+    const { sheet, y, ...here } = place();
+    if (tab === here.tab) { window.addEventListener("popstate", then, { once: true }); return history.back(); }
+    history.replaceState({ ...here, tab }, "");
+    showPlace();
+    window.scrollTo(0, 0);
+    then();
+  }
+  // El botón +: cada cosa se anota en su pantalla de siempre, con el formulario ya abierto.
+  function quickAdd(kind) {
+    const form = (id, field) => () => { if (id) $(id).style.display = "block"; $(field).scrollIntoView({ block: "center" }); $(field).focus({ preventScroll: true }); };
+    const note = tag => () => { $("noteTagIn").value = tag; form("", "noteTextIn")(); };
+    const go = {
+      peso: ["evolucion", form("", "moKgIn")], nota: ["diario", form("", "noteTextIn")], sintoma: ["diario", note("🤢 Síntoma / Bienestar")],
+      foto: ["guardado", () => { const s = $("savedTypeIn"); s.value = "recuerdo"; s.dataset.touched = 1; onSavedType(); form("", "savedPhotoIn")(); $("savedPhotoIn").click(); }],
+      cita: ["citas", form("newApptForm", "apptTitleIn")], compra: ["compras", form("newShopForm", "shopNameIn")], tarea: ["checklist", form("newTaskForm", "taskTextIn")],
+      medicina: isBorn() ? ["bebe", () => { $("medAtIn").value = localInput(Date.now()); form("medForm", "medNameIn")(); }] : ["hoy", () => { closeSupp(); $("suppForm").style.display = "block"; $("suppForm").scrollIntoView({ block: "center" }); }],
+      contraccion: ["contracciones"], bebe: ["bebe"]
+    }[kind];
+    leaveSheet(...go);
+  }
   function openPlace(next) {
     history.replaceState({ ...place(), y: window.scrollY }, "");
     history.pushState({ ...next, n: place().n + 1 }, "");
   }
   function showPlace() {
-    const { tab, photo } = place();
+    const { tab, photo, sheet } = place();
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    $("backBtn").style.display = tab === "hoy" ? "none" : "";
+    $("backBtn").style.display = tab === "hoy" || pro ? "none" : "";
+    $("heroWeekText").style.display = tab === "hoy" || pro ? "" : "none";
+    $("sheet").style.display = sheet ? "flex" : "none";
+    $("sheetAnotar").style.display = sheet === "anotar" ? "" : "none";
+    $("sheetLlamar").style.display = sheet === "llamar" ? "" : "none";
+    document.body.style.overflow = sheet ? "hidden" : "";
     if (!photo) $("photoView").style.display = "none";
     if (tab === "informe") renderReport();
     if (tab === "usuarios") loadUsers();
@@ -3327,6 +3582,7 @@
     else switchTab("hoy");
   }
   window.addEventListener("popstate", () => { showPlace(); window.scrollTo(0, place().y || 0); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && (place().sheet || place().photo)) goBack(); });
   function toggleForm(id) {
     const el = document.getElementById(id);
     el.style.display = el.style.display === "none" ? "block" : "none";
@@ -3361,7 +3617,7 @@
 
   (async function init() {
     history.scrollRestoration = "manual";
-    if (history.state?.photo) history.replaceState({ ...history.state, photo: false }, "");
+    if (history.state?.photo || history.state?.sheet) history.replaceState({ ...history.state, photo: false, sheet: "" }, "");
     showPlace();
     $("comIn").innerHTML = `<option value="">Elegir</option>` + Object.keys(COMUNIDADES).map(c => `<option>${esc(c)}</option>`).join("");
     onSavedType();
@@ -3397,6 +3653,7 @@
     reportOff = (await kv.get("informe")) || [];
     plates = (await kv.get("plates")) || plates;
     showRole();
+    showPlace();
     if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
     rebuild();
     renderAll();
@@ -3408,7 +3665,9 @@
     });
     window.addEventListener("online", () => sync());
     ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
-    if (!clave) return askLogin();
+    showIconHelp();
+    if (entry && await useLink()) return;
+    if (!clave) return $("loginError").textContent ? undefined : askLogin();
     // El navegador tiene una sola sesión: si en otra pestaña entró otra persona, aquí se pregunta.
     const before = sessionStorage.getItem(TAB_WHO);
     if (before && quien && before !== quien) {
