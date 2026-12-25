@@ -105,6 +105,7 @@
     .progress-fill { height: 100%; background: #fff; border-radius: 999px; transition: width 0.4s ease; }
 
     main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
+    .back-btn { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 50; margin-bottom: 10px; padding: 10px 16px; background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -120,6 +121,9 @@
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .card-title { font-size: 0.98rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 7px; }
 
+    .day-nav { display: flex; gap: 8px; margin: 10px 0; }
+    .day-nav > div { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; font-size: 0.8rem; font-weight: 700; text-align: center; }
+    .day-nav .icon-btn { width: 36px; height: 36px; flex: none; }
     .week-nav { display: flex; align-items: center; gap: 6px; }
     .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
     .baby-img { display: block; width: 100%; max-width: 340px; max-height: 240px; object-fit: contain; margin: 0 auto; border-radius: 12px; }
@@ -133,8 +137,9 @@
     .supp-btn, .tool-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
     .supp-btn.done { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
 
-    .water-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .water-cups { display: flex; gap: 5px; flex-wrap: wrap; }
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .water-cups { display: flex; gap: 4px; }
+    @media (max-width: 380px) { .water-cups .glass { width: 30px; } }
 
     .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .check-item:last-child { border-bottom: none; padding-bottom: 2px; }
@@ -261,6 +266,7 @@
 </header>
 
 <main>
+  <button class="btn btn-sm back-btn" id="backBtn" style="display:none;" onclick="goBack()">‹ Volver</button>
   <div class="card" id="importBox" style="display:none;">
     <h2 class="card-title">La base está vacía</h2>
     <p style="font-size:0.84rem; color:var(--muted);">Elige el archivo datos-iniciales.json. Se carga una sola vez, desde un solo móvil u ordenador.</p>
@@ -274,14 +280,12 @@
     </div>
     <div class="card" id="weekCard">
       <div class="card-header">
-        <h2 class="card-title">👶 Desarrollo Semana a Semana</h2>
-        <div class="week-nav">
-          <button class="icon-btn" onclick="changeViewWeek(-1)">‹</button>
-          <span id="viewWeekBadge" style="font-weight:800; font-size:0.85rem; min-width:54px; text-align:center;">Sem 5</span>
-          <button class="icon-btn" onclick="changeViewWeek(1)">›</button>
-        </div>
+        <h2 class="card-title">👶 Desarrollo del bebé</h2>
+        <button class="btn btn-soft btn-sm" id="viewTodayBtn" onclick="moveViewDay(0)">Volver a hoy</button>
       </div>
+      <div class="day-nav" id="viewNav"></div>
       <div id="babyInfoBox"></div>
+      <div id="viewDayBox"></div>
     </div>
 
     <div class="card">
@@ -306,7 +310,7 @@
         </div>
         <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" style="margin-bottom:8px;">
         <button class="btn btn-primary btn-sm" id="suppSaveBtn" onclick="saveSupp()">Agregar</button>
-        <button class="btn btn-outline btn-sm" onclick="clearSupp()">Limpiar</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSupp()">Limpiar</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('suppForm')">Cancelar</button>
       </div>
       <div class="water-row">
         <div style="font-size:0.82rem;"><strong style="font-weight:600;">💧 Agua: meta 2 l</strong><div id="waterTotal"></div><div style="color:var(--muted); font-size:0.74rem;">Cada vaso, 400 ml</div></div>
@@ -317,10 +321,10 @@
     <div class="card">
       <h2 class="card-title" style="margin-bottom:10px;">🧰 Para el seguimiento</h2>
       <div class="supp-grid">
-        <button class="tool-btn" onclick="openTool('evolucion')"><span>📈</span><span>Peso y evolución</span></button>
-        <button class="tool-btn" onclick="openTool('vacunas')"><span>💉</span><span>Vacunas</span></button>
-        <button class="tool-btn" onclick="openTool('contracciones')"><span>⏱️</span><span>Contracciones</span></button>
-        <button class="tool-btn" onclick="openTool('bebe')"><span>👶</span><span>Registro del bebé</span></button>
+        <button class="tool-btn" onclick="switchTab('evolucion')"><span>📈</span><span>Peso y evolución</span></button>
+        <button class="tool-btn" onclick="switchTab('vacunas')"><span>💉</span><span>Vacunas</span></button>
+        <button class="tool-btn" onclick="switchTab('contracciones')"><span>⏱️</span><span>Contracciones</span></button>
+        <button class="tool-btn" onclick="switchTab('bebe')"><span>👶</span><span>Registro del bebé</span></button>
         <button class="tool-btn" onclick="medicalPdf()"><span>📄</span><span>PDF para la consulta</span></button>
         <button class="tool-btn" onclick="switchTab('citas')"><span>📅</span><span>Calendario</span></button>
       </div>
@@ -487,7 +491,7 @@
             </select>
           </div>
           <div style="display:flex; align-items:flex-end; gap:6px;">
-            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCheckTask()">Guardar</button>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCheckTask()">Guardar</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('newTaskForm')">Cancelar</button>
           </div>
         </div>
       </div>
@@ -649,7 +653,7 @@
           <div><label class="mini-label" for="bottleMilkIn">Leche</label><select id="bottleMilkIn"><option value="materna">Materna</option><option value="fórmula">Fórmula</option></select></div>
         </div>
         <label class="mini-label" for="bottleAtIn">Cuándo</label><input type="datetime-local" id="bottleAtIn" style="margin-bottom:8px;">
-        <button class="btn btn-primary btn-sm" onclick="addBottle()">Guardar biberón</button>
+        <button class="btn btn-primary btn-sm" onclick="addBottle()">Guardar biberón</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('bottleForm')">Cancelar</button>
       </div>
       <div id="breastForm" class="form-box" style="display:none; margin-top:10px;">
         <div class="field-grid">
@@ -657,7 +661,7 @@
           <div><label class="mini-label" for="breastMinIn">Minutos</label><input type="number" inputmode="numeric" min="1" max="180" id="breastMinIn"></div>
         </div>
         <label class="mini-label" for="breastAtIn">Empezó</label><input type="datetime-local" id="breastAtIn" style="margin-bottom:8px;">
-        <button class="btn btn-primary btn-sm" onclick="addBreast()">Guardar toma</button>
+        <button class="btn btn-primary btn-sm" onclick="addBreast()">Guardar toma</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('breastForm')">Cancelar</button>
       </div>
     </div>
     <div class="card">
@@ -671,7 +675,7 @@
           <div><label class="mini-label" for="medDoseIn">Cantidad</label><input type="text" id="medDoseIn" placeholder="La que diga el pediatra"></div>
         </div>
         <label class="mini-label" for="medAtIn">Cuándo</label><input type="datetime-local" id="medAtIn" style="margin-bottom:8px;">
-        <button class="btn btn-primary btn-sm" onclick="addMedicine()">Guardar medicina</button>
+        <button class="btn btn-primary btn-sm" onclick="addMedicine()">Guardar medicina</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('medForm')">Cancelar</button>
       </div>
       <div id="medLast"></div>
     </div>
@@ -722,7 +726,7 @@
           <div><label class="mini-label" for="bodyCmIn">Altura (cm)</label><input type="text" inputmode="decimal" id="bodyCmIn"></div>
         </div>
         <p class="hint" id="bodyHint"></p>
-        <button class="btn btn-primary btn-sm" onclick="saveBody()">Guardar</button>
+        <button class="btn btn-primary btn-sm" onclick="saveBody()">Guardar</button> <button class="btn btn-outline btn-sm" onclick="toggleForm('bodyForm')">Cancelar</button>
       </div>
       <div class="field-grid" style="margin-top:14px;">
         <div><label class="mini-label" for="ecoGIn">Bebé, según la ecografía (g)</label><input type="text" inputmode="numeric" id="ecoGIn" placeholder="330"></div>
@@ -790,7 +794,7 @@
   <button class="btn btn-outline btn-sm" onclick="logout()">Salir</button>
 </div>
 
-<div id="photoView" class="overlay" onclick="this.style.display='none'"><img id="photoImg" alt="Foto ampliada"></div>
+<div id="photoView" class="overlay" onclick="goBack()"><button class="btn btn-sm back-btn" style="position:absolute; left:14px;">‹ Volver</button><img id="photoImg" alt="Foto ampliada"></div>
 
 <div id="loginView" class="overlay">
   <form class="card" style="width:100%; max-width:360px;" onsubmit="login(event)">
@@ -884,7 +888,7 @@
   let cfgFechas = null;   // documento "config": llega de la base, no está escrito en este archivo
   const emptyState = () => ({ daily: {}, ...Object.fromEntries(DATA_TYPES.map(k => [k, []])) });
   let appState = emptyState(), allDocs = {};
-  let viewWeek = 5, weekReady = false;
+  let viewDay = null;     // el día que se mira en Hoy; null es hoy
   let currentShopFilter = "ALL";
   let currentTaskFilter = "ALL";
   let currentSavedFilter = "ALL";
@@ -1283,7 +1287,6 @@
   function renderHeader() {
     if (!cfgFechas) return;
     const g = calcGestation();
-    if (!weekReady) { weekReady = true; viewWeek = Math.min(40, Math.max(4, g.weeks)); }
     document.querySelectorAll(".progress-wrap, .hero-btn").forEach(x => x.style.display = isBorn() || (pro && x.className === "hero-btn") ? "none" : "");
     $("heroDueLabel").textContent = isBorn() ? "Nació" : "Fecha Probable Parto";
     if (isBorn()) {
@@ -1311,8 +1314,18 @@
     return WEEKLY_GUIDE[chosen];
   }
 
-  function changeViewWeek(delta) {
-    viewWeek = Math.min(40, Math.max(4, viewWeek + delta));
+  // Flechas de semana en semana y de día en día. "move" es la función que recibe cuántos días.
+  const dayNav = (move, week, day) => [[7, "Semana", week], [1, "Día", day]].filter(x => x[2]).map(([n, name, text]) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-${n})">‹</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(${n})">›</button></div>`).join("");
+  const weekLabel = day => { const n = dayDiff(parseDay(cfgFechas.fum), parseDay(day)); return `Sem ${Math.floor(n / 7)} + ${n % 7}`; };
+  const shortDay = k => parseDay(k).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+  // Hay contenido de la semana 4 a la 40: fuera de ahí se queda en el borde.
+  function shownDay(day) {
+    const first = addDays(cfgFechas.fum, 28), last = addDays(cfgFechas.fum, 286);
+    return day < first ? first : day > last ? last : day;
+  }
+  function moveViewDay(n) {
+    viewDay = n ? shownDay(addDays(shownDay(viewDay || getTodayKey()), n)) : null;
+    if (viewDay === getTodayKey()) viewDay = null;
     renderBabyWeek();
   }
   // Tallas y comparaciones del NHS, semana a semana: https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/
@@ -1343,9 +1356,14 @@
   }
 
   function renderBabyWeek() {
+    if (!cfgFechas) return;
+    const day = shownDay(viewDay || getTodayKey()), viewWeek = Math.floor(dayDiff(parseDay(cfgFechas.fum), parseDay(day)) / 7);
     const info = getClosestWeekData(viewWeek), [fruit, size] = BABY_SIZE[viewWeek];
     const baby = babyPicture(viewWeek), photo = window.IMAGENES?.fruta?.[viewWeek];
-    $("viewWeekBadge").textContent = `Sem ${viewWeek}`;
+    const isToday = day === getTodayKey(), rows = dayRows(day).filter(e => !e.img);
+    $("viewTodayBtn").style.display = isToday ? "none" : "";
+    $("viewNav").innerHTML = dayNav("moveViewDay", weekLabel(day), isToday ? "Hoy" : shortDay(day));
+    $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin-top:12px;">Ese día</div>${dayList(rows)}`;
     $("babyInfoBox").innerHTML = `
       ${baby ? `<img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="Ilustración del bebé. ${esc(baby.label)}">
       <div class="baby-label">${esc(baby.label)}</div>` : ""}
@@ -1628,6 +1646,7 @@
   async function openPhoto(id) {
     const x = appState.saved.find(s => s.id === id);
     $("photoImg").src = x.mini;
+    openPlace({ tab: place().tab, photo: true });
     $("photoView").style.display = "flex";
     if (!x.vista) return;
     try {
@@ -2281,7 +2300,6 @@
     Object.values(appState.daily).forEach(t => {
       const taken = appState.supp.filter(x => suppDone(x, { tomas: {}, ...t }));
       if (taken.length) add(t.dia, { icon: "💊", text: `Tomado: ${taken.map(x => x.name).join(", ")}`, tab: "hoy" });
-      if (glasses(t)) add(t.dia, { icon: "💧", text: `Agua: ${glasses(t)} de ${GLASSES} vasos`, tab: "hoy" });
     });
     const count = {};
     appState.bebe.forEach(x => { const c = count[msDay(x.ini)] ||= { feeds: 0, meds: [], diapers: 0 }; if (FEEDS.includes(x.clase)) c.feeds++; else if (x.clase === "medicina") c.meds.push(babyText(x)); else c.diapers++; });
@@ -2319,7 +2337,11 @@
     renderCalendar();
   }
   function goToday() { calDay = getTodayKey(); calMonth = calDay.slice(0, 7); renderCalendar(); }
-  function pickDay(k) { calDay = k; renderCalendar(); }
+  function pickDay(k) { calDay = k; calMonth = k.slice(0, 7); renderCalendar(); }
+  const moveCalDay = n => pickDay(addDays(calDay, n));
+  // Lo de un día: lo anotado y los controles que están en plazo.
+  const dayRows = (day, events = calendarEvents(), windows = openWindows()) => [...(events[day] || []), ...windows.filter(w => day >= w.from && day <= w.to).map(w => ({ icon: "🗓️", text: `En plazo, sin día pedido: ${w.a.title}`, tab: "citas" }))];
+  const dayList = rows => rows.map(e => `<div class="food-item" onclick="openFromCalendar('${e.tab}')" style="cursor:pointer; justify-content:flex-start;">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : `<span style="font-size:1.3rem;">${esc(e.icon)}</span>`}<div style="min-width:0; overflow-wrap:anywhere; font-size:0.85rem;">${esc(e.text)}</div></div>`).join("");
 
   function renderCalendar() {
     calDay ||= getTodayKey();
@@ -2335,16 +2357,15 @@
         <span class="cal-num">${d}</span>${main ? main.img ? `<img src="${esc(main.img)}" alt="">` : `<span class="cal-icon">${esc(main.icon)}</span>` : ""}<span class="cal-rest">${esc(rest.join(""))}</span></button>`;
     }
     $("calGrid").innerHTML = html;
-    const week = !cfgFechas ? "" : isBorn() && calDay >= cfgFechas.nacimiento ? "" : calDay >= cfgFechas.fum && calDay <= addDays(cfgFechas.fum, 294) ? ageOn(cfgFechas.fum, calDay) : "";
-    const rows = [...(events[calDay] || []).map(e => ({ ...e })), ...windows.filter(w => calDay >= w.from && calDay <= w.to).map(w => ({ icon: "🗓️", text: `En plazo, sin día pedido: ${w.a.title}`, tab: "citas" }))];
-    $("calDetail").innerHTML = `<div class="row-title" style="margin-top:12px;"><span class="cap">${esc(parseDay(calDay).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</span>${week ? ` • ${week}` : ""}</div>
-      ${rows.map(e => `<div class="food-item" onclick="openFromCalendar('${e.tab}')" style="cursor:pointer; justify-content:flex-start;">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : `<span style="font-size:1.3rem;">${esc(e.icon)}</span>`}<div style="min-width:0; overflow-wrap:anywhere; font-size:0.85rem;">${esc(e.text)}</div></div>`).join("") || `<p class="hint">Nada anotado este día.</p>`}
+    const week = !cfgFechas ? "" : isBorn() && calDay >= cfgFechas.nacimiento ? "" : calDay >= cfgFechas.fum && calDay <= addDays(cfgFechas.fum, 294) ? weekLabel(calDay) : "";
+    $("calDetail").innerHTML = `<div class="row-title cap" style="margin-top:12px;">${esc(parseDay(calDay).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</div>
+      <div class="day-nav">${dayNav("moveCalDay", week || "Semana", calDay === today ? "Hoy" : shortDay(calDay))}</div>
+      ${dayList(dayRows(calDay, events, windows)) || `<p class="hint">Nada anotado este día.</p>`}
       <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="newApptOn('${calDay}')">+ Cita este día</button>`;
   }
   function openFromCalendar(tab) {
     switchTab(tab);
     if (tab === "citas") $("appointmentsList").scrollIntoView({ behavior: "smooth" });
-    else window.scrollTo(0, 0);
   }
   function newApptOn(day) {
     $("newApptForm").style.display = "block";
@@ -2753,12 +2774,30 @@
         : `<p class="hint">La clave común sigue sirviendo. Abrid la app en los dos móviles: cada uno cambia solo a la suya. Después se puede cerrar la común desde aquí.</p>`);
   }
 
-  function openTool(tab) { switchTab(tab); window.scrollTo(0, 0); }
-  function switchTab(tabId) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  // Cada pantalla que se abre, y la foto ampliada, es un paso en el historial del navegador: así el atrás del móvil vuelve
+  // a la anterior en vez de cerrar la app. En iPhone, abierta desde el icono, no hay atrás y se usa el botón Volver.
+  const place = () => history.state?.tab ? history.state : { tab: "hoy", n: 0 };
+  function openPlace(next) {
+    history.replaceState({ ...place(), y: window.scrollY }, "");
+    history.pushState({ ...next, n: place().n + 1 }, "");
   }
-
+  function showPlace() {
+    const { tab, photo } = place();
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    $("backBtn").style.display = tab === "hoy" ? "none" : "";
+    if (!photo) $("photoView").style.display = "none";
+  }
+  function switchTab(tab) {
+    if (tab !== place().tab) openPlace({ tab });
+    showPlace();
+    window.scrollTo(0, 0);
+  }
+  function goBack() {
+    if (place().n) history.back();
+    else switchTab("hoy");
+  }
+  window.addEventListener("popstate", () => { showPlace(); window.scrollTo(0, place().y || 0); });
   function toggleForm(id) {
     const el = document.getElementById(id);
     el.style.display = el.style.display === "none" ? "block" : "none";
@@ -2790,6 +2829,9 @@
   }
 
   (async function init() {
+    history.scrollRestoration = "manual";
+    if (history.state?.photo) history.replaceState({ ...history.state, photo: false }, "");
+    showPlace();
     $("loginWho").value = who();
     $("suppKindIn").innerHTML = Object.keys(DOSIS).map(k => `<option>${esc(k)}</option>`).join("") + `<option value="">Otro</option>`;
     clearSupp();
