@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#9D4E6E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,7 +45,7 @@
     header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
-      padding: 16px 16px 20px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 20px;
       border-bottom-left-radius: 24px;
       border-bottom-right-radius: 24px;
       box-shadow: 0 4px 16px rgba(157, 78, 110, 0.25);
@@ -130,7 +130,7 @@
     .baby-badge { display: inline-flex; align-items: center; gap: 10px; background: var(--primary-light); color: var(--primary-dark); padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
 
     .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .supp-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .supp-btn, .tool-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; text-align: left; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--text); }
     .supp-btn.done { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
 
     .water-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
@@ -182,12 +182,13 @@
     .note-card { background: var(--bg); border-radius: 12px; padding: 11px; margin-bottom: 9px; border: 1px solid var(--border); }
     .note-top { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
 
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.04); }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.04); }
     .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.67rem; font-weight: 600; color: var(--muted); cursor: pointer; padding: 4px 2px; }
     .nav-btn.active { color: var(--primary); }
     .nav-icon { font-size: 1.2rem; line-height: 1; }
 
-    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #262224; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; z-index: 999; transition: transform 0.25s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .toast { width: max-content; max-width: calc(100vw - 32px); position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-160px); background: #262224; color: #fff; padding: 9px 16px; border-radius: 18px; font-size: 0.8rem; font-weight: 600; z-index: 999; transition: transform 0.25s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .toast button { background: none; border: none; color: #FCD34D; font: inherit; cursor: pointer; padding: 4px 0 4px 12px; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .del-btn { background: none; border: none; color: #B9A9AF; font-size: 1rem; cursor: pointer; padding: 2px 6px; }
     .del-btn:hover { color: var(--danger); }
@@ -195,6 +196,26 @@
     .glass.filled { background: #3B82F6; color: #fff; }
     .hero-btn { margin-top: 6px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; font-weight: 700; font-family: inherit; cursor: pointer; }
     .saved-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; cursor: pointer; flex: none; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .cal-head { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .cal-day { position: relative; height: 62px; padding: 2px 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+    .cal-day.window { background: var(--primary-light); }
+    .cal-day.today .cal-num { background: var(--primary); color: #fff; }
+    .cal-day.picked { border: 2px solid var(--primary); padding: 1px 0; }
+    .cal-num { font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 0 5px; }
+    .cal-day img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
+    .cal-icon { font-size: 1.15rem; line-height: 26px; }
+    .cal-rest { font-size: 0.56rem; line-height: 1.2; white-space: nowrap; }
+    .cal-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; flex: none; }
+    .cap { display: inline-block; }
+    .cap::first-letter { text-transform: uppercase; }
+    .chart-read { font-size: 0.79rem; font-weight: 600; min-height: 1.4em; }
+    input, select, textarea, .field-grid > div { min-width: 0; }
+    .form-box { background: var(--bg); padding: 12px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .hint { font-size: 0.79rem; color: var(--muted); margin: 6px 0 10px; }
+    .row-title { color: var(--text); font-weight: 700; font-size: 0.85rem; overflow-wrap: anywhere; }
+    .nowrap { white-space: nowrap; }
+    .timer { font-size: 2rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
     .overlay { position: fixed; inset: 0; z-index: 500; display: none; align-items: center; justify-content: center; padding: 18px; }
     #loginView { background: var(--bg); }
     #photoView { background: rgba(0,0,0,0.9); z-index: 600; }
@@ -222,7 +243,7 @@
       <button class="hero-btn" onclick="openDating()">Actualizar semanas</button>
     </div>
     <div class="hero-right">
-      <div class="hero-sub">Fecha Probable Parto</div>
+      <div class="hero-sub" id="heroDueLabel">Fecha Probable Parto</div>
       <div id="heroDue" style="font-size:1.12rem; font-weight:800;">…</div>
       <div class="hero-sub" id="daysLeftText">&nbsp;</div>
     </div>
@@ -247,7 +268,11 @@
   </div>
   <!-- TAB 1: HOY -->
   <section id="tab-hoy" class="tab-panel active">
-    <div class="card">
+    <div class="card" id="propuestasCard" style="display:none;">
+      <h2 class="card-title">🩺 Propuestas por contestar</h2>
+      <div id="propuestasList"></div>
+    </div>
+    <div class="card" id="weekCard">
       <div class="card-header">
         <h2 class="card-title">👶 Desarrollo Semana a Semana</h2>
         <div class="week-nav">
@@ -269,8 +294,13 @@
       <div id="suppForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-top:8px; border:1px solid var(--border);">
         <div id="suppList" style="margin-bottom:10px;"></div>
         <div class="field-grid">
-          <div><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn"></div>
-          <div><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" placeholder="La que os indicaron"></div>
+          <div><label class="mini-label" for="suppKindIn">Qué es</label><select id="suppKindIn" onchange="onSuppKind()"></select></div>
+          <div><label class="mini-label" for="suppPickIn">Dosis que se vende</label><select id="suppPickIn" onchange="onSuppPick()"></select></div>
+        </div>
+        <div id="suppNameBox" style="margin-bottom:8px;"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn"></div>
+        <div id="suppDoseBox" style="margin-bottom:8px;"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" placeholder="La que os indicaron"></div>
+        <div id="suppSource" class="hint" style="margin-top:0;"></div>
+        <div class="field-grid">
           <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
           <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
         </div>
@@ -281,6 +311,18 @@
       <div class="water-row">
         <div style="font-size:0.82rem;"><strong style="font-weight:600;">💧 Agua: meta 2 l</strong><div id="waterTotal"></div><div style="color:var(--muted); font-size:0.74rem;">Cada vaso, 400 ml</div></div>
         <div class="water-cups" id="waterCups"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom:10px;">🧰 Para el seguimiento</h2>
+      <div class="supp-grid">
+        <button class="tool-btn" onclick="openTool('evolucion')"><span>📈</span><span>Peso y evolución</span></button>
+        <button class="tool-btn" onclick="openTool('vacunas')"><span>💉</span><span>Vacunas</span></button>
+        <button class="tool-btn" onclick="openTool('contracciones')"><span>⏱️</span><span>Contracciones</span></button>
+        <button class="tool-btn" onclick="openTool('bebe')"><span>👶</span><span>Registro del bebé</span></button>
+        <button class="tool-btn" onclick="medicalPdf()"><span>📄</span><span>PDF para la consulta</span></button>
+        <button class="tool-btn" onclick="switchTab('citas')"><span>📅</span><span>Calendario</span></button>
       </div>
     </div>
 
@@ -298,8 +340,22 @@
     </div>
   </section>
 
-  <!-- TAB 2: ECOGRAFÍAS Y CITAS -->
+  <!-- TAB 2: CALENDARIO, SEMANAS Y CITAS -->
   <section id="tab-citas" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title cap" id="calTitle"></h2>
+        <div class="week-nav">
+          <button class="btn btn-soft btn-sm" onclick="goToday()">Hoy</button>
+          <button class="icon-btn" aria-label="Mes anterior" onclick="moveMonth(-1)">‹</button>
+          <button class="icon-btn" aria-label="Mes siguiente" onclick="moveMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="hint" style="margin-bottom:0;">En rosa, los días en que toca un control que todavía no tiene cita.</p>
+      <div id="calDetail"></div>
+    </div>
+
     <div class="card" id="datingCard">
       <h2 class="card-title">📏 Semanas que os dijeron</h2>
       <p style="font-size:0.79rem; color:var(--muted); margin:6px 0 10px;">Anota lo que os diga la matrona o la ecografía. La app rehace las semanas, la FPP y las fechas de los controles.</p>
@@ -339,6 +395,7 @@
             <input type="date" id="apptDateIn">
           </div>
         </div>
+        <div style="margin-bottom:8px;"><label class="mini-label" for="apptTimeIn">Hora (opcional)</label><input type="time" id="apptTimeIn"></div>
         <div style="margin-bottom:8px;">
           <label class="mini-label">Notas / Preparación</label>
           <input type="text" id="apptDescIn" placeholder="Ej. Llevar analítica impresa">
@@ -489,7 +546,7 @@
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">📚 Notas Guardadas</h2>
-        <button class="btn btn-soft btn-sm" onclick="copyMedicalSummary()">📋 Copiar resumen</button>
+        <button class="btn btn-soft btn-sm" onclick="medicalPdf()">📄 PDF consulta</button>
       </div>
       <div id="notesList"></div>
     </div>
@@ -497,6 +554,13 @@
 
   <!-- TAB 6: GUARDADO -->
   <section id="tab-guardado" class="tab-panel">
+    <div class="card" id="historyCard">
+      <div class="card-header">
+        <h2 class="card-title">🕘 Historial de cambios</h2>
+        <button class="btn btn-soft btn-sm" onclick="loadHistory()">Ver o actualizar</button>
+      </div>
+      <div id="historyBox" class="hint" style="margin-bottom:0;">Lo que se borró, para restaurarlo, y los últimos cambios de los dos.</div>
+    </div>
     <div class="card">
       <h2 class="card-title">📌 Guardar para más adelante</h2>
       <textarea id="savedTextIn" rows="3" maxlength="10000" style="margin:10px 0 8px;" placeholder="Pega un enlace, apunta un precio, una indicación de la matrona..." oninput="guessSavedType()"></textarea>
@@ -525,9 +589,206 @@
       <div id="savedTotal" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></div>
       <div id="savedList"></div>
     </div>
+    <div class="card" id="accessCard">
+      <div class="card-header">
+        <h2 class="card-title">🩺 Acceso de la matrona o pediatra</h2>
+        <button class="btn btn-soft btn-sm" onclick="access('ver')">Ver</button>
+      </div>
+      <p class="hint">Entra con su propia clave. Ve semanas, citas, suplementos, pesos, contracciones, vacunas, los registros del bebé y las notas de preguntas, síntomas y peso. No ve compras, tareas, fotos ni el resto. Puede proponer cambios; no puede hacerlos.</p>
+      <div id="accessBox"></div>
+    </div>
+    <div class="card" id="gcalCard">
+      <div class="card-header">
+        <h2 class="card-title">🔔 Avisos de las citas</h2>
+        <button class="btn btn-soft btn-sm papa" onclick="phoneCalendar('ver')">Ver</button>
+      </div>
+      <p class="hint">Las citas con fecha pasan solas a un calendario «Citas» de Google, que se comparte entre los dos, y suena un aviso ese mismo día. Si la cita es muy temprano, también el día anterior.</p>
+      <div id="gcalBox"></div>
+      <label class="mini-label" for="gcalTimeIn" style="display:block; margin-top:10px;">A qué hora avisa</label>
+      <input type="time" id="gcalTimeIn" min="05:00" max="22:00" style="max-width:130px;" onchange="saveAlertTime(this.value)">
+      <label class="hint" style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="gcalNameIn" style="flex:none; width:18px; height:18px; padding:0; border-radius:4px; appearance:auto;" onchange="patchItem('config', { citaConNombre: this.checked })"> Mostrar el nombre de la cita. Se vería en la pantalla bloqueada; sin marcar pone solo «Hoy a las 10:30: cita».</label>
+      <p class="hint" style="margin-bottom:0;">En Google Calendar el evento aparece 30 minutos después del aviso; la hora de la cita es la del título. En el móvil de Mamá, una vez: aceptar el calendario desde el correo y mirar en Google Calendar, menú, Ajustes, «Citas», que el aviso esté en «30 minutos antes».</p>
+    </div>
+    <div class="card" id="keysCard">
+      <div class="card-header">
+        <h2 class="card-title">🔑 Una clave para cada uno</h2>
+        <button class="btn btn-soft btn-sm" onclick="keys('ver')">Ver</button>
+      </div>
+      <p class="hint">Con la clave común cerrada, el historial, el acceso de la matrona y las claves quedan solo para Papá de verdad, y cada cambio sale firmado por quien lo hizo.</p>
+      <div id="keysBox"></div>
+    </div>
+    <div class="card" id="platesCard">
+      <h2 class="card-title">🖼️ Láminas de las semanas</h2>
+      <p class="hint" id="platesText"></p>
+      <input type="file" id="platesFile" accept=".json,application/json" onchange="uploadPlates(this)">
+    </div>
     <button class="btn btn-outline btn-sm" onclick="logout()">Salir de este móvil</button>
   </section>
+
+  <!-- TAB 7: BEBÉ. El botón de abajo sale desde la semana 36 -->
+  <section id="tab-bebe" class="tab-panel">
+    <div class="card" id="bornCard">
+      <h2 class="card-title">👶 ¿Ya nació?</h2>
+      <p class="hint">Al guardar la fecha, la app deja de contar semanas y muestra la edad del bebé.</p>
+      <div class="field-grid">
+        <input type="date" id="bornIn" aria-label="Fecha de nacimiento">
+        <button class="btn btn-primary btn-sm" onclick="saveBirth()">Guardar fecha</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">🍼 Tomas</h2>
+      <p class="hint" id="feedLast"></p>
+      <div id="feedTimer"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline btn-sm" onclick="openBabyForm('bottleForm', 'bottleAtIn')">+ Biberón</button>
+        <button class="btn btn-outline btn-sm" onclick="openBabyForm('breastForm', 'breastAtIn')">+ Pecho sin cronómetro</button>
+      </div>
+      <div id="bottleForm" class="form-box" style="display:none; margin-top:10px;">
+        <div class="field-grid">
+          <div><label class="mini-label" for="bottleMlIn">Cuánto tomó (ml)</label><input type="number" inputmode="numeric" min="1" max="500" id="bottleMlIn"></div>
+          <div><label class="mini-label" for="bottleMilkIn">Leche</label><select id="bottleMilkIn"><option value="materna">Materna</option><option value="fórmula">Fórmula</option></select></div>
+        </div>
+        <label class="mini-label" for="bottleAtIn">Cuándo</label><input type="datetime-local" id="bottleAtIn" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" onclick="addBottle()">Guardar biberón</button>
+      </div>
+      <div id="breastForm" class="form-box" style="display:none; margin-top:10px;">
+        <div class="field-grid">
+          <div><label class="mini-label" for="breastSideIn">Pecho</label><select id="breastSideIn"><option value="izquierdo">Izquierdo</option><option value="derecho">Derecho</option></select></div>
+          <div><label class="mini-label" for="breastMinIn">Minutos</label><input type="number" inputmode="numeric" min="1" max="180" id="breastMinIn"></div>
+        </div>
+        <label class="mini-label" for="breastAtIn">Empezó</label><input type="datetime-local" id="breastAtIn" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" onclick="addBreast()">Guardar toma</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">💊 Medicinas del bebé</h2>
+        <button class="btn btn-primary btn-sm" onclick="openBabyForm('medForm', 'medAtIn')">+ Anotar</button>
+      </div>
+      <div id="medForm" class="form-box" style="display:none;">
+        <div class="field-grid">
+          <div><label class="mini-label" for="medNameIn">Medicina</label><input type="text" id="medNameIn" list="medNames"><datalist id="medNames"></datalist></div>
+          <div><label class="mini-label" for="medDoseIn">Cantidad</label><input type="text" id="medDoseIn" placeholder="La que diga el pediatra"></div>
+        </div>
+        <label class="mini-label" for="medAtIn">Cuándo</label><input type="datetime-local" id="medAtIn" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" onclick="addMedicine()">Guardar medicina</button>
+      </div>
+      <div id="medLast"></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom:10px;">🧷 Pañales</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(true, false)">Pis</button>
+        <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(false, true)">Caca</button>
+        <button class="btn btn-soft" style="flex:1;" onclick="addDiaper(true, true)">Los dos</button>
+      </div>
+      <p class="hint" id="diaperLast" style="margin-bottom:0;"></p>
+    </div>
+    <div class="card">
+      <h2 class="card-title">📏 Peso y talla</h2>
+      <div class="field-grid" style="margin-top:10px;">
+        <div><label class="mini-label" for="grKgIn">Peso (kg)</label><input type="text" inputmode="decimal" id="grKgIn" placeholder="3,4"></div>
+        <div><label class="mini-label" for="grCmIn">Talla (cm)</label><input type="text" inputmode="decimal" id="grCmIn" placeholder="50"></div>
+        <div><label class="mini-label" for="grDateIn">Fecha (vacío = hoy)</label><input type="date" id="grDateIn"></div>
+        <div><label class="mini-label" for="sexIn">Curva de</label><select id="sexIn" onchange="patchItem('config', { sexo: this.value })"><option value="">Elegir</option><option value="niña">Niña</option><option value="niño">Niño</option></select></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addMeasure('crecimiento')">Guardar</button>
+      <div id="growthBox"></div>
+      <div id="growthList"></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">📋 Registro</h2>
+      <div id="babyLog"></div>
+    </div>
+  </section>
+
+  <!-- Las que siguen se abren desde Hoy, "Para el seguimiento" -->
+  <section id="tab-evolucion" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">📈 Peso de mamá y del bebé</h2>
+      <div id="evoBox"></div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">⚖️ Anotar un peso</h2>
+      <div class="field-grid" style="margin-top:10px;">
+        <div><label class="mini-label" for="moKgIn">Mamá (kg)</label><input type="text" inputmode="decimal" id="moKgIn" placeholder="62,4"></div>
+        <div><label class="mini-label" for="moDateIn">Fecha (vacío = hoy)</label><input type="date" id="moDateIn"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addMeasure('mama')">Guardar peso</button>
+      <p class="hint"><span id="bodyNow"></span> <button class="btn btn-soft btn-sm" onclick="editBody()">Poner o cambiar</button></p>
+      <div id="bodyForm" class="form-box" style="display:none;">
+        <div class="field-grid">
+          <div><label class="mini-label" for="bodyKgIn">Peso antes del embarazo (kg)</label><input type="text" inputmode="decimal" id="bodyKgIn"></div>
+          <div><label class="mini-label" for="bodyCmIn">Altura (cm)</label><input type="text" inputmode="decimal" id="bodyCmIn"></div>
+        </div>
+        <p class="hint" id="bodyHint"></p>
+        <button class="btn btn-primary btn-sm" onclick="saveBody()">Guardar</button>
+      </div>
+      <div class="field-grid" style="margin-top:14px;">
+        <div><label class="mini-label" for="ecoGIn">Bebé, según la ecografía (g)</label><input type="text" inputmode="numeric" id="ecoGIn" placeholder="330"></div>
+        <div><label class="mini-label" for="ecoDateIn">Fecha (vacío = hoy)</label><input type="date" id="ecoDateIn"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addMeasure('eco')">Guardar ecografía</button>
+    </div>
+    <div class="card">
+      <h2 class="card-title">📋 Pesos anotados</h2>
+      <div id="measureList"></div>
+    </div>
+  </section>
+
+  <section id="tab-contracciones" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">⏱️ Contracciones</h2>
+      <div class="timer" id="painClock"></div>
+      <button class="btn btn-primary" id="painBtn" style="width:100%; margin-top:10px; padding:18px;" onclick="togglePain()"></button>
+      <p class="hint" id="painSummary" style="font-weight:600; color:var(--text);"></p>
+    </div>
+    <div class="card">
+      <h2 class="card-title">🏥 Cuándo ir al hospital</h2>
+      <div class="hint">
+        <p>Sin esperar: contracciones antes de la semana 37, si se rompe la bolsa, si sangra como una regla o más, o si no notáis al bebé.</p>
+        <p>Primer parto: contracciones fuertes y rítmicas cada 5 minutos que no ceden con el reposo. Osakidetza dice que, si todo lo demás va bien, se puede esperar unas 2 horas así en casa.</p>
+        <p>La app no avisa ni decide. Ante la duda, llamad o id.</p>
+        <p>Fuentes: <a href="https://www.saludcastillayleon.es/institucion/es/publicaciones-consejeria/buscador/salud-principio-guia-salud-materno-infantil.ficheros/327899-Cap__2__Parto.pdf" target="_blank" rel="noopener">Junta de Castilla y León</a>, <a href="https://www.euskadi.eus/gobierno-vasco/-/parto/" target="_blank" rel="noopener">Osakidetza</a> y <a href="https://vida-saudable.sergas.gal/cartafol/Embarazo-motivos-para-asistir-hospital" target="_blank" rel="noopener">Sergas</a>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">📋 Anotadas</h2>
+      <div id="painList"></div>
+    </div>
+  </section>
+
+  <section id="tab-vacunas" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">💉 Vacunas</h2>
+      <p class="hint">Calendario común de España para 2026. El de 2027 puede cambiar: manda lo que diga vuestro centro de salud. <a href="https://www.saludcastillayleon.es/profesionales/en/vacunaciones/calendario-comun-vacunacion-inmunizacion-largo-toda-vida-re" target="_blank" rel="noopener">Consejo Interterritorial, 2026</a>.</p>
+      <label class="mini-label" for="comIn">Vuestra comunidad</label>
+      <select id="comIn" onchange="patchItem('config', { comunidad: this.value })"></select>
+      <p class="hint" id="comLink"></p>
+      <div id="vacList"></div>
+      <div class="field-grid" style="margin-top:12px;">
+        <div><label class="mini-label" for="vacNameIn">Otra vacuna</label><input type="text" id="vacNameIn"></div>
+        <div><label class="mini-label" for="vacDateIn">Fecha (vacío = hoy)</label><input type="date" id="vacDateIn"></div>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="addVaccine()">Anotar</button>
+    </div>
+  </section>
 </main>
+
+<div id="proView" style="display:none; max-width:640px; margin:0 auto; padding:14px;">
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Proponer un cambio</h2></div>
+    <p class="hint">Los padres lo reciben en su app y lo aceptan o lo rechazan. Nada cambia hasta entonces.</p>
+    <label class="mini-label" for="proKindIn">Sobre qué</label>
+    <select id="proKindIn" onchange="renderProForm()" style="margin-bottom:8px;"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
+    <div id="proFields"></div>
+    <label class="mini-label" for="proTextIn">Comentario</label>
+    <textarea id="proTextIn" rows="3" maxlength="2000" style="margin-bottom:8px;"></textarea>
+    <button class="btn btn-primary" id="proSendBtn" style="width:100%;" onclick="sendProposal()">Enviar propuesta</button>
+  </div>
+  <div id="proData"></div>
+  <button class="btn btn-outline btn-sm" onclick="logout()">Salir</button>
+</div>
 
 <div id="photoView" class="overlay" onclick="this.style.display='none'"><img id="photoImg" alt="Foto ampliada"></div>
 
@@ -535,8 +796,8 @@
   <form class="card" style="width:100%; max-width:360px;" onsubmit="login(event)">
     <h2 class="card-title" style="margin-bottom:12px;">🤰 Nuestro Embarazo</h2>
     <label class="mini-label" for="loginWho">Quién usa este móvil</label>
-    <select id="loginWho" style="margin-bottom:8px;"><option>Mamá</option><option>Papá</option></select>
-    <label class="mini-label" for="loginPass">Clave (la misma para los dos)</label>
+    <select id="loginWho" style="margin-bottom:8px;"><option>Mamá</option><option>Papá</option><option value="pro">Matrona o pediatra</option></select>
+    <label class="mini-label" for="loginPass">Clave</label>
     <input type="password" id="loginPass" autocomplete="current-password" required style="margin-bottom:12px;">
     <button class="btn btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
     <div id="loginError" role="alert" style="color:var(--danger); font-size:0.8rem; margin-top:8px;"></div>
@@ -544,23 +805,26 @@
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('hoy', this)">
+  <button class="nav-btn active" data-tab="hoy" onclick="switchTab('hoy')">
     <span class="nav-icon">🤰</span><span>Hoy</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('citas', this)">
-    <span class="nav-icon">🩺</span><span>Ecos/Citas</span>
+  <button class="nav-btn" data-tab="citas" onclick="switchTab('citas')">
+    <span class="nav-icon">📅</span><span>Calendario</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('compras', this)">
+  <button class="nav-btn" data-tab="compras" onclick="switchTab('compras')">
     <span class="nav-icon">🛍️</span><span>Compras</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('checklist', this)">
+  <button class="nav-btn" data-tab="checklist" onclick="switchTab('checklist')">
     <span class="nav-icon">✅</span><span>Checklist</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('diario', this)">
+  <button class="nav-btn" data-tab="diario" onclick="switchTab('diario')">
     <span class="nav-icon">📝</span><span>Diario</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('guardado', this)">
+  <button class="nav-btn" data-tab="guardado" onclick="switchTab('guardado')">
     <span class="nav-icon">📌</span><span>Guardado</span>
+  </button>
+  <button class="nav-btn" data-tab="bebe" id="navBebe" style="display:none;" onclick="switchTab('bebe')">
+    <span class="nav-icon">👶</span><span>Bebé</span>
   </button>
 </nav>
 
@@ -611,14 +875,15 @@
   ];
 
   const LOCAL_WHO = "embarazo_quien";
-  const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved", "fechado", "supp"];
+  const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved", "fechado", "supp", "bebe", "propuesta", "medida", "contraccion", "vacuna"];
 
   const SUMMARY_AP1 = "Apertura de la cartilla de embarazo y analítica de sangre y orina (TSH, toxoplasma, grupo sanguíneo). Consultar la dosis de ácido fólico y si hace falta yodo u otro suplemento.";
   const TASK_T1 = "Consultar con la matrona o el médico la dosis de ácido fólico y si hace falta yodo u otro suplemento";
   const SUPP_FOLIC = { name: "Ácido fólico", dose: "", semDesde: 4, semHasta: null, quien: "", clave: "folic", orden: 1 };
 
   let cfgFechas = null;   // documento "config": llega de la base, no está escrito en este archivo
-  let appState = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [], fechado: [], supp: [] };
+  const emptyState = () => ({ daily: {}, ...Object.fromEntries(DATA_TYPES.map(k => [k, []])) });
+  let appState = emptyState(), allDocs = {};
   let viewWeek = 5, weekReady = false;
   let currentShopFilter = "ALL";
   let currentTaskFilter = "ALL";
@@ -659,12 +924,19 @@
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  const undoOffered = () => $("toast").classList.contains("show") && !!$("toast").querySelector("button");   // no se tapa con avisos del otro
+  function showToast(msg, undo) {
     const t = $("toast");
     t.textContent = msg;
+    if (undo) {
+      const b = document.createElement("button");
+      b.textContent = "Deshacer";
+      b.onclick = () => { t.classList.remove("show"); undo(); };
+      t.append(b);
+    }
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => t.classList.remove("show"), undo ? 8000 : 2600);
   }
 
   // ---------- Copia en el móvil (IndexedDB) y cola de cambios sin subir ----------
@@ -693,7 +965,7 @@
 
   let base = { id: "", version: 0, docs: {} };   // lo último que mandó el .gs
   let cola = [];                                  // lo hecho aquí que todavía no se subió
-  let movil = null, clave = null;
+  let movil = null, clave = null, pro = false;    // pro: entró la matrona o pediatra con su clave
   let syncing = false, again = false, pollTimer = null, lastActivity = Date.now(), started = false;
 
   async function api(datos) {
@@ -721,7 +993,8 @@
         docs[c.id] = d;
       }
     });
-    const next = { daily: {}, appointments: [], shopping: [], tasks: [], notes: [], saved: [], fechado: [], supp: [] };
+    const next = emptyState();
+    allDocs = docs;
     Object.values(docs).forEach(x => {
       if (x.tipo === "daily") next.daily[x.dia] = x;
       else if (DATA_TYPES.includes(x.tipo)) next[x.tipo].push(x);
@@ -750,17 +1023,25 @@
   }
   const addItem = (tipo, item) => push([{ op: "set", id: item.id, campos: { ...item, tipo, por: who() } }]);
   const patchItem = (id, campos) => push([{ op: "patch", id, campos: { ...campos, por: who() } }]);
-  const removeItem = id => push([{ op: "del", id, campos: {}, por: who() }]);
+  // "por" suelto es quien hace el cambio, para el historial; el de "campos" sigue siendo el autor.
+  const restoreItem = doc => push([{ op: "set", id: doc.id, campos: doc, por: who() }]);
+  function removeItem(id) {
+    const doc = allDocs[id];
+    if (!doc) return;
+    push([{ op: "del", id, campos: {}, por: who() }]);
+    showToast(`Borrado: ${LABEL(doc).slice(0, 40)}`, () => restoreItem(doc));
+  }
   const patchDaily = campos => {
     const dia = getTodayKey();
     push([{ op: "set", id: "d_" + dia, campos: { tipo: "daily", dia, por: who(), ...campos } }]);
   };
 
-  const LABEL = x => x.title || x.name || x.text || (x.tipo === "daily" ? "suplementos y agua de hoy" : "un dato");
+  const LABEL = x => x.tipo === "propuesta" ? "una propuesta" : x.tipo === "bebe" ? babyText(x) : x.title || x.name || x.text || x.dicho || x.nombre || (x.tipo === "contraccion" ? "una contracción" : "") || (x.tipo === "daily" ? "suplementos y agua de hoy" : "un dato");
   const REJECTED = { borrado: "Eso ya lo había borrado el otro", largo: "Ese texto es demasiado largo y no se guardó" };
 
   async function sync() {
     if (!clave) return;
+    if (pro) return loadPro();
     if (syncing) { again = true; return; }
     syncing = true;
     again = false;
@@ -784,9 +1065,12 @@
       if (r.docs.length || envio.length || fresh) await kv.set({ base, cola });
       if (r.docs.length || envio.length || first) { rebuild(); renderAll(); }
       upgradeData();
+      if (r.laminas && r.laminas !== plates.id) loadPlates();
+      if (r.quien) setWho(r.quien);
+      else if (r.claves) adoptKey();
       const other = first || fresh ? [] : r.docs.filter(d => !d.borrado && !mine.has(d.id) && d.por && d.por !== who());
       if (r.rechazados.length) showToast(REJECTED[r.rechazados[0].motivo] || "Un cambio no se pudo guardar");
-      else if (other.length) { lastActivity = Date.now(); showToast(`${other[0].por}: ${LABEL(other[0]).slice(0, 60)}${other.length > 1 ? ` (+${other.length - 1})` : ""}`); }
+      else if (other.length) { lastActivity = Date.now(); if (!undoOffered()) showToast(`${other[0].por}: ${LABEL(other[0]).slice(0, 60)}${other.length > 1 ? ` (+${other.length - 1})` : ""}`); }
       setSyncStatus(cola.length ? "saving" : "ok", cola.length ? "Guardando..." : "Sincronizado");
     } catch (e) {
       setSyncStatus("offline", cola.length ? "Pendiente de subir" : navigator.onLine ? "Drive no responde" : "Sin conexión");
@@ -831,16 +1115,19 @@
     const btn = $("loginBtn");
     btn.disabled = true;
     $("loginError").textContent = "";
-    localStorage.setItem(LOCAL_WHO, $("loginWho").value);
-    $("noteAuthorIn").value = who();
+    pro = $("loginWho").value === "pro";
+    if (!pro) { localStorage.setItem(LOCAL_WHO, $("loginWho").value); $("noteAuthorIn").value = who(); }
     clave = $("loginPass").value.trim();
     try {
-      const r = await api({ op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: [] });
-      if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
-      await kv.set({ clave });
+      const r = await api(pro ? { op: "seguimiento" } : { op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: [] });
+      if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "operacion" ? "Esa clave no corresponde a lo que elegiste en «Quién usa este móvil»." : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
+      await kv.set({ clave, pro });
+      if (r.quien) setWho(r.quien);
       $("loginPass").value = "";
       $("loginView").style.display = "none";
       started = true;
+      showRole();
+      renderAll();
       sync();
     } catch (e) {
       clave = null;
@@ -853,7 +1140,7 @@
     if (!confirm(cola.length ? "Hay cambios sin subir y se van a perder. ¿Salir igual?" : "¿Salir y borrar la copia de este móvil?")) return;
     clave = null;
     clearTimeout(pollTimer);
-    await kv.set({ base: undefined, cola: undefined, clave: undefined });
+    await kv.set({ base: undefined, cola: undefined, clave: undefined, pro: undefined, plates: undefined });
     location.reload();
   }
 
@@ -879,7 +1166,7 @@
     const move = t => fmtDay(addDays(t.split("/").reverse().join("-"), delta));
     return `${move(m[1])} – ${move(m[2])} ${m[3]}`;
   }
-  const whenText = a => a.date ? `Cita: ${fmtDay(a.date)}` : windowText(a);
+  const whenText = a => a.date ? `Cita: ${fmtDay(a.date)}${a.hora ? `, ${a.hora}` : ""}` : windowText(a);
 
   function updateApptWeeks(id) {
     const [x, y] = ["w1_", "w2_"].map(p => $(p + id).value);
@@ -982,14 +1269,30 @@
   }
 
   function openDating() {
-    switchTab("citas", document.querySelectorAll(".nav-btn")[1]);
+    switchTab("citas");
     $("datingCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- Cabecera y semana ----------
+  const isBorn = () => !!cfgFechas?.nacimiento;
+  function babyAge() {
+    const d = Math.max(0, dayDiff(parseDay(cfgFechas.nacimiento), new Date()));
+    return d < 14 ? `${d} ${d === 1 ? "día" : "días"}` : `${Math.floor(d / 7)} sem + ${d % 7} ${d % 7 === 1 ? "día" : "días"}`;
+  }
+
   function renderHeader() {
     if (!cfgFechas) return;
     const g = calcGestation();
+    if (!weekReady) { weekReady = true; viewWeek = Math.min(40, Math.max(4, g.weeks)); }
+    document.querySelectorAll(".progress-wrap, .hero-btn").forEach(x => x.style.display = isBorn() || (pro && x.className === "hero-btn") ? "none" : "");
+    $("heroDueLabel").textContent = isBorn() ? "Nació" : "Fecha Probable Parto";
+    if (isBorn()) {
+      $("trimesterLabel").textContent = "Edad del bebé";
+      $("heroWeekText").textContent = babyAge();
+      $("heroLmpSub").textContent = $("daysLeftText").textContent = "";
+      $("heroDue").textContent = fmtDay(cfgFechas.nacimiento);
+      return;
+    }
     const trim = g.weeks < 14 ? "1er Trimestre" : g.weeks < 28 ? "2º Trimestre" : "3er Trimestre";
     $("trimesterLabel").textContent = `${trim} • ${cfgFechas.segun ? `${cfgFechas.segun.fuente} ${fmtDay(cfgFechas.segun.fecha).slice(0, 5)}` : "Cálculo inicial"}`;
     $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} ${g.days === 1 ? "día" : "días"}`;
@@ -999,7 +1302,6 @@
     $("daysLeftText").textContent = `Faltan ${g.daysLeft} días`;
     $("progressPct").textContent = `${g.pct}% completado`;
     $("progressFill").style.width = `${g.pct}%`;
-    if (!weekReady) { weekReady = true; viewWeek = Math.min(40, Math.max(4, g.weeks)); }
   }
 
   function getClosestWeekData(w) {
@@ -1031,8 +1333,9 @@
 
   // Si la semana no tiene ilustración propia, la más cercana; en empate, la anterior.
   function babyPicture(w) {
-    const all = window.IMAGENES?.bebe;
-    if (!all) return null;
+    const own = window.IMAGENES?.bebe;
+    if (!own) return null;
+    const all = { ...Object.fromEntries(Object.entries(plates.semanas).map(([k, src]) => [k, { src, lamina: true }])), ...own };
     const week = w >= 36 ? 36 : Object.keys(all).map(Number).sort((a, b) => Math.abs(a - w) - Math.abs(b - w) || a - b)[0];
     const name = week === 36 ? "del último mes" : `de la semana ${week}`;
     const label = week === w && week !== 36 ? `Semana ${week}` : week === 36 && w >= 36 ? "Último mes" : `Semana ${w} sin imagen propia: esta es ${name}`;
@@ -1042,7 +1345,6 @@
   function renderBabyWeek() {
     const info = getClosestWeekData(viewWeek), [fruit, size] = BABY_SIZE[viewWeek];
     const baby = babyPicture(viewWeek), photo = window.IMAGENES?.fruta?.[viewWeek];
-    const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
     $("viewWeekBadge").textContent = `Sem ${viewWeek}`;
     $("babyInfoBox").innerHTML = `
       ${baby ? `<img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="Ilustración del bebé. ${esc(baby.label)}">
@@ -1050,15 +1352,14 @@
       <div class="baby-badge"><span>Tamaño aprox: ${esc(fruit)} (${size})</span>${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${info.title}</div>
       <div style="font-size:0.84rem; color:var(--muted);">${info.desc}</div>
-      <div class="baby-src">Talla ${viewWeek < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}: ${link(NHS_WEEK(viewWeek), "NHS")}.${baby ? ` Ilustración: ${link(baby.url, baby.autor)}, ${esc(baby.lic)}.${baby.nota ? ` ${esc(baby.nota)}` : ""}` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
+      <div class="baby-src">Talla ${viewWeek < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}: ${link(NHS_WEEK(viewWeek), "NHS")}.${baby ? ` ${baby.lamina ? "Imagen: una lámina vuestra, sin autor ni fuente médica. Es orientativa." : `Ilustración: ${link(baby.url, baby.autor)}, ${esc(baby.lic)}.`}${baby.nota ? ` ${esc(baby.nota)}` : ""}` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
     `;
   }
 
   // ---------- Hoy ----------
   const GLASSES = 5, GLASS_ML = 400;
-  // "water" son las gotas de la versión anterior (8 de 250 ml): se leen, no se reescriben.
-  const glasses = t => t.vasos ?? Math.min(GLASSES, Math.round((t.water || 0) * 250 / GLASS_ML));
-  const todayData = () => ({ water: 0, tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
+  const glasses = t => t.vasos || 0;
+  const todayData = () => ({ tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
 
   function renderDaily() {
     $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1094,17 +1395,55 @@
     if (x) patchDaily({ [x.clave || "tomas." + id]: !suppDone(x, todayData()) });
   }
 
+  // Presentaciones autorizadas y comercializadas en España según CIMA (AEMPS), vistas el 25/12/2026.
+  // Es lo que se vende, no lo que hay que tomar. La cifra es la del nombre del medicamento. [dosis, marcas, nº de registro]
+  const DOSIS = {
+    "Ácido fólico": [["400 µg", "Zolico", 64808], ["400 µg + B12 2 µg", "Foli-Doce", 63022], ["5 mg", "Acfol, Aristo, Qualigen", 11265], ["10 mg", "Aspol", 52788]],
+    "Yodo": [["100 µg", "Yoduk", 66102], ["200 µg", "Yoduk", 66101]],
+    "Yodo + ácido fólico + B12": [["200 µg + 400 µg + 2 µg", "Natifar, Yodocefol, Yofolvit", 69464]],
+    "Hierro": [["40 mg", "Ferplex, Ferroprotina, Profer, Kilor, Syron", 59587], ["80 mg", "Tardyferon, Ferroprotina, Profer, Kilor, Syron", 52994], ["100 mg", "Ferbisol, Ferro Sanol", 66867], ["105 mg", "Fero-Gradumet", 48330]],
+    "Vitamina D": [["1.000 UI", "Farmasierra", 86281], ["2.000 UI/ml, solución", "Kern Pharma", 22903], ["10.000 UI/ml, gotas", "Deltius, Thorens, Normon", 78380], ["25.000 UI", "Deltius, Thorens, Videsil", 84441], ["50.000 UI", "Deltius, Farmasierra", 86278]],
+    "Doxilamina + piridoxina (náuseas)": [["10 mg + 10 mg", "Cariban, Navalem", 44139], ["20 mg + 20 mg", "Bonjesta", 88756]],
+    "Omega-3 (DHA)": []
+  };
+  const CIMA = n => `https://cima.aemps.es/cima/publico/detalle.html?nregistro=${n}`;
+
+  function onSuppKind() {
+    const kind = $("suppKindIn").value, list = DOSIS[kind] || [];
+    $("suppNameIn").value = kind;
+    $("suppDoseIn").value = "";
+    $("suppNameBox").style.display = kind ? "none" : "block";
+    $("suppPickIn").innerHTML = [`<option value="">${list.length ? "Todavía no lo sé" : "Escribirla"}</option>`,
+      ...list.map(([d, marcas], i) => `<option value="${i}">${esc(d)} (${esc(marcas)})</option>`), list.length ? `<option value="otra">Otra dosis</option>` : ""].join("");
+    onSuppPick();
+  }
+  function onSuppPick() {
+    const kind = $("suppKindIn").value, list = DOSIS[kind] || [], pick = $("suppPickIn").value, x = list[pick];
+    const free = !list.length || pick === "otra";
+    $("suppDoseBox").style.display = free ? "block" : "none";
+    $("suppDoseIn").value = x ? x[0] : "";
+    $("suppSource").innerHTML = x ? `${esc(x[1])}. <a href="${CIMA(x[2])}" target="_blank" rel="noopener">Ficha en CIMA (AEMPS)</a>. Es lo que se vende en farmacias; cuál tomar lo dice la matrona o el médico.`
+      : kind && !list.length ? "Se vende como complemento, no como medicamento, y no figura en CIMA. Copiad lo que pone el envase." : "";
+  }
+
   let suppEditing = null;
   function editSupp(id) {
     const x = appState.supp.find(s => s.id === id);
     if (!x) return;
     suppEditing = id;
+    $("suppKindIn").value = DOSIS[x.name] ? x.name : "";
+    onSuppKind();
+    const i = (DOSIS[x.name] || []).findIndex(d => d[0] === x.dose);
+    if (DOSIS[x.name]?.length) $("suppPickIn").value = i >= 0 ? i : x.dose ? "otra" : "";
+    onSuppPick();
     $("suppNameIn").value = x.name; $("suppDoseIn").value = x.dose || ""; $("suppFromIn").value = x.semDesde || ""; $("suppToIn").value = x.semHasta || ""; $("suppWhoIn").value = x.quien || "";
     $("suppSaveBtn").textContent = "Guardar cambios";
   }
   function clearSupp() {
     suppEditing = null;
-    ["suppNameIn", "suppDoseIn", "suppFromIn", "suppToIn", "suppWhoIn"].forEach(i => $(i).value = "");
+    $("suppKindIn").selectedIndex = 0;
+    onSuppKind();
+    ["suppFromIn", "suppToIn", "suppWhoIn"].forEach(i => $(i).value = "");
     $("suppSaveBtn").textContent = "Agregar";
   }
   function saveSupp() {
@@ -1119,7 +1458,6 @@
     showToast("Lista actualizada");
   }
   function deleteSupp(id) {
-    if (!confirm("¿Quitarlo de la lista?")) return;
     if (suppEditing === id) clearSupp();
     removeItem(id);
   }
@@ -1285,9 +1623,7 @@
   }
   function setSavedFilter(k) { currentSavedFilter = k; renderSaved(); }
   function deleteSaved(id) {
-    const x = appState.saved.find(s => s.id === id);
-    if (!x || !confirm("¿Borrar esto para los dos?")) return;
-    removeItem(id);
+    if (confirm("¿Borrar esto para los dos?")) removeItem(id);
   }
   async function openPhoto(id) {
     const x = appState.saved.find(s => s.id === id);
@@ -1346,13 +1682,19 @@
                 <input type="date" value="${esc(a.date)}" onchange="updateApptField('${a.id}', 'date', this.value)">
               </div>
               <div>
+                <label class="mini-label">Hora</label>
+                <input type="time" value="${esc(a.hora)}" onchange="updateApptField('${a.id}', 'hora', this.value)">
+              </div>
+            </div>
+            <div class="field-grid">
+              <div>
                 <label class="mini-label">${esc(a.metrics?.f1Label || 'Dato 1')}</label>
                 <input type="text" value="${esc(a.metrics?.f1)}" placeholder="Anotar valor..." onchange="updateApptMetric('${a.id}', 'f1', this.value)">
               </div>
-            </div>
-            <div style="margin-bottom:8px;">
-              <label class="mini-label">${esc(a.metrics?.f2Label || 'Dato 2')}</label>
-              <input type="text" value="${esc(a.metrics?.f2)}" placeholder="Anotar resultado..." onchange="updateApptMetric('${a.id}', 'f2', this.value)">
+              <div>
+                <label class="mini-label">${esc(a.metrics?.f2Label || 'Dato 2')}</label>
+                <input type="text" value="${esc(a.metrics?.f2)}" placeholder="Anotar resultado..." onchange="updateApptMetric('${a.id}', 'f2', this.value)">
+              </div>
             </div>
             <div>
               <label class="mini-label">Notas / Conclusiones del médico</label>
@@ -1385,10 +1727,10 @@
     const title = $("apptTitleIn").value.trim(), date = $("apptDateIn").value, desc = $("apptDescIn").value.trim();
     if (!title) return showToast("Escribe un título para la cita");
     addItem("appointments", {
-      id: newId("ap"), title, window: date ? fmtDay(date) : "Fecha por definir", date, done: false, summary: desc,
+      id: newId("ap"), title, window: date ? fmtDay(date) : "Fecha por definir", date, hora: $("apptTimeIn").value, done: false, summary: desc,
       metrics: { f1Label: "Medida / Peso", f1: "", f2Label: "Observación", f2: "" }, notes: "", orden: Date.now()
     });
-    ["apptTitleIn", "apptDateIn", "apptDescIn"].forEach(i => $(i).value = "");
+    ["apptTitleIn", "apptDateIn", "apptTimeIn", "apptDescIn"].forEach(i => $(i).value = "");
     toggleForm("newApptForm");
     showToast("Cita añadida");
   }
@@ -1476,7 +1818,7 @@
           <div class="check-title">${esc(item.name)} ${prioMap[item.prio] || ''}</div>
           <div class="check-meta"><strong>${esc(item.cat)}</strong>${item.note ? ' • ' + esc(item.note) : ''}</div>
         </div>
-        <button class="del-btn" onclick="deleteShopItem('${item.id}')" title="Eliminar">✕</button>
+        <button class="del-btn" onclick="removeItem('${item.id}')" title="Eliminar">✕</button>
       </div>${shopInfo(item)}
     `).join("");
   }
@@ -1495,7 +1837,6 @@
     toggleForm("newShopForm");
     showToast("Artículo añadido");
   }
-  function deleteShopItem(id) { removeItem(id); }
 
   function renderChecklist() {
     const stageNames = { "1T": "1er Trimestre", "2T": "2º Trimestre", "3T": "3er Trimestre", "Parto": "Trámites España" };
@@ -1507,7 +1848,7 @@
           <div class="check-title">${esc(t.text)}</div>
           <div class="check-meta">${stageNames[t.stage] || t.stage}</div>
         </div>
-        <button class="del-btn" onclick="deleteTask('${t.id}')">✕</button>
+        <button class="del-btn" onclick="removeItem('${t.id}')">✕</button>
       </div>
     `).join("");
   }
@@ -1531,7 +1872,6 @@
     toggleForm("newTaskForm");
     showToast("Tarea agregada");
   }
-  function deleteTask(id) { removeItem(id); }
 
   function renderFoods() {
     const q = (document.getElementById("foodSearch").value || "").toLowerCase().trim();
@@ -1557,7 +1897,7 @@
       <div class="note-card">
         <div class="note-top">
           <span><strong>${esc(n.tag)}</strong> • ${esc(n.author)}</span>
-          <span>${esc(n.date)} <button class="del-btn" onclick="deleteNote('${n.id}')">✕</button></span>
+          <span>${esc(n.date)} <button class="del-btn" onclick="removeItem('${n.id}')">✕</button></span>
         </div>
         <div style="font-size:0.86rem; white-space:pre-line;">${esc(n.text)}</div>
       </div>
@@ -1571,23 +1911,852 @@
     $("noteTextIn").value = "";
     showToast("Nota guardada");
   }
-  function deleteNote(id) { removeItem(id); }
 
-  function copyMedicalSummary() {
-    if (!cfgFechas) return;
-    const g = calcGestation();
-    const questions = appState.notes.filter(n => n.tag.includes("Pregunta")).map(n => `- ${n.text}`).join("\n");
-    const txt = `RESUMEN EMBARAZO\n• FUR real: ${fmtDay(cfgFechas.fumReal)} (Ciclos regulares ${cfgFechas.ciclo} días)\n• Edad gestacional actual: ${g.weeks} semanas + ${g.days} días\n• FPP: ${fmtDay(cfgFechas.fpp)} (${cfgFechas.segun ? `${cfgFechas.segun.fuente}, ${fmtDay(cfgFechas.segun.fecha)}` : "cálculo inicial"})\n\nPREGUNTAS PARA CONSULTA:\n${questions || "- Sin preguntas pendientes"}`;
-    navigator.clipboard.writeText(txt).then(() => showToast("Resumen copiado al portapapeles"));
+  // ---------- Historial (lo ve el perfil Papá) ----------
+  const TYPE_NAME = { appointments: "Cita", shopping: "Compra", tasks: "Tarea", notes: "Nota", saved: "Guardado", fechado: "Semanas", supp: "Suplemento", bebe: "Bebé", propuesta: "Propuesta", medida: "Peso y talla", contraccion: "Contracciones", vacuna: "Vacuna", config: "Datos generales" };
+  const FIELD_NAME = {
+    title: "título", name: "nombre", text: "texto", note: "consejo", notes: "notas", dose: "dosis", dosis: "cantidad", quien: "quién lo indicó", semDesde: "desde la semana", semHasta: "hasta la semana",
+    sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "respuesta", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final"
+  };
+  const OLD_GS = "Falta actualizar el .gs. Los pasos están en PASOS.md, en «Si cambia el .gs».";
+  const fmtWhen = iso => new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const showValue = v => v === null || v === "" ? "vacío" : v === true ? "sí" : v === false ? "no" : typeof v === "object" ? "…" : String(v).slice(0, 80);
+  let historia = null;
+
+  // Pide algo al .gs fuera de la cola. Devuelve null si no se pudo, y avisa.
+  async function ask(datos) {
+    try {
+      const r = await api(datos);
+      if (r.ok) return r;
+      showToast(r.error === "operacion" ? OLD_GS : "No se pudo: " + r.error);
+    } catch (e) { showToast("Sin conexión con Drive"); }
+    return null;
   }
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.getElementById("tab-" + tabId).classList.add("active");
-    if (btn) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+  async function loadHistory() {
+    $("historyBox").textContent = "Buscando...";
+    historia = await ask({ op: "historial" });
+    if (historia) renderHistory();
+    else $("historyBox").textContent = "No se pudo leer el historial.";
+  }
+
+  function renderHistory() {
+    const gone = historia.borrados.filter(b => !allDocs[b.doc.id]);
+    const steps = historia.cambios.filter(c => !(c.antes && Object.keys(c.antes).every(k => k === "rev")));
+    const canUndo = c => c.accion === "cambió" && c.antes && allDocs[c.id] && !["bebe", "propuesta", "contraccion"].includes(c.tipo);
+    $("historyBox").innerHTML = `
+      <div class="row-title">Borrado (${gone.length})</div>
+      ${gone.map(b => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(LABEL(b.doc))}</div>
+        <div class="check-meta">${esc(TYPE_NAME[b.doc.tipo] || "")} • lo borró ${esc(b.por || "?")} el ${esc(fmtWhen(b.fecha))}</div></div>
+        <button class="btn btn-primary btn-sm" onclick="restoreDeleted('${esc(b.doc.id)}')">Restaurar</button></div>`).join("") || "<div>No hay nada borrado.</div>"}
+      <div class="row-title" style="margin-top:14px;">Últimos cambios</div>
+      ${steps.map(c => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(c.por || "La app")} ${esc(c.accion)}: ${esc(c.resumen || "datos")}</div>
+        <div class="check-meta">${esc(TYPE_NAME[c.tipo] || c.tipo)} • ${esc(fmtWhen(c.fecha))}${c.antes ? Object.keys(c.antes).map(k => `<br>${esc(FIELD_NAME[k] || k)}: ${esc(showValue(c.antes[k]))} → ${esc(showValue(c.despues?.[k] ?? null))}`).join("") : ""}</div></div>
+        ${canUndo(c) ? `<button class="btn btn-outline btn-sm" onclick="undoChange(${historia.cambios.indexOf(c)})">Volver atrás</button>` : ""}</div>`).join("") || "<div>Todavía no hay cambios anotados: se registran desde que actualizáis el .gs.</div>"}`;
+  }
+
+  async function reloadHistory() {
+    for (let i = 0; i < 20 && (cola.length || syncing); i++) await new Promise(ok => setTimeout(ok, 500));
+    const r = await ask({ op: "historial" });
+    if (r) { historia = r; renderHistory(); }
+  }
+  function restoreDeleted(id) {
+    const b = historia.borrados.find(x => x.doc.id === id);
+    if (!b || allDocs[id]) return;
+    restoreItem(b.doc);
+    showToast(`Restaurado: ${LABEL(b.doc).slice(0, 60)}`);
+    reloadHistory();
+  }
+  // Devuelve solo los campos de ese cambio; lo que se tocó después en otros campos queda.
+  function undoChange(i) {
+    const c = historia.cambios[i];
+    patchItem(c.id, c.antes);
+    showToast("Vuelto al valor anterior");
+    reloadHistory();
+  }
+
+  // ---------- Láminas de las semanas sin ilustración ----------
+  let plates = { id: "", semanas: {} }, platesLoading = false;
+  async function loadPlates() {
+    if (platesLoading) return;
+    platesLoading = true;
+    try {
+      const r = await api({ op: "laminas" });
+      if (r.ok) { plates = { id: r.laminas, semanas: r.semanas }; await kv.set({ plates }); renderBabyWeek(); renderPlates(); }
+    } catch (e) { /* se reintenta en la próxima consulta */ }
+    platesLoading = false;
+  }
+  async function uploadPlates(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (await ask({ op: "laminas-subir", datos: await file.text() })) { showToast("Láminas guardadas en Drive"); sync(); }
+    input.value = "";
+  }
+  function renderPlates() {
+    const weeks = Object.keys(plates.semanas);
+    $("platesText").textContent = weeks.length ? `Cargadas para las semanas ${weeks.join(", ")}. Para cambiarlas, elige otro laminas.json.`
+      : "Elige el archivo laminas.json de la carpeta privado. Se guarda en tu Drive y lo reciben los dos móviles.";
+  }
+
+  // ---------- Acceso de la matrona o pediatra ----------
+  async function access(accion) {
+    const nombre = $("proNameIn")?.value.trim();
+    if (accion === "crear" && !nombre) return showToast("Escribe quién va a entrar");
+    if (accion === "quitar" && !confirm("¿Quitar el acceso? Su clave deja de servir ya.")) return;
+    const r = await ask({ op: "acceso", accion, nombre });
+    if (!r) return;
+    $("accessBox").innerHTML = r.nombre ? `
+      <div class="row-title">${esc(r.nombre)}</div>
+      <div class="check-meta">${r.visto ? `Entró por última vez el ${esc(fmtWhen(r.visto))}` : "Todavía no entró"}</div>
+      ${r.clave ? `<div class="hint">Pásale esta clave y la dirección de la app. En «Quién usa este móvil» tiene que elegir Matrona o pediatra. La clave se muestra solo ahora.</div>
+        <input type="text" readonly id="proKeyOut" value="${esc(r.clave)}" onclick="this.select()">` : ""}
+      <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="access('quitar')">Quitar acceso</button>` : `
+      <label class="mini-label" for="proNameIn">Quién va a entrar</label>
+      <input type="text" id="proNameIn" maxlength="40" placeholder="Ej. Matrona del centro de salud" style="margin-bottom:8px;">
+      <button class="btn btn-primary btn-sm" onclick="access('crear')">Crear su clave</button>`;
+  }
+
+  const weeksRange = (a, b) => a && b ? `semanas ${a} a ${b}` : a ? `desde la semana ${a}` : b ? `hasta la semana ${b}` : "";
+  function proposalText(p) {
+    const c = p.campos;
+    if (p.clase === "supp") return [c.name, c.dose || "sin dosis", weeksRange(c.semDesde, c.semHasta)].filter(Boolean).join(", ");
+    if (p.clase === "appointments") return [c.title, c.date ? fmtDay(c.date) : weeksRange(c.sem1, c.sem2), c.summary].filter(Boolean).join(", ");
+    if (p.clase === "fechado") return `${c.semanas} semanas + ${c.dias} días el ${fmtDay(c.fecha)}`;
+    return "";
+  }
+  const PROPOSAL_NAME = { supp: "suplemento", appointments: "cita", fechado: "semanas de embarazo", notes: "comentario" };
+  const proposalTitle = p => p.clase === "notes" ? "Comentario" : `${p.sobre ? "Cambiar" : "Agregar"} ${PROPOSAL_NAME[p.clase]}`;
+
+  function renderProposals() {
+    const list = appState.propuesta.filter(p => p.estado === "pendiente");
+    $("propuestasCard").style.display = list.length ? "block" : "none";
+    $("propuestasList").innerHTML = list.map(p => {
+      const now = allDocs[p.sobre];
+      return `<div class="note-card" style="margin-top:9px;">
+        <div class="note-top"><span><strong>${proposalTitle(p)}</strong> • ${esc(p.por)}</span></div>
+        ${now ? `<div class="check-meta">Ahora: ${esc(proposalText({ clase: p.clase, campos: now }))}</div>` : ""}
+        <div class="row-title">${esc(proposalText(p))}</div>
+        ${p.texto ? `<div style="font-size:0.86rem; white-space:pre-line;">${esc(p.texto)}</div>` : ""}
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-primary btn-sm" onclick="answerProposal('${esc(p.id)}', true)">${p.clase === "notes" ? "Guardar en Notas" : "Aceptar"}</button>
+          <button class="btn btn-outline btn-sm" onclick="answerProposal('${esc(p.id)}', false)">${p.clase === "notes" ? "Descartar" : "Rechazar"}</button>
+        </div></div>`;
+    }).join("");
+  }
+
+  // El id sale de la propuesta: si los dos aceptan a la vez, no queda repetido.
+  function answerProposal(id, yes) {
+    const p = appState.propuesta.find(x => x.id === id);
+    if (!p || p.estado !== "pendiente") return;
+    const changes = [], c = p.campos, orden = Date.now();
+    const add = campos => changes.push({ op: "set", id: "de_" + id, campos: { ...campos, tipo: p.clase, orden, por: who() } });
+    if (yes && allDocs[p.sobre]) changes.push({ op: "patch", id: p.sobre, campos: { ...c, ...(p.clase === "supp" ? { quien: p.por } : {}), por: who() } });
+    else if (yes && p.clase === "supp") add({ ...c, quien: p.por });
+    else if (yes && p.clase === "appointments") add({ ...c, window: c.date ? fmtDay(c.date) : "Fecha por definir", done: false, notes: "", metrics: { f1Label: "Medida / Peso", f1: "", f2Label: "Observación", f2: "" } });
+    else if (yes && p.clase === "fechado") {
+      const dicho = `${c.semanas} sem + ${c.dias} ${c.dias === 1 ? "día" : "días"}`;
+      add({ fecha: c.fecha, modo: "semanas", fuente: p.por, dicho, fum: addDays(c.fecha, -(c.semanas * 7 + c.dias)), text: `semanas actualizadas (${dicho} el ${fmtDay(c.fecha)})` });
+    } else if (yes) add({ date: fmtDay(getTodayKey()), author: p.por, tag: "🩺 Indicación", text: p.texto, orden: -orden });
+    push([...changes, { op: "patch", id, campos: { estado: yes ? "aceptada" : "rechazada", por: p.por }, por: who() }]);
+    showToast(yes ? "Aceptada" : "Rechazada");
+  }
+
+  // Pantalla de la matrona o pediatra. En su móvil se guarda solo la clave, ningún dato.
+  let proData = null;
+  function showRole() {
+    document.querySelector("main").style.display = document.querySelector(".bottom-nav").style.display = pro ? "none" : "";
+    $("proView").style.display = pro ? "block" : "none";
+    ["historyCard", "accessCard", "keysCard", "platesCard"].forEach(i => $(i).style.display = who() === "Papá" ? "" : "none");
+    document.querySelectorAll(".papa").forEach(x => x.style.display = who() === "Papá" ? "" : "none");
+    if (pro) renderProForm();
+  }
+
+  async function loadPro() {
+    clearTimeout(pollTimer);
+    try {
+      const r = await api({ op: "seguimiento" });
+      if (r.error === "clave") { proData = null; $("proData").innerHTML = ""; return askLogin("Esa clave ya no sirve. Pídele otra a la familia."); }
+      if (!r.ok) throw new Error(r.error);
+      proData = r;
+      appState = { ...emptyState(), ...Object.fromEntries(DATA_TYPES.filter(k => r[k]).map(k => [k, r[k]])) };
+      DATA_TYPES.forEach(k => appState[k].sort((a, b) => (a.orden || 0) - (b.orden || 0)));
+      const last = [...appState.fechado].sort((a, b) => a.fecha === b.fecha ? a.orden - b.orden : a.fecha < b.fecha ? -1 : 1).pop();
+      cfgFechas = r.config ? { ...r.config, fumInicial: r.config.fum, ...(last ? datesFrom(last.fum) : {}), segun: last || null } : null;
+      renderHeader();
+      renderProData();
+      setSyncStatus("ok", "Al día");
+    } catch (e) { setSyncStatus("offline", navigator.onLine ? "No responde" : "Sin conexión"); }
+    if (!document.hidden && clave) pollTimer = setTimeout(sync, 60000);
+  }
+
+  function renderProData() {
+    const days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i));
+    const card = (title, rows, empty) => `<div class="card"><h2 class="card-title">${title}</h2>${rows.join("") || `<p class="hint">${empty}</p>`}</div>`;
+    const row = (title, meta) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(title)}</div><div class="check-meta" style="white-space:pre-line;">${esc(meta)}</div></div></div>`;
+    const STATE = { pendiente: "Sin contestar", aceptada: "Aceptada", rechazada: "Rechazada" };
+    $("proData").innerHTML = [
+      card("Tus propuestas", appState.propuesta.map(p => row(`${STATE[p.estado]}: ${proposalTitle(p).toLowerCase()}`, [proposalText(p), p.texto].filter(Boolean).join("\n"))), "Todavía no hay ninguna."),
+      card("Suplementos y medicación", appState.supp.map(x => row([x.name, x.dose].filter(Boolean).join(" "),
+        [weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${x.quien}` : "", `marcado ${days.filter(d => proData.dias[d]?.includes(x.id)).length} de los últimos 14 días`].filter(Boolean).join(" • "))), "Nada anotado."),
+      card("Citas y controles", appState.appointments.map(a => row(`${a.done ? "✓ " : ""}${a.title}`, [windowText(a), a.date ? whenText(a) : "",
+        ...["f1", "f2"].map(k => a.metrics?.[k] ? `${a.metrics[k + "Label"] || "Dato"}: ${a.metrics[k]}` : ""), a.notes ? `Notas: ${a.notes}` : ""].filter(Boolean).join("\n"))), "Sin citas."),
+      cfgFechas ? `<div class="card"><h2 class="card-title">Peso de mamá y del bebé</h2>${evolutionHtml()}${measureRows(["mama", "eco"], false)}</div>` : "",
+      appState.contraccion.length ? card("Contracciones", [row(painSummary().text, `${appState.contraccion.length} en los últimos 30 días`)]) : "",
+      appState.vacuna.length ? card("Vacunas puestas", appState.vacuna.map(x => row(x.nombre, fmtDay(x.fecha)))) : "",
+      isBorn() ? `<div class="card"><h2 class="card-title">Peso y talla del bebé</h2>${growthHtml()}${measureRows(["crecimiento"], false)}</div>` : "",
+      card("Preguntas, síntomas y peso", appState.notes.map(n => row(n.text, `${n.tag} • ${n.author}, ${n.date}`)), "Sin notas."),
+      appState.bebe.length || isBorn() ? card("Bebé, últimos 30 días", babyRows(false), "Sin registros.") : ""
+    ].join("");
+  }
+
+  function renderProForm() {
+    const kind = $("proKindIn").value, list = kind === "supp" ? appState.supp : kind === "appointments" ? appState.appointments : [];
+    const f = (id, label, type, extra = "") => `<div><label class="mini-label" for="${id}">${label}</label><input type="${type}" id="${id}" ${extra}></div>`;
+    const week = 'inputmode="numeric" min="1" max="42"';
+    $("proFields").innerHTML = (list.length ? `<label class="mini-label" for="proOnIn">Qué cambia</label><select id="proOnIn" onchange="fillProForm()" style="margin-bottom:8px;"><option value="">Es nuevo</option>${list.map(x => `<option value="${esc(x.id)}">${esc(x.name || x.title)}</option>`).join("")}</select>` : "") + ({
+      supp: `<div class="field-grid">${f("proNameF", "Nombre", "text", 'maxlength="80"')}${f("proDoseF", "Dosis", "text", 'maxlength="80"')}${f("proFromF", "Desde la semana", "number", week)}${f("proToF", "Hasta la semana", "number", week)}</div>`,
+      appointments: `<div class="field-grid">${f("proNameF", "Título", "text", 'maxlength="120"')}${f("proDateF", "Fecha, si ya está", "date")}${f("proFromF", "Desde la semana", "number", week)}${f("proToF", "Hasta la semana", "number", week)}</div><div style="margin-bottom:8px;">${f("proDoseF", "Preparación o qué se mira", "text", 'maxlength="1000"')}</div>`,
+      fechado: `<div class="field-grid">${f("proFromF", "Semanas", "number", week)}${f("proToF", "Días", "number", 'inputmode="numeric" min="0" max="6"')}</div><div style="margin-bottom:8px;">${f("proDateF", "En qué fecha", "date", `value="${getTodayKey()}"`)}</div>`
+    }[kind] || "");
+  }
+  function fillProForm() {
+    const x = [...appState.supp, ...appState.appointments].find(d => d.id === $("proOnIn").value) || {};
+    $("proNameF").value = x.name || x.title || "";
+    $("proDoseF").value = x.dose || x.summary || "";
+    if ($("proDateF")) $("proDateF").value = x.date || "";
+    const [a, b] = x.title ? apptWeeks(x) : [x.semDesde, x.semHasta];
+    $("proFromF").value = a || "";
+    $("proToF").value = b || "";
+  }
+
+  async function sendProposal() {
+    const clase = $("proKindIn").value, texto = $("proTextIn").value.trim();
+    const val = i => ($(i)?.value || "").trim(), num = i => val(i) === "" ? null : Number(val(i));
+    const a = num("proFromF"), b = num("proToF");
+    if (clase === "notes" && !texto) return showToast("Escribe el comentario");
+    if ((clase === "supp" || clase === "appointments") && !val("proNameF")) return showToast("Falta el nombre");
+    if (clase === "fechado" && (a === null || b === null || !val("proDateF"))) return showToast("Faltan las semanas, los días o la fecha");
+    if (clase !== "fechado" && a && b && a > b) return showToast("La semana final es anterior a la inicial");
+    const campos = { supp: { name: val("proNameF"), dose: val("proDoseF"), semDesde: a, semHasta: b }, appointments: { title: val("proNameF"), date: val("proDateF"), sem1: a, sem2: b, summary: val("proDoseF") }, fechado: { fecha: val("proDateF"), semanas: a, dias: b }, notes: {} }[clase];
+    $("proSendBtn").disabled = true;
+    const r = await ask({ op: "proponer", clase, sobre: val("proOnIn"), campos, texto });
+    $("proSendBtn").disabled = false;
+    if (!r) return;
+    $("proTextIn").value = "";
+    renderProForm();
+    showToast("Propuesta enviada");
+    loadPro();
+  }
+
+  // ---------- Bebé: tomas y medicinas ----------
+  const FEEDS = ["pecho", "biberon"];
+  const hourText = ms => new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+  const minutes = x => Math.max(1, Math.round((x.fin - x.ini) / 60000));
+  function sinceText(ms) {
+    const m = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+    return m < 60 ? `hace ${m} min` : m < 2880 ? `hace ${Math.floor(m / 60)} h ${m % 60} min` : `hace ${Math.floor(m / 1440)} días`;
+  }
+  function babyText(x) {
+    if (x.clase === "pecho") return `Pecho ${x.lado}${x.fin ? `, ${minutes(x)} min` : ", en curso"}`;
+    if (x.clase === "biberon") return `Biberón, ${x.ml} ml de ${x.leche === "materna" ? "leche materna" : "fórmula"}`;
+    if (x.clase === "panal") return `Pañal: ${[x.pis && "pis", x.caca && "caca"].filter(Boolean).join(" y ")}`;
+    return [x.nombre, x.dosis].filter(Boolean).join(", ");
+  }
+  const babySorted = () => [...appState.bebe].sort((a, b) => b.ini - a.ini);
+  const runningFeed = () => appState.bebe.find(x => x.clase === "pecho" && !x.fin);
+  const addBaby = item => addItem("bebe", { id: newId("b"), ...item });
+
+  function startFeed(lado) {
+    if (runningFeed()) return showToast("Ya hay una toma en curso");
+    addBaby({ clase: "pecho", lado, ini: Date.now(), fin: null });
+  }
+  function stopFeed(next) {
+    const x = runningFeed(), now = Date.now();
+    if (!x) return;
+    const changes = [{ op: "patch", id: x.id, campos: { fin: now, por: who() } }];
+    if (next) changes.push({ op: "set", id: newId("b"), campos: { tipo: "bebe", clase: "pecho", lado: next, ini: now, fin: null, por: who() } });
+    push(changes);
+  }
+  const localInput = d => new Date(d - new Date(d).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  function openBabyForm(form, when) { toggleForm(form); $(when).value = localInput(Date.now()); }
+  function readWhen(id) {
+    const ms = new Date($(id).value).getTime();
+    if (!ms) return showToast("Pon la fecha y la hora"), null;
+    if (ms > Date.now() + 60000) return showToast("Esa hora todavía no llegó"), null;
+    return ms;
+  }
+  function addBottle() {
+    const ml = Number($("bottleMlIn").value), ini = readWhen("bottleAtIn");
+    if (!ini) return;
+    if (!(ml > 0 && ml <= 500)) return showToast("Pon los ml, de 1 a 500");
+    addBaby({ clase: "biberon", ml, leche: $("bottleMilkIn").value, ini });
+    $("bottleMlIn").value = "";
+    toggleForm("bottleForm");
+  }
+  function addBreast() {
+    const min = Number($("breastMinIn").value), ini = readWhen("breastAtIn");
+    if (!ini) return;
+    if (!(min > 0 && min <= 180)) return showToast("Pon los minutos, de 1 a 180");
+    addBaby({ clase: "pecho", lado: $("breastSideIn").value, ini, fin: ini + min * 60000 });
+    $("breastMinIn").value = "";
+    toggleForm("breastForm");
+  }
+  function addMedicine() {
+    const nombre = $("medNameIn").value.trim(), ini = readWhen("medAtIn");
+    if (!ini) return;
+    if (!nombre) return showToast("Escribe el nombre de la medicina");
+    addBaby({ clase: "medicina", nombre, dosis: $("medDoseIn").value.trim(), ini });
+    $("medNameIn").value = $("medDoseIn").value = "";
+    toggleForm("medForm");
+  }
+  function addDiaper(pis, caca) { addBaby({ clase: "panal", pis, caca, ini: Date.now() }); showToast("Pañal anotado"); }
+  function saveBirth() {
+    const nacimiento = $("bornIn").value;
+    if (!nacimiento || !cfgFechas) return showToast("Pon la fecha");
+    if (nacimiento > getTodayKey()) return showToast("Esa fecha todavía no llegó");
+    if (!confirm(`¿Nació el ${fmtDay(nacimiento)}?`)) return;
+    patchItem("config", { nacimiento });
+    switchTab("bebe");
+  }
+
+  function babyDays() {
+    const days = {};
+    babySorted().forEach(x => { const d = new Date(x.ini).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }); (days[d] ||= []).push(x); });
+    return Object.entries(days);
+  }
+  function dayTotals(list) {
+    const breast = list.filter(x => x.clase === "pecho" && x.fin), ml = list.reduce((a, x) => a + (x.ml || 0), 0), feeds = list.filter(x => FEEDS.includes(x.clase)).length, wet = list.filter(x => x.pis).length, dirty = list.filter(x => x.caca).length;
+    return [`${feeds} ${feeds === 1 ? "toma" : "tomas"}`, breast.length ? `${breast.reduce((a, x) => a + minutes(x), 0)} min de pecho` : "", ml ? `${ml} ml de biberón` : "", wet || dirty ? `pañales: ${wet} con pis, ${dirty} con caca` : ""].filter(Boolean).join(", ");
+  }
+  const babyRows = withDelete => babyDays().slice(0, withDelete ? 7 : 30).map(([d, list]) =>
+    `<div style="margin-top:12px;"><div class="row-title"><span class="cap">${esc(d)}</span></div><div class="check-meta">${dayTotals(list)}</div></div>` + list.map(x => `
+      <div class="food-item"><div style="min-width:0;"><div class="row-title">${x.clase === "medicina" ? "💊 " : ""}${esc(babyText(x))}</div><div class="check-meta">${hourText(x.ini)}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>
+      ${withDelete ? `<button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button>` : ""}</div>`).join(""));
+
+  function renderBaby() {
+    const show = isBorn() || (cfgFechas && calcGestation().weeks >= 36);
+    $("navBebe").style.display = show ? "" : "none";
+    $("weekCard").style.display = isBorn() ? "none" : "";
+    $("bornCard").style.display = isBorn() ? "none" : "";
+    const list = babySorted(), feed = list.find(x => FEEDS.includes(x.clase)), breast = list.find(x => x.clase === "pecho"), run = runningFeed();
+    $("feedLast").textContent = run ? "" : feed ? `Última: ${babyText(feed)}, ${sinceText(feed.ini)}.${breast ? ` El último pecho fue el ${breast.lado}.` : ""}` : "Todavía no hay tomas.";
+    const other = l => l === "izquierdo" ? "derecho" : "izquierdo";
+    $("feedTimer").innerHTML = run ? `<div class="timer" id="feedClock"></div><div class="baby-label">Pecho ${esc(run.lado)}, desde las ${hourText(run.ini)}</div>
+      <div style="display:flex; gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="stopFeed()">Terminar</button><button class="btn btn-soft" style="flex:1;" onclick="stopFeed('${other(run.lado)}')">Pasar al ${other(run.lado)}</button></div>`
+      : `<div style="display:flex; gap:8px;">${["izquierdo", "derecho"].map(l => `<button class="btn ${breast && breast.lado !== l ? "btn-primary" : "btn-soft"}" style="flex:1;" onclick="startFeed('${l}')">Pecho ${l}</button>`).join("")}</div>`;
+    tickClocks();
+    const diaper = list.find(x => x.clase === "panal");
+    $("diaperLast").textContent = diaper ? `Último: ${babyText(diaper).slice(7)}, ${sinceText(diaper.ini)}.` : "Ninguno anotado.";
+    const meds = list.filter(x => x.clase === "medicina"), names = [...new Set(meds.map(x => x.nombre))];
+    $("medNames").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+    $("medLast").innerHTML = names.slice(0, 5).map(n => { const x = meds.find(m => m.nombre === n); return `<div class="food-item"><div><div class="row-title">${esc(babyText(x))}</div><div class="check-meta">Última vez ${sinceText(x.ini)}, a las ${hourText(x.ini)} • ${esc(x.por)}</div></div></div>`; }).join("") || `<p class="hint">Ninguna anotada.</p>`;
+    $("babyLog").innerHTML = babyRows(true).join("") || `<p class="hint">Aquí queda cada toma y cada medicina, por día.</p>`;
+  }
+  // Los cronómetros salen de la hora de inicio guardada: siguen aunque se cierre la app y los ven los dos.
+  function tickClocks() {
+    [[runningFeed(), "feedClock"], [runningPain(), "painClock"]].forEach(([run, id]) => {
+      if (!run || !$(id)) return;
+      const s = Math.max(0, Math.floor((Date.now() - run.ini) / 1000)), two = n => String(n).padStart(2, "0");
+      $(id).textContent = `${s >= 3600 ? Math.floor(s / 3600) + ":" : ""}${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+    });
+  }
+  setInterval(tickClocks, 1000);
+
+  // ---------- Calendario ----------
+  let calMonth = null, calDay = null;    // "2026-12" y "2026-12-25"
+  const dayKey = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const msDay = ms => { const d = new Date(ms); return dayKey(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+  const apptIcon = a => /eco/i.test(a.title) ? "👶" : /anal[ií]tica|sangre|cultivo/i.test(a.title) ? "🧪" : "🩺";
+  const addMonths = (day, n) => { const [y, m, d] = day.split("-").map(Number), last = new Date(y, m + n, 0).getDate(); const t = new Date(y, m - 1 + n, Math.min(d, last)); return dayKey(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+
+  // Todo lo que tiene fecha, agrupado por día: { icon, text, img?, tab }. Lo primero de la lista es el dibujo grande del día.
+  function calendarEvents() {
+    const days = {}, add = (day, e, first) => { if (day) (days[day] ||= [])[first ? "unshift" : "push"](e); };
+    appState.appointments.forEach(a => add(a.date, { icon: apptIcon(a), text: `${a.hora ? a.hora + " " : ""}${a.title}${a.done ? " (hecha)" : ""}`, tab: "citas" }));
+    appState.saved.forEach(x => add(x.fecha, { icon: SAVED_TYPES[x.clase]?.icon || "📌", text: x.text, img: x.mini, tab: "guardado" }));
+    appState.medida.forEach(x => add(x.fecha, { icon: x.clase === "eco" ? "👶" : "⚖️", text: x.text, tab: x.clase === "crecimiento" ? "bebe" : "evolucion" }));
+    appState.vacuna.forEach(x => add(x.fecha, { icon: "💉", text: x.nombre, tab: "vacunas" }));
+    appState.fechado.forEach(x => add(x.fecha, { icon: "📏", text: `${x.fuente}: ${x.dicho}`, tab: "citas" }));
+    appState.notes.forEach(n => add(/^\d\d\/\d\d\/\d{4}$/.test(n.date) ? n.date.split("/").reverse().join("-") : "", { icon: String(n.tag).split(" ")[0] || "📝", text: n.text, tab: "diario" }));
+    Object.values(appState.daily).forEach(t => {
+      const taken = appState.supp.filter(x => suppDone(x, { tomas: {}, ...t }));
+      if (taken.length) add(t.dia, { icon: "💊", text: `Tomado: ${taken.map(x => x.name).join(", ")}`, tab: "hoy" });
+      if (glasses(t)) add(t.dia, { icon: "💧", text: `Agua: ${glasses(t)} de ${GLASSES} vasos`, tab: "hoy" });
+    });
+    const count = {};
+    appState.bebe.forEach(x => { const c = count[msDay(x.ini)] ||= { feeds: 0, meds: [], diapers: 0 }; if (FEEDS.includes(x.clase)) c.feeds++; else if (x.clase === "medicina") c.meds.push(babyText(x)); else c.diapers++; });
+    Object.entries(count).forEach(([d, c]) => {
+      if (c.feeds) add(d, { icon: "🍼", text: `${c.feeds} ${c.feeds === 1 ? "toma" : "tomas"}`, tab: "bebe" });
+      if (c.meds.length) add(d, { icon: "💊", text: `Bebé: ${c.meds.join("; ")}`, tab: "bebe" });
+      if (c.diapers) add(d, { icon: "🧷", text: `${c.diapers} ${c.diapers === 1 ? "pañal" : "pañales"}`, tab: "bebe" });
+    });
+    const pains = {};
+    appState.contraccion.forEach(x => { const d = msDay(x.ini); pains[d] = (pains[d] || 0) + 1; });
+    Object.entries(pains).forEach(([d, n]) => add(d, { icon: "⏱️", text: `${n} ${n === 1 ? "contracción" : "contracciones"}`, tab: "contracciones" }));
+    if (!cfgFechas) return days;
+    if (isBorn()) {
+      add(cfgFechas.nacimiento, { icon: "🎉", text: "Nació", tab: "bebe" }, true);
+      VACUNAS.filter(v => v.mes).forEach(v => { if (!allDocs["va_" + v.id]) add(addMonths(cfgFechas.nacimiento, v.mes), { icon: "💉", text: `Toca: ${v.n} (${v.mes} meses)`, tab: "vacunas" }); });
+    } else {
+      for (let w = 4; w <= 40; w++) add(addDays(cfgFechas.fum, w * 7), w === 40 ? { icon: "⭐", text: "Fecha probable de parto, semana 40", tab: "hoy" }
+        : { icon: "🤰", text: `Empieza la semana ${w}: ${BABY_SIZE[w][0].toLowerCase()}, ${BABY_SIZE[w][1]}`, img: window.IMAGENES?.fruta?.[w]?.src, tab: "hoy" });
     }
+    return days;
+  }
+
+  // Tramo en que toca cada control que todavía no tiene día pedido.
+  function openWindows() {
+    if (!cfgFechas) return [];
+    return appState.appointments.filter(a => !a.date && !a.done && apptWeeks(a)[0]).map(a => {
+      const [x, y] = apptWeeks(a), t = /^(\d\d\/\d\d\/\d{4}) – (\d\d\/\d\d\/\d{4})/.exec(windowText(a)), iso = s => s.split("/").reverse().join("-");
+      return { a, from: t ? iso(t[1]) : addDays(cfgFechas.fum, x * 7), to: t ? iso(t[2]) : addDays(cfgFechas.fum, y * 7 + 6) };
+    });
+  }
+
+  function moveMonth(n) {
+    const [y, m] = calMonth.split("-").map(Number), d = new Date(y, m - 1 + n, 1);
+    calMonth = dayKey(d.getFullYear(), d.getMonth() + 1, 1).slice(0, 7);
+    renderCalendar();
+  }
+  function goToday() { calDay = getTodayKey(); calMonth = calDay.slice(0, 7); renderCalendar(); }
+  function pickDay(k) { calDay = k; renderCalendar(); }
+
+  function renderCalendar() {
+    calDay ||= getTodayKey();
+    calMonth ||= calDay.slice(0, 7);
+    const [y, m] = calMonth.split("-").map(Number), total = new Date(y, m, 0).getDate(), blanks = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const events = calendarEvents(), windows = openWindows(), today = getTodayKey();
+    $("calTitle").textContent = new Date(y, m - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    let html = ["L", "M", "X", "J", "V", "S", "D"].map(d => `<div class="cal-head">${d}</div>`).join("") + "<div></div>".repeat(blanks);
+    for (let d = 1; d <= total; d++) {
+      const k = dayKey(y, m, d), list = events[k] || [], main = list.find(e => e.img) || list[0], rest = [...new Set(list.filter(e => e !== main).map(e => e.icon))].slice(0, 3);
+      const inWindow = windows.some(w => k >= w.from && k <= w.to);
+      html += `<button class="cal-day${k === today ? " today" : ""}${k === calDay ? " picked" : ""}${inWindow ? " window" : ""}" onclick="pickDay('${k}')" aria-label="${d}: ${list.length ? esc(list.map(e => e.text).join("; ").slice(0, 200)) : "sin nada"}">
+        <span class="cal-num">${d}</span>${main ? main.img ? `<img src="${esc(main.img)}" alt="">` : `<span class="cal-icon">${esc(main.icon)}</span>` : ""}<span class="cal-rest">${esc(rest.join(""))}</span></button>`;
+    }
+    $("calGrid").innerHTML = html;
+    const week = !cfgFechas ? "" : isBorn() && calDay >= cfgFechas.nacimiento ? "" : calDay >= cfgFechas.fum && calDay <= addDays(cfgFechas.fum, 294) ? ageOn(cfgFechas.fum, calDay) : "";
+    const rows = [...(events[calDay] || []).map(e => ({ ...e })), ...windows.filter(w => calDay >= w.from && calDay <= w.to).map(w => ({ icon: "🗓️", text: `En plazo, sin día pedido: ${w.a.title}`, tab: "citas" }))];
+    $("calDetail").innerHTML = `<div class="row-title" style="margin-top:12px;"><span class="cap">${esc(parseDay(calDay).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }))}</span>${week ? ` • ${week}` : ""}</div>
+      ${rows.map(e => `<div class="food-item" onclick="openFromCalendar('${e.tab}')" style="cursor:pointer; justify-content:flex-start;">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : `<span style="font-size:1.3rem;">${esc(e.icon)}</span>`}<div style="min-width:0; overflow-wrap:anywhere; font-size:0.85rem;">${esc(e.text)}</div></div>`).join("") || `<p class="hint">Nada anotado este día.</p>`}
+      <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="newApptOn('${calDay}')">+ Cita este día</button>`;
+  }
+  function openFromCalendar(tab) {
+    switchTab(tab);
+    if (tab === "citas") $("appointmentsList").scrollIntoView({ behavior: "smooth" });
+    else window.scrollTo(0, 0);
+  }
+  function newApptOn(day) {
+    $("newApptForm").style.display = "block";
+    $("apptDateIn").value = day;
+    $("newApptForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("apptTitleIn").focus({ preventScroll: true });
+  }
+
+  // ---------- Google Calendar ----------
+  function saveAlertTime(avisoHora) {
+    if (avisoHora < "05:00" || avisoHora > "22:00") return showToast("Elige una hora entre las 5:00 y las 22:00");
+    patchItem("config", { avisoHora });
+    showToast(`Avisará a las ${avisoHora}`);
+  }
+  async function phoneCalendar(accion) {
+    const r = await ask({ op: "calendario", accion });
+    if (!r) return;
+    $("gcalBox").innerHTML = (r.fallo ? `<p class="hint" style="color:var(--danger);">Google Calendar no aceptó el último cambio: ${esc(r.fallo)}</p>` : "")
+      + (r.creado ? `<div class="row-title">El calendario «Citas» está en tu Google Calendar.</div><p class="hint">Se pone al día solo. Compártelo con ella desde ${link("https://calendar.google.com/calendar/r/settings", "los ajustes de Google Calendar")}, en la PC: Citas, Compartido con, Añadir personas, con «Ver todos los detalles».</p>
+        <button class="btn btn-outline btn-sm" onclick="phoneCalendar('rehacer')">Volver a pasar todas</button>`
+        : `<button class="btn btn-primary btn-sm" onclick="phoneCalendar('crear')">Crear el calendario</button>`);
+    if (accion !== "ver") showToast(r.fallo ? "Google Calendar dio un error" : "Citas pasadas a Google Calendar");
+  }
+
+  function saveFile(name, blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  // ---------- Gráficos ----------
+  // Peso fetal estimado, g: semana, percentil 10, 50 y 90. OMS, Kiserud y otros, PLoS Med 2017, tabla 11 (los dos sexos).
+  const OMS_FETAL = [[14, 78, 90, 104], [15, 99, 114, 132], [16, 124, 144, 166], [17, 155, 179, 207], [18, 192, 222, 255], [19, 235, 272, 313], [20, 286, 330, 380], [21, 345, 398, 458], [22, 412, 476, 548],
+    [23, 489, 565, 650], [24, 576, 665, 765], [25, 673, 778, 894], [26, 780, 902, 1038], [27, 898, 1039, 1196], [28, 1026, 1189, 1368], [29, 1165, 1350, 1554], [30, 1313, 1523, 1753], [31, 1470, 1707, 1964],
+    [32, 1635, 1901, 2187], [33, 1807, 2103, 2419], [34, 1985, 2312, 2659], [35, 2167, 2527, 2904], [36, 2352, 2745, 3153], [37, 2537, 2966, 3403], [38, 2723, 3186, 3652], [39, 2905, 3403, 3897], [40, 3084, 3617, 4135]];
+  const URL_OMS_FETAL = "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220";
+  // Aumento total recomendado para un solo bebé, kg, según el IMC previo. Institute of Medicine (EE. UU.), 2009, tabla S-1. Supone de 0,5 a 2 kg en el primer trimestre.
+  const IOM = [[18.5, 12.5, 18], [25, 11.5, 16], [30, 7, 11.5], [Infinity, 5, 9]];
+  const URL_IOM = "https://www.nationalacademies.org/read/12584/chapter/2";
+  // Percentiles 3, 50 y 97 por mes cumplido, de 0 a 24. Patrones de crecimiento infantil de la OMS.
+  const OMS_BEBE = {
+    "niño": { kg: [[2.5, 3.3, 4.3], [3.4, 4.5, 5.7], [4.4, 5.6, 7], [5.1, 6.4, 7.9], [5.6, 7, 8.6], [6.1, 7.5, 9.2], [6.4, 7.9, 9.7], [6.7, 8.3, 10.2], [7, 8.6, 10.5], [7.2, 8.9, 10.9], [7.5, 9.2, 11.2], [7.7, 9.4, 11.5], [7.8, 9.6, 11.8], [8, 9.9, 12.1], [8.2, 10.1, 12.4], [8.4, 10.3, 12.7], [8.5, 10.5, 12.9], [8.7, 10.7, 13.2], [8.9, 10.9, 13.5], [9, 11.1, 13.7], [9.2, 11.3, 14], [9.3, 11.5, 14.3], [9.5, 11.8, 14.5], [9.7, 12, 14.8], [9.8, 12.2, 15.1]],
+      cm: [[46.3, 49.9, 53.4], [51.1, 54.7, 58.4], [54.7, 58.4, 62.2], [57.6, 61.4, 65.3], [60, 63.9, 67.8], [61.9, 65.9, 69.9], [63.6, 67.6, 71.6], [65.1, 69.2, 73.2], [66.5, 70.6, 74.7], [67.7, 72, 76.2], [69, 73.3, 77.6], [70.2, 74.5, 78.9], [71.3, 75.7, 80.2], [72.4, 76.9, 81.5], [73.4, 78, 82.7], [74.4, 79.1, 83.9], [75.4, 80.2, 85.1], [76.3, 81.2, 86.2], [77.2, 82.3, 87.3], [78.1, 83.2, 88.4], [78.9, 84.2, 89.5], [79.7, 85.1, 90.5], [80.5, 86, 91.6], [81.3, 86.9, 92.6], [82.1, 87.8, 93.6]] },
+    "niña": { kg: [[2.4, 3.2, 4.2], [3.2, 4.2, 5.4], [4, 5.1, 6.5], [4.6, 5.8, 7.4], [5.1, 6.4, 8.1], [5.5, 6.9, 8.7], [5.8, 7.3, 9.2], [6.1, 7.6, 9.6], [6.3, 7.9, 10], [6.6, 8.2, 10.4], [6.8, 8.5, 10.7], [7, 8.7, 11], [7.1, 8.9, 11.3], [7.3, 9.2, 11.6], [7.5, 9.4, 11.9], [7.7, 9.6, 12.2], [7.8, 9.8, 12.5], [8, 10, 12.7], [8.2, 10.2, 13], [8.3, 10.4, 13.3], [8.5, 10.6, 13.5], [8.7, 10.9, 13.8], [8.8, 11.1, 14.1], [9, 11.3, 14.3], [9.2, 11.5, 14.6]],
+      cm: [[45.6, 49.1, 52.7], [50, 53.7, 57.4], [53.2, 57.1, 60.9], [55.8, 59.8, 63.8], [58, 62.1, 66.2], [59.9, 64, 68.2], [61.5, 65.7, 70], [62.9, 67.3, 71.6], [64.3, 68.7, 73.2], [65.6, 70.1, 74.7], [66.8, 71.5, 76.1], [68, 72.8, 77.5], [69.2, 74, 78.9], [70.3, 75.2, 80.2], [71.3, 76.4, 81.4], [72.4, 77.5, 82.7], [73.3, 78.6, 83.9], [74.3, 79.7, 85], [75.2, 80.7, 86.2], [76.2, 81.7, 87.3], [77, 82.7, 88.4], [77.9, 83.7, 89.4], [78.7, 84.6, 90.5], [79.6, 85.5, 91.5], [80.3, 86.4, 92.5]] }
+  };
+  const URL_OMS_BEBE = "https://www.who.int/tools/child-growth-standards/standards";
+  const num1 = (n, d = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: d });
+  const readNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" ? null : Number(v); };
+  const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  const charts = {};     // lo que necesita cada gráfico para contestar al dedo
+
+  // g: { x: [min, max], step, xName, now, at, plots: [{ name, unit, zero, room, band: [[x, bajo, medio|null, alto]], pts: [[x, y]] }] }
+  // Cada serie va en su franja con su escala, una debajo de otra y con las mismas semanas: con dos escalas en un solo cuadro,
+  // el cruce de las líneas parecería decir algo. "room" deja aire arriba y abajo: un kilo no tiene que parecer una caída. Lo medido es línea continua; la referencia, gris y punteada.
+  function chartSvg(id, g) {
+    const W = 340, L = 38, R = 10, two = g.plots.length > 1, plots = g.plots.filter(p => p.band.length || p.pts.length);
+    if (!plots.length) return "";
+    const X = v => +(L + (v - g.x[0]) / (g.x[1] - g.x[0]) * (W - L - R)).toFixed(1);
+    charts[id] = { ...g, plots, W, X };
+    const text = (x, y, s, extra = "") => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="10" fill="#6E6569" ${extra}>${esc(s)}</text>`;
+    let out = "", y1 = 14;
+    plots.forEach(p => {
+      if (two) { y1 += 14; out += text(W - R, y1 - 5, `${p.name} (${p.unit})`, 'text-anchor="end" font-weight="bold" style="fill:#262224"'); }
+      const y2 = y1 + (two ? 105 : 150), ys = [...p.band.flatMap(b => [b[1], b[3]]), ...p.pts.flatMap(q => [q[1] - (p.room || 0), q[1] + (p.room || 0)])], floor = p.zero ? 0 : Infinity;
+      const raw = (Math.max(...ys) - Math.min(...ys, floor)) || 4, mag = 10 ** Math.floor(Math.log10(raw / 4)), gap = [1, 2, 5, 10].map(k => k * mag).find(k => raw / k <= 5);
+      const lo = Math.floor(Math.min(...ys, floor) / gap) * gap, hi = Math.max(lo + gap, Math.ceil(Math.max(...ys) / gap) * gap);
+      const Y = v => +(y2 - (v - lo) / (hi - lo) * (y2 - y1)).toFixed(1);
+      for (let v = lo; v <= hi + gap / 2; v += gap) out += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EAE2E5"/>${text(L - 5, Y(v) + 3, num1(v), 'text-anchor="end"')}`;
+      if (p.band.length) {
+        out += `<polygon points="${[...p.band.map(b => `${X(b[0])},${Y(b[3])}`), ...[...p.band].reverse().map(b => `${X(b[0])},${Y(b[1])}`)].join(" ")}" fill="#DDD6DA"/>`;
+        if (p.band[0][2] !== null) out += `<polyline points="${p.band.map(b => `${X(b[0])},${Y(b[2])}`).join(" ")}" fill="none" stroke="#6E6569" stroke-width="2" stroke-dasharray="5 4"/>`;
+      }
+      if (p.pts.length > 1) out += `<polyline points="${p.pts.map(q => `${X(q[0])},${Y(q[1])}`).join(" ")}" fill="none" stroke="#9D4E6E" stroke-width="2"/>`;
+      p.pts.forEach(q => { out += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" fill="#9D4E6E" stroke="#fff" stroke-width="1.5"/>`; });
+      const last = p.pts[p.pts.length - 1];
+      if (last) out += text(Math.min(X(last[0]) + 8, W - 46), Y(last[1]) + 3, `${num1(last[1])} ${p.unit}`, 'font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke" style="fill:#262224"');
+      y1 = y2 + 10;
+    });
+    const bottom = y1 - 10, H = bottom + 30;
+    for (let v = Math.ceil(g.x[0] / g.step) * g.step; v <= g.x[1]; v += g.step) out += text(X(v), H - 16, v, 'text-anchor="middle"');
+    out += text(W - R, H - 4, g.xName, 'text-anchor="end"');
+    if (g.now >= g.x[0] && g.now <= g.x[1]) out = `<line x1="${X(g.now)}" x2="${X(g.now)}" y1="14" y2="${bottom}" stroke="#7A3752"/>${text(X(g.now), 10, "hoy", 'text-anchor="middle"')}` + out;
+    out += `<line id="${id}_line" y1="14" y2="${bottom}" stroke="#262224" stroke-dasharray="2 2" visibility="hidden"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; display:block; touch-action:pan-y;" role="img" aria-label="${esc(g.name)}" onpointerdown="readChart('${id}', event)" onpointermove="readChart('${id}', event)">${out}</svg><div class="chart-read" id="${id}_read">Toca el gráfico para leer los valores.</div>`;
+  }
+  function readChart(id, ev) {
+    const g = charts[id], box = ev.currentTarget.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * g.W;
+    const near = list => list.reduce((a, b) => Math.abs(g.X(b[0]) - px) < Math.abs(g.X(a[0]) - px) ? b : a), close = v => Math.abs(g.X(v[0]) - px) < 12;
+    const point = g.plots.flatMap(p => p.pts).filter(close), bands = g.plots.flatMap(p => p.band);
+    if (!point.length && !bands.length) return;
+    const at = near(point.length ? point : bands)[0], line = $(id + "_line");
+    line.setAttribute("x1", g.X(at)); line.setAttribute("x2", g.X(at)); line.setAttribute("visibility", "visible");
+    const parts = g.plots.map(p => {
+      const q = p.pts.find(v => v[0] === at), b = p.band.length ? near(p.band) : null, name = g.plots.length > 1 ? p.name.split(",")[0] + " " : "";
+      return q ? `${name}${num1(q[1])} ${p.unit}` : b && close(b) ? `${name}referencia de ${num1(b[1])} a ${num1(b[3])} ${p.unit}${b[2] === null ? "" : `, la mitad está en ${num1(b[2])} o menos`}` : "";
+    }).filter(Boolean);
+    $(id + "_read").textContent = `${g.at(at)}: ${parts.join("; ")}`;
+  }
+
+  const weekAt = day => dayDiff(parseDay(cfgFechas.fum), parseDay(day)) / 7;
+  const measures = clase => appState.medida.filter(x => x.clase === clase).sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.orden - b.orden);
+  function weightRange() {
+    const { pesoPrevio: kg, altura } = cfgFechas;
+    if (!kg || !altura) return null;
+    const bmi = kg / (altura / 100) ** 2;
+    return { bmi, total: IOM.find(r => bmi < r[0]).slice(1) };
+  }
+  function evolutionChart() {
+    const r = weightRange(), base = cfgFechas.pesoPrevio, points = (clase, k) => measures(clase).map(x => [weekAt(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= 42);
+    const range = r ? Array.from({ length: 41 }, (_, w) => {
+      const at = (first, end) => base + (w <= 13 ? first * w / 13 : first + (end - first) * (w - 13) / 27);
+      return [w, at(0.5, r.total[0]), null, at(2, r.total[1])];
+    }) : [];
+    return chartSvg("chEvo", {
+      name: "Peso de mamá y peso de referencia del bebé por semana", x: [0, 42], step: 4, xName: "semana de embarazo", now: isBorn() ? -1 : weekAt(getTodayKey()), at: w => `Semana ${Math.floor(w)}`,
+      plots: [{ name: "Mamá", unit: "kg", band: range, pts: points("mama", "kg"), room: 4 }, { name: "Bebé, referencia", unit: "g", zero: true, band: OMS_FETAL, pts: points("eco", "g") }]
+    });
+  }
+  const measureRows = (clases, del) => clases.flatMap(measures).sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(x => `<div class="food-item"><div><div class="row-title">${esc(x.text)}</div><div class="check-meta">${esc(fmtDay(x.fecha))}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>${del ? `<button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="editMeasure('${esc(x.id)}')">Corregir</button><button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button>` : ""}</div>`).join("");
+
+  function evolutionHtml() {
+    const r = weightRange(), w = Math.floor(weekAt(getTodayKey())), ref = OMS_FETAL.find(x => x[0] === w), last = measures("mama").pop(), base = cfgFechas.pesoPrevio;
+    const now = [last ? `Mamá: ${num1(last.kg)} kg${base ? `, ${last.kg >= base ? "+" : "−"}${num1(Math.abs(last.kg - base))} kg desde antes del embarazo` : ""}` : "",
+      isBorn() ? "" : ref ? `Bebé, semana ${w}: la referencia va de ${num1(ref[1])} a ${num1(ref[3])} g` : w < 14 ? "Bebé: la referencia de peso empieza en la semana 14" : ""].filter(Boolean);
+    return `${now.map(t => `<div class="row-title">${t}</div>`).join("")}${evolutionChart()}
+      <p class="hint">Arriba, línea continua: los pesos de mamá, en kilos. ${r ? `La franja gris es el aumento recomendado para un IMC previo de ${num1(r.bmi)} y un solo bebé, de ${num1(r.total[0])} a ${num1(r.total[1])} kg al final. ${link(URL_IOM, "Institute of Medicine (EE. UU.), 2009")}, trazada en línea recta entre semanas. Lo valora la matrona.` : "Con el peso de antes del embarazo y la altura, sale también la franja recomendada."}</p>
+      <p class="hint">Abajo, línea punteada: el peso de referencia de un bebé en cada semana, en gramos, con la franja donde están 8 de cada 10, de los dos sexos. Es de otros bebés, no mide al vuestro. Los puntos son lo que estimen las ecografías. ${link(URL_OMS_FETAL, "Curvas de la OMS, 2017")}.</p>`;
+  }
+  function renderEvolution() {
+    if (!cfgFechas) return;
+    $("evoBox").innerHTML = evolutionHtml();
+    $("measureList").innerHTML = measureRows(["mama", "eco"], true) || `<p class="hint">Todavía no hay pesos.</p>`;
+    $("bodyNow").textContent = cfgFechas.pesoPrevio ? `Antes del embarazo: ${num1(cfgFechas.pesoPrevio)} kg${cfgFechas.altura ? `, ${num1(cfgFechas.altura)} cm` : ""}` : "Falta el peso de antes del embarazo.";
+  }
+  // Propone el primer peso anotado si es de las dos primeras semanas; no lo da por bueno hasta que lo guardan.
+  function editBody() {
+    const first = measures("mama")[0], early = !cfgFechas.pesoPrevio && first && weekAt(first.fecha) < 2 ? first : null;
+    $("bodyKgIn").value = cfgFechas.pesoPrevio || early ? num1(cfgFechas.pesoPrevio || early.kg) : "";
+    $("bodyCmIn").value = cfgFechas.altura ? num1(cfgFechas.altura) : "";
+    $("bodyHint").textContent = early ? `Puse el peso del ${fmtDay(early.fecha)}, el primero anotado. Si el de antes del embarazo era otro, cámbialo.` : "";
+    toggleForm("bodyForm");
+  }
+  function saveBody() {
+    const kg = readNum("bodyKgIn"), cm = readNum("bodyCmIn");
+    if (!(kg >= 30 && kg <= 250)) return showToast("Pon el peso en kg, de 30 a 250");
+    if (cm !== null && !(cm >= 120 && cm <= 220)) return showToast("Pon la altura en cm, de 120 a 220");
+    patchItem("config", { pesoPrevio: kg, altura: cm });
+    toggleForm("bodyForm");
+  }
+  const MEASURES = {
+    mama: { name: "Peso de mamá", date: "moDateIn", fields: [["kg", "moKgIn", 30, 250, "Peso"]] },
+    eco: { name: "Peso estimado por ecografía", date: "ecoDateIn", fields: [["g", "ecoGIn", 5, 6500, "Peso"]] },
+    crecimiento: { name: "Bebé", date: "grDateIn", fields: [["kg", "grKgIn", 0.3, 30, "Peso"], ["cm", "grCmIn", 20, 110, "Talla"]] }
+  };
+  let editing = null;     // la medida que se está corrigiendo
+  function editMeasure(id) {
+    const x = allDocs[id], m = MEASURES[x.clase];
+    editing = id;
+    $(m.date).value = x.fecha;
+    m.fields.forEach(([k, el]) => $(el).value = x[k] ? num1(x[k], 2) : "");
+    $(m.fields[0][1]).focus();
+    showToast("Corrígelo y pulsa Guardar");
+  }
+  function addMeasure(clase) {
+    const m = MEASURES[clase], fecha = $(m.date).value || getTodayKey(), data = {};
+    if (fecha > getTodayKey()) return showToast("Esa fecha todavía no llegó");
+    for (const [k, el, min, max, name] of m.fields) {
+      const v = readNum(el);
+      if (v === null) continue;
+      if (!(v >= min && v <= max)) return showToast(`${name}: de ${min} a ${max} ${k}`);
+      data[k] = v;
+    }
+    if (!Object.keys(data).length) return showToast("Pon el número");
+    const text = m.name + ": " + Object.entries(data).map(([k, v]) => `${num1(v, 2)} ${k}`).join(", ");
+    if (allDocs[editing]?.clase === clase) patchItem(editing, { fecha, ...Object.fromEntries(m.fields.map(f => [f[0], data[f[0]] ?? null])), text });
+    else addItem("medida", { id: newId("me"), clase, fecha, ...data, text, orden: Date.now() });
+    editing = null;
+    [m.date, ...m.fields.map(f => f[1])].forEach(el => $(el).value = "");
+    showToast("Guardado");
+  }
+
+  // Curvas del bebé ya nacido.
+  function growthHtml() {
+    const sexo = cfgFechas?.sexo, list = measures("crecimiento");
+    if (!isBorn()) return `<p class="hint">Empieza cuando anotéis la fecha de nacimiento.</p>`;
+    const month = day => dayDiff(parseDay(cfgFechas.nacimiento), parseDay(day)) / 30.4375, top = Math.min(24, Math.max(6, Math.ceil(month(getTodayKey()) + 2)));
+    const one = (id, k, name) => `<div class="row-title" style="margin-top:8px;">${name}</div>` + (chartSvg(id, { name, x: [0, top], step: top > 12 ? 3 : 1, xName: "meses", plots: [{ name, unit: k, band: sexo ? OMS_BEBE[sexo][k].slice(0, top + 1).map((v, m) => [m, ...v]) : [], pts: list.filter(x => x[k]).map(x => [month(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= top) }], now: month(getTodayKey()), at: m => `${num1(m)} meses` }) || `<p class="hint">Falta el primer dato.</p>`);
+    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `Franja gris: 94 de cada 100 bebés sanos de esa edad (percentiles 3 a 97). ${link(URL_OMS_BEBE, "Patrones de la OMS")}. Si nació antes de la 37, el pediatra corrige la edad.` : "Elegid niño o niña para ver la curva de la OMS."}</p>`;
+  }
+  function renderGrowth() {
+    $("sexIn").value = cfgFechas?.sexo || "";
+    $("growthBox").innerHTML = growthHtml();
+    $("growthList").innerHTML = measureRows(["crecimiento"], true);
+  }
+
+  // ---------- Contracciones ----------
+  const runningPain = () => appState.contraccion.find(x => !x.fin);
+  function togglePain() {
+    const x = runningPain();
+    if (x) patchItem(x.id, { fin: Date.now() });
+    else addItem("contraccion", { id: newId("co"), ini: Date.now(), fin: null });
+  }
+  const spanText = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}`; };
+  function painSummary() {
+    const list = [...appState.contraccion].sort((a, b) => b.ini - a.ini), hour = list.filter(x => x.fin && x.ini > Date.now() - 3600000);
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length, gaps = hour.slice(1).map((x, i) => hour[i].ini - x.ini);
+    return { list, text: hour.length ? `En la última hora: ${hour.length}${gaps.length ? `, cada ${spanText(mean(gaps))} de media` : ""}, y duran ${spanText(mean(hour.map(x => x.fin - x.ini)))}.` : "Ninguna en la última hora." };
+  }
+  function renderPains() {
+    const { list, text } = painSummary(), run = runningPain();
+    $("painBtn").textContent = run ? "Terminó" : "Empieza una contracción";
+    $("painClock").style.display = run ? "" : "none";
+    $("painSummary").textContent = text;
+    $("painList").innerHTML = list.slice(0, 20).map((x, i) => `<div class="food-item"><div><div class="row-title">${hourText(x.ini)}${x.fin ? `, ${spanText(x.fin - x.ini)}` : ", en curso"}</div><div class="check-meta">${list[i + 1] && x.ini - list[i + 1].ini < 7200000 ? `${spanText(x.ini - list[i + 1].ini)} desde que empezó la anterior` : new Date(x.ini).toLocaleDateString("es-ES")}</div></div><button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button></div>`).join("");
+    tickClocks();
+  }
+
+  // ---------- Vacunas ----------
+  // Calendario común del Consejo Interterritorial, 2026. Lo que cambia por comunidad está dicho en "d".
+  const VACUNAS = [
+    { id: "dtpa", n: "Tosferina (dTpa)", d: "Una dosis en cada embarazo, desde la semana 27; mejor en la 27 o 28.", sem: [27, 28] },
+    { id: "gripe_emb", n: "Gripe", d: "En temporada, en cualquier trimestre." },
+    { id: "covid_emb", n: "COVID-19", d: "En temporada, en cualquier trimestre." },
+    { id: "vrs", n: "Virus sincitial (nirsevimab)", d: "Si nace fuera de la campaña de octubre a marzo, al empezar la siguiente, con menos de 6 meses.", bebe: true },
+    ...[2, 4, 11].map(m => ({ id: "hexa_" + m, n: "Hexavalente", d: "Difteria, tétanos, tosferina, polio, Hib y hepatitis B.", mes: m })),
+    ...[2, 4, 11].map(m => ({ id: "neumo_" + m, n: "Neumococo", d: "Algunas comunidades suman otra a los 6 meses.", mes: m })),
+    ...[2, 4, 12].map(m => ({ id: "menb_" + m, n: "Meningococo B", d: "", mes: m })),
+    ...[2, 4].map(m => ({ id: "rota_" + m, n: "Rotavirus", d: "Oral. Según la marca lleva una tercera a los 6 meses.", mes: m })),
+    { id: "menc_4", n: "Meningococo C o ACWY", d: "Cuál de las dos, y si toca a los 4 meses, depende de la comunidad.", mes: 4 },
+    { id: "menc_12", n: "Meningococo C o ACWY", d: "Cuál de las dos depende de la comunidad.", mes: 12 },
+    { id: "gripe_6", n: "Gripe", d: "Una por temporada, de los 6 meses a los 5 años.", mes: 6 },
+    { id: "tv_12", n: "Triple vírica", d: "Sarampión, rubeola y paperas.", mes: 12 },
+    { id: "varicela_15", n: "Varicela", d: "", mes: 15 }
+  ];
+  // Enlaces de la página del Ministerio de Sanidad con los calendarios de cada comunidad, vista el 25/12/2026.
+  const COMUNIDADES = {
+    "Andalucía": "https://www.juntadeandalucia.es/organismos/saludyfamilias/areas/salud-vida/vacunas/paginas/calendario-vacunacion.html",
+    "Aragón": "https://www.aragon.es/salud-publica/vacunaciones/calendarios-y-actualizaciones",
+    "Asturias": "https://www.astursalud.es/noticias/-/noticias/calendario-de-vacunacion-del-principado-de-asturias-2025",
+    "Baleares": "https://www.caib.es/sites/vacunacions/es/calendario_sistematico_vacunacion_inuminzacions_largo_toda_vida/",
+    "Canarias": "https://www3.gobiernodecanarias.org/sanidad/scs/contenidoGenerico.jsp?idCarpeta=fd4cc535-588f-11e1-92c3-9195656fdecf&idDocument=fc7b7e8d-0efd-11de-9de1-998efb13096d",
+    "Cantabria": "https://saludcantabria.es/portal-de-vacunacion",
+    "Castilla y León": "https://www.saludcastillayleon.es/profesionales/es/vacunaciones",
+    "Castilla-La Mancha": "https://sanidad.castillalamancha.es/ciudadanos/vacunacion/calendario-vacunaciones",
+    "Cataluña": "https://salutpublica.gencat.cat/ca/ambits/promocio/vacunacions/calendari-vacunacions-sistematiques/",
+    "Comunidad Valenciana": "https://vacunaciones.san.gva.es/es/calendario-vacunaciones",
+    "Extremadura": "https://saludextremadura.ses.es/web/476",
+    "Galicia": "https://www.sergas.es/Saude-publica/Calendario-comun-vacinacion",
+    "Madrid": "https://www.comunidad.madrid/servicios/salud/vacunas",
+    "Murcia": "https://www.murciasalud.es/pagina.php?id=399382&idsec=824",
+    "Navarra": "http://www.navarra.es/home_es/Temas/Portal+de+la+Salud/Ciudadania/Me+cuido/Etapas+de+la+vida/Infancia+adolescencia+y+juventud/Vacunacion/Vacunaciones.htm",
+    "País Vasco": "https://www.euskadi.eus/web01-a2adik/es/contenidos/informacion/calendario_vacunaciones/es_def/index.shtml",
+    "La Rioja": "https://www.riojasalud.es/salud-publica-consumo/epidemiologia/vacunaciones",
+    "Ceuta": "https://www.ceuta.es/ceuta/programas/calendario-vacunaciones",
+    "Melilla": "https://www.melilla.es/melillaportal/contenedor.jsp?seccion=s_fdes_d4_v1.jsp&contenido=32611&nivel=1400&tipo=6&codResi=1&language=es&codMenu=319&codMenuPN=601&codMenuSN=2&codMenuTN=154"
+  };
+  function toggleVaccine(id) {
+    const v = VACUNAS.find(x => x.id === id), doc = "va_" + id;
+    if (allDocs[doc]) removeItem(doc);
+    else addItem("vacuna", { id: doc, nombre: v.mes ? `${v.n} (${v.mes} meses)` : v.n, fecha: getTodayKey(), orden: Date.now() });
+  }
+  function addVaccine() {
+    const nombre = $("vacNameIn").value.trim();
+    if (!nombre) return showToast("Escribe la vacuna");
+    addItem("vacuna", { id: newId("vx"), nombre, fecha: $("vacDateIn").value || getTodayKey(), orden: Date.now() });
+    $("vacNameIn").value = $("vacDateIn").value = "";
+  }
+  function renderVaccines() {
+    const com = cfgFechas?.comunidad;
+    $("comIn").value = com || "";
+    $("comLink").innerHTML = com && COMUNIDADES[com] ? `Mirad el ${link(COMUNIDADES[com], `calendario oficial de ${com}`)}: manda ese. Las dosis que sume, anotadlas abajo.` : "Cada comunidad cambia o suma alguna dosis.";
+    const row = v => {
+      const doc = allDocs["va_" + v.id], born = isBorn() ? cfgFechas.nacimiento : null;
+      const when = v.mes ? `${v.mes} meses${born ? `, ${fmtDay(addMonths(born, v.mes))}` : ""}` : v.sem && cfgFechas ? `Semanas ${v.sem[0]} y ${v.sem[1]}: del ${fmtDay(addDays(cfgFechas.fum, v.sem[0] * 7))} al ${fmtDay(addDays(cfgFechas.fum, v.sem[1] * 7 + 6))}` : "";
+      return `<div class="check-item ${doc ? "checked" : ""}"><div class="check-box" role="checkbox" aria-checked="${!!doc}" aria-label="${esc(v.n)}" onclick="toggleVaccine('${v.id}')">${doc ? "✓" : ""}</div><div class="check-body"><div class="check-title">${esc(v.n)}</div><div class="check-meta">${[when, v.d].filter(Boolean).map(esc).join(". ")}</div>
+        ${doc ? `<input type="date" aria-label="Fecha en que se puso" value="${esc(doc.fecha)}" onchange="patchItem('va_${v.id}', { fecha: this.value })" style="margin-top:4px; max-width:170px;">` : ""}</div></div>`;
+    };
+    const own = appState.vacuna.filter(x => !x.id.startsWith("va_"));
+    $("vacList").innerHTML = `${isBorn() ? "" : `<div class="row-title" style="margin-top:10px;">En el embarazo</div>${VACUNAS.filter(v => !v.mes && !v.bebe).map(row).join("")}`}
+      <div class="row-title" style="margin-top:14px;">El bebé</div>${VACUNAS.filter(v => v.mes || v.bebe).sort((a, b) => (a.mes || 0) - (b.mes || 0)).map(row).join("")}
+      ${own.map(x => `<div class="food-item"><div><div class="row-title">${esc(x.nombre)}</div><div class="check-meta">${esc(fmtDay(x.fecha))}</div></div><button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button></div>`).join("")}`;
+  }
+
+  // ---------- PDF para la consulta ----------
+  // PDF mínimo hecho a mano: texto en Helvetica y una imagen por gráfico. Así no hace falta ninguna librería.
+  const pdfClean = s => String(s).replace(/[–—−]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, "...").replace(/→/g, "a").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/€/g, "EUR").replace(/μ/g, "µ").replace(/•/g, "·").replace(/[^\n\x20-\x7e\xa1-\xff]/g, "").replace(/ {2,}/g, " ").trim();
+  function buildPdf(items) {
+    const W = 595, H = 842, M = 48, ctx = document.createElement("canvas").getContext("2d");
+    const pages = [[]], images = [];
+    let y = H - M;
+    const page = () => pages[pages.length - 1], need = h => { if (y - h < M) { pages.push([]); y = H - M; } };
+    const write = (text, size, bold) => {
+      ctx.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`;
+      pdfClean(text).split("\n").forEach(par => {
+        let line = "";
+        const flush = () => { need(size * 1.4); y -= size * 1.4; page().push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${M} ${y.toFixed(1)} Td (${line.replace(/([\\()])/g, "\\$1")}) Tj ET`); line = ""; };
+        par.split(" ").forEach(word => {
+          while (ctx.measureText(word).width > W - 2 * M - 10) { if (line) flush(); let k = word.length; while (ctx.measureText(word.slice(0, k)).width > W - 2 * M - 10) k--; line = word.slice(0, k); flush(); word = word.slice(k); }
+          if (line && ctx.measureText(line + " " + word).width > W - 2 * M - 10) flush();
+          line = line ? line + " " + word : word;
+        });
+        flush();
+      });
+    };
+    items.forEach(i => {
+      if (i.h1) write(i.h1, 18, true);
+      else if (i.h2) { need(50); y -= 10; write(i.h2, 12.5, true); y -= 2; }
+      else if (i.img) { const w = 380, h = w * i.img.h / i.img.w; need(h + 6); y -= h + 4; images.push(i.img); page().push(`q ${w} 0 0 ${h.toFixed(1)} ${M} ${y.toFixed(1)} cm /I${images.length} Do Q`); }
+      else write(i.t, 10.5);
+    });
+    const objs = [], add = s => objs.push(s);          // objeto n = objs[n - 1]
+    const firstPage = 5 + images.length;
+    add("<< /Type /Catalog /Pages 2 0 R >>");
+    add(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${firstPage + i * 2} 0 R`).join(" ")}] >>`);
+    ["Helvetica", "Helvetica-Bold"].forEach(f => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
+    images.forEach(i => add(`<< /Type /XObject /Subtype /Image /Width ${i.w} /Height ${i.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${i.data.length} >>\nstream\n${i.data}\nendstream`));
+    const res = `<< /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${images.map((_, i) => `/I${i + 1} ${5 + i} 0 R`).join(" ")} >> >>`;
+    pages.forEach((ops, i) => {
+      const body = ops.join("\n");
+      add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources ${res} /Contents ${firstPage + i * 2 + 1} 0 R >>`);
+      add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
+    });
+    let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
+    const at = objs.map((o, i) => { const n = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return n; });
+    const xref = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([Uint8Array.from(out, c => c.charCodeAt(0))], { type: "application/pdf" });
+  }
+  async function svgToJpeg(html) {
+    const svg = /<svg[\s\S]*<\/svg>/.exec(html)?.[0];
+    if (!svg) return null;
+    const c = document.createElement("canvas");
+    c.width = 1020; c.height = 3 * /viewBox="0 0 340 (\d+)/.exec(svg)[1];
+    const img = await loadImage(new Blob([svg.replace("<svg ", `<svg width="${c.width}" height="${c.height}" `)], { type: "image/svg+xml" }));
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return { w: c.width, h: c.height, data: atob(b64(c.toDataURL("image/jpeg", 0.9))) };
+  }
+
+  async function medicalPdf() {
+    if (!cfgFechas) return;
+    const g = calcGestation(), days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i)), out = [], today = getTodayKey();
+    const h2 = s => out.push({ h2: s }), t = s => out.push({ t: s }), section = (name, rows) => { if (rows.length) { h2(name); rows.forEach(t); } };
+    out.push({ h1: "Resumen para la consulta" });
+    t(`Hecho el ${fmtDay(today)} con lo que anotó la familia. No es un informe médico.`);
+    if (isBorn()) t(`Nació el ${fmtDay(cfgFechas.nacimiento)}. Edad: ${babyAge()}.`);
+    else {
+      t(`Hoy: ${g.weeks} semanas + ${g.days} días. FPP: ${fmtDay(cfgFechas.fpp)}, según ${cfgFechas.segun ? `${cfgFechas.segun.fuente.toLowerCase()}, ${fmtDay(cfgFechas.segun.fecha)} (${cfgFechas.segun.dicho})` : "el cálculo inicial de la app"}.`);
+      t(`Última regla: ${fmtDay(cfgFechas.fumReal)}. Ciclos de ${cfgFechas.ciclo} días.`);
+    }
+    section("Preguntas", appState.notes.filter(n => /Pregunta/.test(n.tag)).map(n => `· ${n.text}`));
+    section("Suplementos y medicación", appState.supp.map(x => `· ${[x.name, x.dose || "dosis sin anotar", weeksText(x), x.quien ? `lo indicó ${x.quien}` : "", `marcado ${days.filter(d => appState.daily[d] && suppDone(x, { tomas: {}, ...appState.daily[d] })).length} de los últimos 14 días`].filter(Boolean).join(", ")}`));
+    section("Síntomas, peso y tensión", appState.notes.filter(n => /Síntoma|Peso/.test(n.tag)).slice(0, 25).map(n => `· ${n.date}: ${n.text}`));
+    section("Pesos", ["mama", "eco"].flatMap(measures).map(x => `· ${fmtDay(x.fecha)}, semana ${Math.floor(weekAt(x.fecha))}: ${x.text}`));
+    if (measures("mama").length || measures("eco").length) {
+      out.push({ img: await svgToJpeg(evolutionChart()) });
+      t(`${weightRange() ? "Franja de mamá: aumento recomendado por el Institute of Medicine (2009) para su IMC previo. " : ""}Bebé: percentiles 10 a 90 de la OMS (2017), y punteado el 50.`);
+    }
+    section("Citas y controles", appState.appointments.filter(a => a.done || a.date).map(a => `· ${a.date ? fmtDay(a.date) + ": " : ""}${a.title}${a.done ? " (hecha)" : ""}${["f1", "f2"].map(k => a.metrics?.[k] ? `. ${a.metrics[k + "Label"]}: ${a.metrics[k]}` : "").join("")}${a.notes ? `. ${a.notes}` : ""}`));
+    if (appState.contraccion.length) section("Contracciones", [painSummary().text]);
+    if (isBorn()) {
+      section("Peso y talla del bebé", measures("crecimiento").map(x => `· ${fmtDay(x.fecha)}: ${x.text}`));
+      const byDay = babyDays().slice(0, 7);
+      section("Últimos días", byDay.map(([d, list]) => `· ${d}: ${dayTotals(list)}`));
+      section("Medicinas del bebé", babySorted().filter(x => x.clase === "medicina").slice(0, 15).map(x => `· ${fmtDay(msDay(x.ini))} ${hourText(x.ini)}: ${babyText(x)}`));
+    }
+    section("Vacunas puestas", appState.vacuna.map(x => `· ${fmtDay(x.fecha)}: ${x.nombre}`));
+    const blob = buildPdf(out.filter(i => !("img" in i) || i.img)), name = `consulta-${today}.pdf`, file = new File([blob], name, { type: blob.type });
+    renderEvolution();
+    if (navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; } }
+    saveFile(name, blob);
+  }
+
+  // ---------- Una clave para cada uno ----------
+  function setWho(name) {
+    if (who() === name) return;
+    localStorage.setItem(LOCAL_WHO, name);
+    $("noteAuthorIn").value = name;
+    showRole();
+  }
+  let adopting = false;
+  // Mientras la clave común sirve, el móvil pide la suya y la cambia solo. Si algo falla sigue con la común.
+  async function adoptKey() {
+    if (adopting) return;
+    adopting = true;
+    try {
+      const r = await api({ op: "mi-clave", quien: who() });
+      if (r.ok && r.propia) { await kv.set({ clave: r.propia }); clave = r.propia; setTimeout(sync, 0); }
+    } catch (e) { /* se reintenta en la próxima consulta */ }
+    adopting = false;
+  }
+  async function keys(accion, quien) {
+    if (accion === "cambiar" && !confirm(`¿Cambiar la clave de ${quien}? La de ahora deja de servir y hay que escribir la nueva en su móvil.`)) return;
+    if (accion === "cerrar" && !confirm("¿Cerrar la clave común? Desde ahora cada uno entra solo con la suya.")) return;
+    const r = await ask({ op: "claves", accion, quien });
+    if (!r) return;
+    if (accion === "cambiar" && quien === who()) { await kv.set({ clave: r.papa }); clave = r.papa; }
+    if (accion === "crear") sync();
+    const row = (name, key, ok) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div><input type="text" readonly value="${esc(key)}" aria-label="Clave de ${name}" onclick="this.select()" style="margin-top:4px;"></div><button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Cambiar</button></div>`;
+    $("keysBox").innerHTML = !r.mama ? `<button class="btn btn-primary btn-sm" onclick="keys('crear')">Crear las dos claves</button>`
+      : row("Mamá", r.mama, r.entro.mama) + row("Papá", r.papa, r.entro.papa) + (r.cerrada ? `<p class="hint">La clave común está cerrada.</p>`
+        : r.entro.mama && r.entro.papa ? `<p class="hint">Los dos móviles ya usan la suya. Si tenéis la app en otro aparato, abridla ahí antes.</p><button class="btn btn-primary btn-sm" onclick="keys('cerrar')">Cerrar la clave común</button>`
+        : `<p class="hint">La clave común sigue sirviendo. Abrid la app en los dos móviles: cada uno cambia solo a la suya. Después se puede cerrar la común desde aquí.</p>`);
+  }
+
+  function openTool(tab) { switchTab(tab); window.scrollTo(0, 0); }
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
   }
 
   function toggleForm(id) {
@@ -1607,10 +2776,24 @@
     renderNotes();
     renderSaved();
     renderDating();
+    renderProposals();
+    renderBaby();
+    renderCalendar();
+    renderEvolution();
+    renderGrowth();
+    renderPains();
+    renderVaccines();
+    renderPlates();
+    $("gcalNameIn").checked = !!cfgFechas?.citaConNombre;
+    if (document.activeElement !== $("gcalTimeIn")) $("gcalTimeIn").value = cfgFechas?.avisoHora || "08:00";
+    if (historia) renderHistory();
   }
 
   (async function init() {
     $("loginWho").value = who();
+    $("suppKindIn").innerHTML = Object.keys(DOSIS).map(k => `<option>${esc(k)}</option>`).join("") + `<option value="">Otro</option>`;
+    clearSupp();
+    $("comIn").innerHTML = `<option value="">Elegir</option>` + Object.keys(COMUNIDADES).map(c => `<option>${esc(c)}</option>`).join("");
     $("noteAuthorIn").value = who();
     onSavedType();
     $("datDateIn").value = getTodayKey();
@@ -1638,13 +2821,16 @@
     base = (await kv.get("base")) || base;
     cola = (await kv.get("cola")) || [];
     clave = (await kv.get("clave")) || null;
+    pro = !!(await kv.get("pro"));
+    plates = (await kv.get("plates")) || plates;
+    showRole();
     if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
     rebuild();
     renderAll();
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) return clearTimeout(pollTimer);
       lastActivity = Date.now();
-      if (cfgFechas) { renderHeader(); renderDaily(); }
+      if (cfgFechas) { renderHeader(); renderDaily(); renderBaby(); }
       sync();
     });
     window.addEventListener("online", () => sync());
