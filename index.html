@@ -18,6 +18,7 @@
       --primary: #9D4E6E;
       --primary-light: #F6EBF0;
       --primary-dark: #7A3752;
+      --who: #7A3752;
       --accent: #3B7A6B;
       --accent-light: #E8F3F0;
       --warn: #B86B28;
@@ -42,10 +43,13 @@
       line-height: 1.45;
     }
 
+    #whoBar { position: sticky; top: 0; z-index: 60; background: var(--who); color: #fff; text-align: center; font-size: 0.8rem; font-weight: 700; line-height: 26px; padding: env(safe-area-inset-top) 12px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; }
+
     header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      background: var(--who);
       color: #fff;
-      padding: calc(16px + env(safe-area-inset-top)) 16px 20px;
+      padding: 10px 16px 20px;
       border-bottom-left-radius: 24px;
       border-bottom-right-radius: 24px;
       box-shadow: 0 4px 16px rgba(157, 78, 110, 0.25);
@@ -109,7 +113,7 @@
     .report-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.88rem; }
     .report-pick input { flex: none; width: 20px; height: 20px; padding: 0; appearance: auto; }
     .report-row { margin: 4px 0; font-size: 0.85rem; white-space: pre-line; overflow-wrap: anywhere; }
-    .back-btn { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 50; margin-bottom: 10px; padding: 10px 16px; background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .back-btn { position: sticky; top: calc(34px + env(safe-area-inset-top)); z-index: 50; margin-bottom: 10px; padding: 10px 16px; background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -213,7 +217,7 @@
     details > summary.card-title { cursor: pointer; list-style: none; margin: 0; }
     .ficha-block summary > span:first-child::before, details > summary.card-title::before { content: "▸ "; color: var(--muted); }
     .ficha-block[open] summary > span:first-child::before, details[open] > summary.card-title::before { content: "▾ "; }
-    #fichaForm { scroll-margin-top: 60px; }
+    #fichaForm { scroll-margin-top: 86px; }
     .ficha-field { margin-bottom: 8px; }
     .check-line { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
     .check-line input { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 4px; appearance: auto; }
@@ -249,6 +253,7 @@
 <body>
 
 <div id="toast" class="toast">Guardado</div>
+<div id="whoBar">&nbsp;</div>
 
 <header>
   <div class="header-top">
@@ -833,7 +838,7 @@
     <div class="card">
       <h2 class="card-title">Agregar a alguien</h2>
       <label class="mini-label" for="userNameIn">Nombre</label>
-      <input type="text" id="userNameIn" maxlength="40" placeholder="Ej. Abuela, o Matrona" style="margin-bottom:8px;">
+      <input type="text" id="userNameIn" maxlength="40" placeholder="Ej. Abuela, o Matrona Ana" style="margin-bottom:8px;">
       <label class="mini-label" for="userTypeIn">Quién es</label>
       <select id="userTypeIn" style="margin-bottom:8px;" onchange="onUserType()"><option value="familia">Familia o amigos</option><option value="salud">Matrona o pediatra</option></select>
       <p class="hint" id="userTypeHint"></p>
@@ -901,7 +906,7 @@
   <form class="card" style="width:100%; max-width:360px;" onsubmit="login(event)">
     <h2 class="card-title" style="margin-bottom:12px;">🤰 Nuestro Embarazo</h2>
     <label class="mini-label" for="loginWho">Quién usa este móvil</label>
-    <select id="loginWho" style="margin-bottom:8px;"><option>Mamá</option><option>Papá</option><option value="pro">Otra persona</option></select>
+    <select id="loginWho" required style="margin-bottom:8px;"><option value="">Elegir</option><option>Mamá</option><option>Papá</option><option value="pro">Otra persona</option></select>
     <label class="mini-label" for="loginPass">Clave</label>
     <input type="password" id="loginPass" autocomplete="current-password" required style="margin-bottom:12px;">
     <button class="btn btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
@@ -979,7 +984,7 @@
     { name: "Lentejas, garbanzos, nueces, aguacate, aceite oliva", status: "ok", label: "Muy recomendado", tip: "Tienen folatos, fibra, hierro y grasas buenas." }
   ];
 
-  const LOCAL_WHO = "embarazo_quien";
+  const TAB_WHO = "embarazo_quien";      // sessionStorage: quién era esta pestaña. Hasta la v14 el nombre iba en localStorage
   const DATA_TYPES = ["appointments", "shopping", "tasks", "notes", "saved", "fechado", "supp", "bebe", "propuesta", "medida", "contraccion", "vacuna", "clinico"];
 
   const SUMMARY_AP1 = "Apertura de la cartilla de embarazo y analítica de sangre y orina (TSH, toxoplasma, grupo sanguíneo). Consultar la dosis de ácido fólico y si hace falta yodo u otro suplemento.";
@@ -998,7 +1003,7 @@
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const who = () => localStorage.getItem(LOCAL_WHO) || "Mamá";
+  const who = () => quien;
   const newId = p => p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
   const parseDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const fmtDay = s => s ? s.split("-").reverse().join("/") : "";
@@ -1070,7 +1075,9 @@
 
   let base = { id: "", version: 0, docs: {} };   // lo último que mandó el .gs
   let cola = [];                                  // lo hecho aquí que todavía no se subió
-  let movil = null, clave = null, pro = false;    // pro: entró otra persona con su clave, no los padres
+  // La sesión es la clave y su nombre, guardados juntos. Solo cambian en login() y logout().
+  let movil = null, clave = null, quien = "", pro = false;    // pro: entró otra persona con su clave, no los padres
+  let unsure = false;     // el nombre viene de una versión anterior y falta comprobarlo con el .gs
   let syncing = false, again = false, pollTimer = null, lastActivity = Date.now(), started = false;
 
   async function api(datos) {
@@ -1150,14 +1157,15 @@
     if (syncing) { again = true; return; }
     syncing = true;
     again = false;
-    const envio = cola.slice(0, 100);
+    const envio = unsure ? [] : cola.slice(0, 100), used = clave;
     let failed = true;
     try {
       const r = await api({ op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: envio });
       if (!r.ok) {
-        if (r.error === "clave") { askLogin("La clave no es correcta."); setSyncStatus("offline", "Clave incorrecta"); return; }
+        if (r.error === "clave" && !adopting && used === clave) { askLogin("La clave no es correcta."); setSyncStatus("offline", "Clave incorrecta"); return; }
         throw new Error(r.error);
       }
+      if (unsure && !await checkWho(r)) return;
       failed = false;
       const fresh = r.base !== base.id;
       const mine = new Set(envio.map(c => c.id));
@@ -1172,8 +1180,7 @@
       upgradeData();
       setGs(!("calendario" in r), r.calendario);
       if (r.laminas && r.laminas !== plates.id) loadPlates();
-      if (r.quien) setWho(r.quien);
-      else if (r.claves) adoptKey();
+      if (!r.quien && r.claves) adoptKey();
       const other = first || fresh ? [] : r.docs.filter(d => !d.borrado && !mine.has(d.id) && d.por && d.por !== who());
       if (r.rechazados.length) showToast(REJECTED[r.rechazados[0].motivo] || "Un cambio no se pudo guardar");
       else if (other.length) { lastActivity = Date.now(); if (!undoOffered()) showToast(`${other[0].por}: ${LABEL(other[0]).slice(0, 60)}${other.length > 1 ? ` (+${other.length - 1})` : ""}`); }
@@ -1212,8 +1219,28 @@
   function askLogin(msg) {
     clave = null;
     clearTimeout(pollTimer);
+    $("loginWho").value = pro ? "pro" : quien;
     $("loginError").textContent = msg || "";
     $("loginView").style.display = "flex";
+  }
+
+  // La sesión pasa a ser esta. Se guarda todo junto para que la clave y el nombre no puedan quedar cruzados.
+  async function setSession(key, name, outside) {
+    await kv.set({ clave: key, quien: name, pro: outside });
+    clave = key; quien = name; pro = outside; unsure = false;
+    sessionStorage.setItem(TAB_WHO, name);
+    localStorage.removeItem(TAB_WHO);
+    if (!pro) $("noteAuthorIn").value = name;
+  }
+  const wrongKey = (owner, name) => `Esa clave es de ${owner} y elegiste ${name}. Cambia el nombre o escribe la otra clave.`;
+
+  // Al llegar de una versión anterior: si la clave es de otro, no se sube nada y se pregunta.
+  async function checkWho(r) {
+    const name = r.quien || quien;
+    if (!name) askLogin("Elige quién usa este móvil y escribe la clave.");
+    else if (quien && name !== quien) askLogin(wrongKey(name, quien));
+    else { await setSession(clave, name, false); showRole(); return true; }
+    return false;
   }
 
   async function login(ev) {
@@ -1221,14 +1248,19 @@
     const btn = $("loginBtn");
     btn.disabled = true;
     $("loginError").textContent = "";
-    pro = $("loginWho").value === "pro";
-    if (!pro) { localStorage.setItem(LOCAL_WHO, $("loginWho").value); $("noteAuthorIn").value = who(); }
-    clave = $("loginPass").value.trim();
+    const chosen = $("loginWho").value, outside = chosen === "pro", key = $("loginPass").value.trim();
     try {
-      const r = await api(pro ? { op: "seguimiento" } : { op: "sync", movil: movil.id, base: base.id, desde: base.version, cambios: [] });
+      const r = await api(outside ? { op: "seguimiento", clave: key } : { op: "sync", clave: key, movil: movil.id, base: base.id, desde: base.version, cambios: [] });
       if (!r.ok) throw new Error(r.error === "clave" ? "La clave no es correcta." : r.error === "operacion" ? "Esa clave no corresponde a lo que elegiste en «Quién usa este móvil»." : r.error === "sin-instalar" ? "Falta ejecutar la función instalar en el .gs." : r.error);
-      await kv.set({ clave, pro });
-      if (r.quien) setWho(r.quien);
+      if (r.quien && r.quien !== chosen) throw new Error(wrongKey(r.quien, chosen));
+      const name = outside ? r.nombre : chosen;
+      if (cola.length && name !== quien) {
+        if (!confirm(`Hay cambios${quien ? ` de ${quien}` : ""} sin subir. Si entras como ${name} se pierden. ¿Seguir?`)) throw new Error(quien ? `Para subirlos, entra como ${quien}.` : "No se entró.");
+        cola = [];
+        await kv.set({ cola });
+        rebuild();
+      }
+      await setSession(key, name, outside);
       $("loginPass").value = "";
       $("loginView").style.display = "none";
       started = true;
@@ -1236,7 +1268,6 @@
       renderAll();
       sync();
     } catch (e) {
-      clave = null;
       $("loginError").textContent = e instanceof TypeError || e instanceof SyntaxError ? "Drive no responde. Revisa la conexión y la dirección de config.js." : e.message;
     }
     btn.disabled = false;
@@ -1246,7 +1277,9 @@
     if (!confirm(cola.length ? "Hay cambios sin subir y se van a perder. ¿Salir igual?" : "¿Salir y borrar la copia de este móvil?")) return;
     clave = null;
     clearTimeout(pollTimer);
-    await kv.set({ base: undefined, cola: undefined, clave: undefined, pro: undefined, plates: undefined });
+    await kv.set({ base: undefined, cola: undefined, clave: undefined, quien: undefined, pro: undefined, plates: undefined });
+    sessionStorage.removeItem(TAB_WHO);
+    localStorage.removeItem(TAB_WHO);
     location.reload();
   }
 
@@ -2153,7 +2186,7 @@
   const showValue = v => v === null || v === "" ? "vacío" : v === true ? "sí" : v === false ? "no" : typeof v === "object" ? "…" : String(v).slice(0, 80);
   let historia = null;
 
-  const ASK_ERROR = { nombre: "Falta el nombre o ya hay alguien con ese", tipo: "Falta actualizar el script de Google. Avisa a los padres", muchas: "Ya hay demasiados", borrado: "Eso ya no está" };
+  const ASK_ERROR = { nombre: "Ese nombre ya está. Prueba con otro", tipo: "Falta actualizar el script de Google. Avisa a los padres", muchas: "Ya hay demasiados", borrado: "Eso ya no está" };
   // Pide algo al .gs fuera de la cola. Devuelve null si no se pudo, y avisa.
   async function ask(datos) {
     try {
@@ -2250,21 +2283,29 @@
       : "Ve solo lo médico: semanas, citas, suplementos, pesos, contracciones, vacunas, el registro del bebé y las notas de preguntas, síntomas y peso. Puede proponer cambios, y vosotros los aceptáis o no.";
     $("userSeesIn").innerHTML = family ? seesHtml(["compras"]) : "";
   }
+  let userNames = [];
   async function addUser() {
     const nombre = $("userNameIn").value.trim();
     if (!nombre) return showToast("Escribe el nombre");
-    if (!await users("crear", { nombre, tipo: $("userTypeIn").value, ver: picked($("userSeesIn")) })) return;
+    if (/^(mam[aá]|pap[aá])$/i.test(nombre)) return showToast("Ese nombre es el vuestro. Pon otro");
+    // Si ya hay alguien con ese nombre lleva número: Matrona, Matrona 2, Matrona 3.
+    const taken = userNames.map(x => x.toLowerCase());
+    let name = nombre, n = 1;
+    while (taken.includes(name.toLowerCase())) name = `${nombre.slice(0, 36)} ${++n}`;
+    if (!await users("crear", { nombre: name, tipo: $("userTypeIn").value, ver: picked($("userSeesIn")) })) return;
     $("userNameIn").value = "";
     onUserType();
+    showToast(n > 1 ? `Ya había una persona con ese nombre: esta es ${name}` : `Agregado: ${name}`);
   }
   async function users(accion, datos = {}) {
     if (accion === "quitar" && !confirm("¿Quitar a esta persona? Su clave deja de servir ya.")) return;
     if (accion === "renovar" && !confirm("¿Darle una clave nueva? La de ahora deja de servir ya.")) return;
     const r = await ask({ op: "usuarios", accion, ...datos });
     if (!r) { if (accion === "permisos") users("ver"); return false; }
+    userNames = r.usuarios.map(u => u.nombre);
     $("usersBox").innerHTML = r.usuarios.map(u => `
       <div class="food-item" data-user="${u.id}" style="display:block;">
-        <div class="row-title">${esc(u.nombre)}</div>
+        <div class="row-title">${whoDot(u.nombre)}${esc(u.nombre)}</div>
         <div class="check-meta">${u.tipo === "salud" ? "Matrona o pediatra" : "Familia o amigos"}. ${u.visto ? `Entró por última vez el ${esc(fmtWhen(u.visto))}` : "Todavía no entró"}.</div>
         ${r.nueva?.id === u.id ? `<p class="hint">Pásale esta dirección y su clave. Al entrar elige «Otra persona». La clave se ve solo ahora.</p>
           <input type="text" readonly aria-label="Dirección de la app" value="${esc(location.origin + location.pathname)}" onclick="this.select()" style="margin-bottom:6px;">
@@ -2328,7 +2369,18 @@
 
   // Pantalla de las otras personas: matrona, pediatra o familia. En su móvil se guarda solo la clave, ningún dato.
   let proData = null;
+  // Un color por persona. Los de fuera salen del nombre: así Matrona, Matrona 2 y Matrona 3 no coinciden.
+  const WHO_COLOR = { "Mamá": "#7A3752", "Papá": "#1F5A8A" };
+  const OTHER_COLOR = ["#1E6B57", "#64479A", "#8A5210", "#3F4A54", "#96352B", "#55651F"];
+  const colorOf = name => !name ? "#6E6569" : WHO_COLOR[name] || OTHER_COLOR[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % OTHER_COLOR.length];
+  const whoDot = name => `<span class="who-dot" style="background:${colorOf(name)};"></span>`;
+  function renderWho() {
+    $("whoBar").textContent = who() ? `Estás como ${who()}` : "Sin entrar";
+    document.documentElement.style.setProperty("--who", colorOf(who()));
+    document.querySelector("meta[name=theme-color]").content = colorOf(who());
+  }
   function showRole() {
+    renderWho();
     document.querySelector("main").style.display = document.querySelector(".bottom-nav").style.display = pro ? "none" : "";
     $("proView").style.display = pro ? "block" : "none";
     const show = (id, yes) => $(id).style.display = yes ? "" : "none", father = who() === "Papá";
@@ -2347,6 +2399,7 @@
       if (r.error === "clave") { proData = null; $("proData").innerHTML = $("proFicha").innerHTML = ""; fichaEdit = null; return askLogin("Esa clave ya no sirve. Pídele otra a la familia."); }
       if (!r.ok) throw new Error(r.error);
       proData = r;
+      if (r.nombre !== quien) { await setSession(clave, r.nombre, true); renderWho(); }     // su nombre lo pone el .gs
       appState = { ...emptyState(), ...Object.fromEntries(DATA_TYPES.filter(k => r[k]).map(k => [k, r[k]])) };
       DATA_TYPES.forEach(k => appState[k].sort((a, b) => (a.orden || 0) - (b.orden || 0)));
       const last = [...appState.fechado].sort((a, b) => a.fecha === b.fecha ? a.orden - b.orden : a.fecha < b.fecha ? -1 : 1).pop();
@@ -3221,12 +3274,6 @@
   const saveReport = () => saveFile(reportFile.name, reportFile);
 
   // ---------- Una clave para cada uno ----------
-  function setWho(name) {
-    if (who() === name) return;
-    localStorage.setItem(LOCAL_WHO, name);
-    $("noteAuthorIn").value = name;
-    showRole();
-  }
   let adopting = false;
   // Mientras la clave común sirve, el móvil pide la suya y la cambia solo. Si algo falla sigue con la común.
   async function adoptKey() {
@@ -3238,14 +3285,16 @@
     } catch (e) { /* se reintenta en la próxima consulta */ }
     adopting = false;
   }
-  async function keys(accion, quien) {
-    if (accion === "cambiar" && !confirm(`¿Cambiar la clave de ${quien}? La de ahora deja de servir y hay que escribir la nueva en su móvil.`)) return;
+  async function keys(accion, name) {
+    if (accion === "cambiar" && !confirm(`¿Cambiar la clave de ${name}? La de ahora deja de servir y hay que escribir la nueva en su móvil.`)) return;
     if (accion === "cerrar" && !confirm("¿Cerrar la clave común? Desde ahora cada uno entra solo con la suya.")) return;
-    const r = await ask({ op: "claves", accion, quien });
+    adopting = true;      // mientras se cambia la propia, una consulta con la clave vieja no saca de la app
+    const r = await ask({ op: "claves", accion, quien: name });
+    if (r && accion === "cambiar" && name === who()) { await kv.set({ clave: r.papa }); clave = r.papa; }
+    adopting = false;
     if (!r) return;
-    if (accion === "cambiar" && quien === who()) { await kv.set({ clave: r.papa }); clave = r.papa; }
     if (accion === "crear") sync();
-    const row = (name, key, ok) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div><input type="text" readonly value="${esc(key)}" aria-label="Clave de ${name}" onclick="this.select()" style="margin-top:4px;"></div><button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Cambiar</button></div>`;
+    const row = (name, key, ok) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${whoDot(name)}${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div><input type="text" readonly value="${esc(key)}" aria-label="Clave de ${name}" onclick="this.select()" style="margin-top:4px;"></div><button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Cambiar</button></div>`;
     $("keysBox").innerHTML = !r.mama ? `<button class="btn btn-primary btn-sm" onclick="keys('crear')">Crear las dos claves</button>`
       : row("Mamá", r.mama, r.entro.mama) + row("Papá", r.papa, r.entro.papa) + (r.cerrada ? `<p class="hint">La clave común está cerrada.</p>`
         : r.entro.mama && r.entro.papa ? `<p class="hint">Los dos ya usan la suya. Si tenéis la app en otro aparato, abridla ahí antes.</p><button class="btn btn-primary btn-sm" onclick="keys('cerrar')">Cerrar la clave común</button>`
@@ -3314,9 +3363,7 @@
     history.scrollRestoration = "manual";
     if (history.state?.photo) history.replaceState({ ...history.state, photo: false }, "");
     showPlace();
-    $("loginWho").value = who();
     $("comIn").innerHTML = `<option value="">Elegir</option>` + Object.keys(COMUNIDADES).map(c => `<option>${esc(c)}</option>`).join("");
-    $("noteAuthorIn").value = who();
     onSavedType();
     $("datDateIn").value = getTodayKey();
     renderDatingPreview();
@@ -3344,6 +3391,9 @@
     cola = (await kv.get("cola")) || [];
     clave = (await kv.get("clave")) || null;
     pro = !!(await kv.get("pro"));
+    quien = (await kv.get("quien")) || (!pro && localStorage.getItem(TAB_WHO)) || "";
+    unsure = !!clave && !pro && !(await kv.get("quien"));
+    if (!pro) $("noteAuthorIn").value = quien || "Mamá";
     reportOff = (await kv.get("informe")) || [];
     plates = (await kv.get("plates")) || plates;
     showRole();
@@ -3359,6 +3409,16 @@
     window.addEventListener("online", () => sync());
     ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
     if (!clave) return askLogin();
+    // El navegador tiene una sola sesión: si en otra pestaña entró otra persona, aquí se pregunta.
+    const before = sessionStorage.getItem(TAB_WHO);
+    if (before && quien && before !== quien) {
+      if (!confirm(`Aquí estabas como ${before}, pero en este navegador entró ${quien}. ¿Seguir como ${quien}?`)) {
+        askLogin(`Entra otra vez como ${before}.`);
+        $("loginWho").value = ["Mamá", "Papá"].includes(before) ? before : "pro";
+        return;
+      }
+    }
+    if (quien) sessionStorage.setItem(TAB_WHO, quien);
     started = true;
     sync();
   })();
