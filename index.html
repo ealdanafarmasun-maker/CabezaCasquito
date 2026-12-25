@@ -105,6 +105,10 @@
     .progress-fill { height: 100%; background: #fff; border-radius: 999px; transition: width 0.4s ease; }
 
     main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
+    #reportPicks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+    .report-pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.88rem; }
+    .report-pick input { flex: none; width: 20px; height: 20px; padding: 0; appearance: auto; }
+    .report-row { margin: 4px 0; font-size: 0.85rem; white-space: pre-line; overflow-wrap: anywhere; }
     .back-btn { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 50; margin-bottom: 10px; padding: 10px 16px; background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -248,7 +252,7 @@
       <button class="hero-btn" onclick="openDating()">Actualizar semanas</button>
     </div>
     <div class="hero-right">
-      <div class="hero-sub" id="heroDueLabel">Fecha Probable Parto</div>
+      <div class="hero-sub" id="heroDueLabel">Fecha de parto</div>
       <div id="heroDue" style="font-size:1.12rem; font-weight:800;">…</div>
       <div class="hero-sub" id="daysLeftText">&nbsp;</div>
     </div>
@@ -269,7 +273,7 @@
   <button class="btn btn-sm back-btn" id="backBtn" style="display:none;" onclick="goBack()">‹ Volver</button>
   <div class="card" id="importBox" style="display:none;">
     <h2 class="card-title">La base está vacía</h2>
-    <p style="font-size:0.84rem; color:var(--muted);">Elige el archivo datos-iniciales.json. Se carga una sola vez, desde un solo móvil u ordenador.</p>
+    <p style="font-size:0.84rem; color:var(--muted);">Elige el archivo datos-iniciales.json. Se hace una sola vez.</p>
     <input type="file" id="importFile" accept=".json,application/json" onchange="importInitial(this)">
   </div>
   <!-- TAB 1: HOY -->
@@ -290,7 +294,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">💊 Suplementos e Hidratación Hoy</h2>
+        <h2 class="card-title">💊 Suplementos y agua</h2>
         <span id="todayDateStr" style="font-size:0.75rem; color:var(--muted);"></span>
       </div>
       <div class="supp-grid" id="suppGrid"></div>
@@ -319,13 +323,13 @@
     </div>
 
     <div class="card">
-      <h2 class="card-title" style="margin-bottom:10px;">🧰 Para el seguimiento</h2>
+      <h2 class="card-title" style="margin-bottom:10px;">🧰 Más</h2>
       <div class="supp-grid">
         <button class="tool-btn" onclick="switchTab('evolucion')"><span>📈</span><span>Peso y evolución</span></button>
         <button class="tool-btn" onclick="switchTab('vacunas')"><span>💉</span><span>Vacunas</span></button>
         <button class="tool-btn" onclick="switchTab('contracciones')"><span>⏱️</span><span>Contracciones</span></button>
         <button class="tool-btn" onclick="switchTab('bebe')"><span>👶</span><span>Registro del bebé</span></button>
-        <button class="tool-btn" onclick="medicalPdf()"><span>📄</span><span>PDF para la consulta</span></button>
+        <button class="tool-btn" onclick="switchTab('informe')"><span>📄</span><span>Informe para la consulta</span></button>
         <button class="tool-btn" onclick="switchTab('citas')"><span>📅</span><span>Calendario</span></button>
       </div>
     </div>
@@ -337,7 +341,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📅 Próximos Hitos Médicos</h2>
+        <h2 class="card-title">📅 Próximas citas</h2>
         <button class="btn btn-soft btn-sm" onclick="switchTab('citas')">Ver todos</button>
       </div>
       <div id="upcomingSummary"></div>
@@ -356,13 +360,13 @@
         </div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <p class="hint" style="margin-bottom:0;">En rosa, los días en que toca un control que todavía no tiene cita.</p>
+      <p class="hint" style="margin-bottom:0;">En rosa: toca un control y falta pedir cita.</p>
       <div id="calDetail"></div>
     </div>
 
     <div class="card" id="datingCard">
       <h2 class="card-title">📏 Semanas que os dijeron</h2>
-      <p style="font-size:0.79rem; color:var(--muted); margin:6px 0 10px;">Anota lo que os diga la matrona o la ecografía. La app rehace las semanas, la FPP y las fechas de los controles.</p>
+      <p style="font-size:0.79rem; color:var(--muted); margin:6px 0 10px;">Pon lo que os dijeron y la app corrige las fechas.</p>
       <div class="field-grid">
         <div><label class="mini-label" for="datDateIn">Cuándo os lo dijeron</label><input type="date" id="datDateIn" oninput="renderDatingPreview()"></div>
         <div><label class="mini-label" for="datSourceIn">Quién lo dijo</label><select id="datSourceIn"><option>Matrona</option><option>Ecografía</option><option>Médico</option></select></div>
@@ -380,15 +384,15 @@
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🩺 Ecografías, Analíticas y Citas</h2>
+        <h2 class="card-title">🩺 Citas y pruebas</h2>
         <button class="btn btn-primary btn-sm" onclick="toggleForm('newApptForm')">+ Nueva cita</button>
       </div>
       <p style="font-size:0.79rem; color:var(--muted); margin-top:0;">
-        Toca cualquier ecografía o consulta para abrir su ficha y guardar medidas (CRL, latido, peso fetal, tensión) o preguntas.
+        Toca una para anotar medidas o preguntas.
       </p>
 
       <div id="newApptForm" style="display:none; background:var(--bg); padding:12px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Añadir nueva cita o ecografía</div>
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Nueva cita</div>
         <div class="field-grid">
           <div>
             <label class="mini-label">Título de la cita</label>
@@ -471,7 +475,7 @@
   <section id="tab-checklist" class="tab-panel">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">✅ Checklist por Etapas y Trámites</h2>
+        <h2 class="card-title">✅ Tareas y trámites</h2>
         <button class="btn btn-primary btn-sm" onclick="toggleForm('newTaskForm')">+ Tarea</button>
       </div>
 
@@ -509,7 +513,7 @@
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">🥗 Buscador Seguridad Alimentaria</h2>
+        <h2 class="card-title">🥗 ¿Puede comerlo?</h2>
       </div>
       <input type="text" id="foodSearch" placeholder="Busca alimento: jamón, queso, atún, café, sushi..." oninput="renderFoods()">
       <div id="foodList" style="margin-top:8px;"></div>
@@ -520,7 +524,7 @@
   <section id="tab-diario" class="tab-panel">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📝 Diario, Síntomas y Preguntas</h2>
+        <h2 class="card-title">📝 Nueva nota</h2>
       </div>
       <div class="field-grid">
         <div>
@@ -542,15 +546,15 @@
         </div>
       </div>
       <div style="margin-bottom:8px;">
-        <textarea id="noteTextIn" rows="3" placeholder="Escribe una duda para la próxima consulta, cómo se encuentra hoy, peso actual o ideas..."></textarea>
+        <textarea id="noteTextIn" rows="3" placeholder="Una pregunta, cómo se siente, una idea..."></textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="addNote()">Guardar nota sincronizada</button>
+      <button class="btn btn-primary" style="width:100%;" onclick="addNote()">Guardar nota</button>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📚 Notas Guardadas</h2>
-        <button class="btn btn-soft btn-sm" onclick="medicalPdf()">📄 PDF consulta</button>
+        <h2 class="card-title">📚 Notas</h2>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('informe')">📄 Informe</button>
       </div>
       <div id="notesList"></div>
     </div>
@@ -563,7 +567,7 @@
         <h2 class="card-title">🕘 Historial de cambios</h2>
         <button class="btn btn-soft btn-sm" onclick="loadHistory()">Ver o actualizar</button>
       </div>
-      <div id="historyBox" class="hint" style="margin-bottom:0;">Lo que se borró, para restaurarlo, y los últimos cambios de los dos.</div>
+      <div id="historyBox" class="hint" style="margin-bottom:0;">Recupera lo borrado y mira los últimos cambios.</div>
     </div>
     <div class="card">
       <h2 class="card-title">📌 Guardar para más adelante</h2>
@@ -584,7 +588,7 @@
         <div><label class="mini-label" for="savedDateIn">Fecha (vacío = hoy)</label><input type="date" id="savedDateIn"></div>
         <div><label class="mini-label" for="savedPhotoIn">Foto o video (opcional)</label><input type="file" accept="image/*,video/*" id="savedPhotoIn"></div>
       </div>
-      <p style="font-size:0.76rem; color:var(--muted); margin:0 0 8px;">Fotos y videos se guardan en Drive, hasta 35 MB. Lo que tenga semanas aparece en Hoy cuando toque.</p>
+      <p style="font-size:0.76rem; color:var(--muted); margin:0 0 8px;">Fotos y videos, hasta 35 MB. Lo que tenga semanas sale en Hoy.</p>
       <button class="btn btn-primary" id="savedBtn" style="width:100%;" onclick="addSaved()">Guardar</button>
     </div>
     <div class="card">
@@ -598,7 +602,7 @@
         <h2 class="card-title">🩺 Acceso de la matrona o pediatra</h2>
         <button class="btn btn-soft btn-sm" onclick="access('ver')">Ver</button>
       </div>
-      <p class="hint">Entra con su propia clave. Ve semanas, citas, suplementos, pesos, contracciones, vacunas, los registros del bebé y las notas de preguntas, síntomas y peso. No ve compras, tareas, fotos ni el resto. Puede proponer cambios; no puede hacerlos.</p>
+      <p class="hint">Ve solo lo médico: semanas, citas, suplementos, pesos, contracciones, vacunas, el registro del bebé y las notas de preguntas, síntomas y peso. Puede proponer cambios, no hacerlos.</p>
       <div id="accessBox"></div>
     </div>
     <div class="card" id="gcalCard">
@@ -606,19 +610,19 @@
         <h2 class="card-title">🔔 Avisos de las citas</h2>
         <button class="btn btn-soft btn-sm papa" onclick="phoneCalendar('ver')">Ver</button>
       </div>
-      <p class="hint">Las citas con fecha pasan solas a un calendario «Citas» de Google, que se comparte entre los dos, y suena un aviso ese mismo día. Si la cita es muy temprano, también el día anterior.</p>
+      <p class="hint">Las citas pasan solas a Google Calendar y avisan ese día. Si es muy temprano, también el día antes.</p>
       <div id="gcalBox"></div>
       <label class="mini-label" for="gcalTimeIn" style="display:block; margin-top:10px;">A qué hora avisa</label>
       <input type="time" id="gcalTimeIn" min="05:00" max="22:00" style="max-width:130px;" onchange="saveAlertTime(this.value)">
-      <label class="hint" style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="gcalNameIn" style="flex:none; width:18px; height:18px; padding:0; border-radius:4px; appearance:auto;" onchange="patchItem('config', { citaConNombre: this.checked })"> Mostrar el nombre de la cita. Se vería en la pantalla bloqueada; sin marcar pone solo «Hoy a las 10:30: cita».</label>
-      <p class="hint" style="margin-bottom:0;">En Google Calendar el evento aparece 30 minutos después del aviso; la hora de la cita es la del título. En el móvil de Mamá, una vez: aceptar el calendario desde el correo y mirar en Google Calendar, menú, Ajustes, «Citas», que el aviso esté en «30 minutos antes».</p>
+      <label class="hint" style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="gcalNameIn" style="flex:none; width:18px; height:18px; padding:0; border-radius:4px; appearance:auto;" onchange="patchItem('config', { citaConNombre: this.checked })"> Mostrar el nombre de la cita en el aviso. Se ve con el móvil bloqueado.</label>
+      <p class="hint" style="margin-bottom:0;">La hora de la cita es la del título. En el móvil de Mamá, una sola vez: aceptar el calendario desde el correo y dejar el aviso en «30 minutos antes».</p>
     </div>
     <div class="card" id="keysCard">
       <div class="card-header">
         <h2 class="card-title">🔑 Una clave para cada uno</h2>
         <button class="btn btn-soft btn-sm" onclick="keys('ver')">Ver</button>
       </div>
-      <p class="hint">Con la clave común cerrada, el historial, el acceso de la matrona y las claves quedan solo para Papá de verdad, y cada cambio sale firmado por quien lo hizo.</p>
+      <p class="hint">Cada uno entra con la suya. El historial y las claves quedan solo para Papá.</p>
       <div id="keysBox"></div>
     </div>
     <div class="card" id="platesCard">
@@ -626,6 +630,7 @@
       <p class="hint" id="platesText"></p>
       <input type="file" id="platesFile" accept=".json,application/json" onchange="uploadPlates(this)">
     </div>
+    <button class="btn btn-outline btn-sm" onclick="switchTab('fuentes')">Fuentes</button>
     <button class="btn btn-outline btn-sm" onclick="logout()">Salir de este móvil</button>
   </section>
 
@@ -633,7 +638,7 @@
   <section id="tab-bebe" class="tab-panel">
     <div class="card" id="bornCard">
       <h2 class="card-title">👶 ¿Ya nació?</h2>
-      <p class="hint">Al guardar la fecha, la app deja de contar semanas y muestra la edad del bebé.</p>
+      <p class="hint">La app pasa a mostrar su edad.</p>
       <div class="field-grid">
         <input type="date" id="bornIn" aria-label="Fecha de nacimiento">
         <button class="btn btn-primary btn-sm" onclick="saveBirth()">Guardar fecha</button>
@@ -645,7 +650,7 @@
       <div id="feedTimer"></div>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn btn-outline btn-sm" onclick="openBabyForm('bottleForm', 'bottleAtIn')">+ Biberón</button>
-        <button class="btn btn-outline btn-sm" onclick="openBabyForm('breastForm', 'breastAtIn')">+ Pecho sin cronómetro</button>
+        <button class="btn btn-outline btn-sm" onclick="openBabyForm('breastForm', 'breastAtIn')">+ Pecho a mano</button>
       </div>
       <div id="bottleForm" class="form-box" style="display:none; margin-top:10px;">
         <div class="field-grid">
@@ -750,10 +755,10 @@
     <div class="card">
       <h2 class="card-title">🏥 Cuándo ir al hospital</h2>
       <div class="hint">
-        <p>Sin esperar: contracciones antes de la semana 37, si se rompe la bolsa, si sangra como una regla o más, o si no notáis al bebé.</p>
-        <p>Primer parto: contracciones fuertes y rítmicas cada 5 minutos que no ceden con el reposo. Osakidetza dice que, si todo lo demás va bien, se puede esperar unas 2 horas así en casa.</p>
-        <p>La app no avisa ni decide. Ante la duda, llamad o id.</p>
-        <p>Fuentes: <a href="https://www.saludcastillayleon.es/institucion/es/publicaciones-consejeria/buscador/salud-principio-guia-salud-materno-infantil.ficheros/327899-Cap__2__Parto.pdf" target="_blank" rel="noopener">Junta de Castilla y León</a>, <a href="https://www.euskadi.eus/gobierno-vasco/-/parto/" target="_blank" rel="noopener">Osakidetza</a> y <a href="https://vida-saudable.sergas.gal/cartafol/Embarazo-motivos-para-asistir-hospital" target="_blank" rel="noopener">Sergas</a>.</p>
+        <p>Id ya si hay contracciones antes de la semana 37, se rompe la bolsa, sangra como una regla o más, o no notáis al bebé.</p>
+        <p>Primer parto: contracciones fuertes y seguidas, cada 5 minutos, que no paran al descansar. Si todo lo demás va bien, se puede esperar así unas 2 horas en casa.</p>
+        <p>En la duda, llamad o id.</p>
+        <p><a href="#" onclick="switchTab('fuentes'); return false;">Fuentes</a></p>
       </div>
     </div>
     <div class="card">
@@ -765,7 +770,7 @@
   <section id="tab-vacunas" class="tab-panel">
     <div class="card">
       <h2 class="card-title">💉 Vacunas</h2>
-      <p class="hint">Calendario común de España para 2026. El de 2027 puede cambiar: manda lo que diga vuestro centro de salud. <a href="https://www.saludcastillayleon.es/profesionales/en/vacunaciones/calendario-comun-vacunacion-inmunizacion-largo-toda-vida-re" target="_blank" rel="noopener">Consejo Interterritorial, 2026</a>.</p>
+      <p class="hint">Calendario de España de 2026. El de 2027 puede cambiar. <a href="#" onclick="switchTab('fuentes'); return false;">Fuentes</a></p>
       <label class="mini-label" for="comIn">Vuestra comunidad</label>
       <select id="comIn" onchange="patchItem('config', { comunidad: this.value })"></select>
       <p class="hint" id="comLink"></p>
@@ -777,12 +782,42 @@
       <button class="btn btn-soft btn-sm" onclick="addVaccine()">Anotar</button>
     </div>
   </section>
+
+  <section id="tab-informe" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">📄 Informe para la consulta</h2>
+      <p class="hint">Marca lo que quieres que salga.</p>
+      <div id="reportPicks"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary" id="reportSend" style="flex:1;" onclick="sendReport()">Enviar</button>
+        <button class="btn btn-outline" id="reportSave" style="flex:1;" onclick="saveReport()">Guardar PDF</button>
+      </div>
+      <p class="hint" id="reportNote" style="margin-bottom:0;"></p>
+    </div>
+    <div class="card" id="reportSheet"></div>
+  </section>
+
+  <section id="tab-fuentes" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">📚 Fuentes</h2>
+      <div class="hint">
+        <p><strong>Tamaño y frutas:</strong> <a href="https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/" target="_blank" rel="noopener">NHS</a>.</p>
+        <p><strong>Peso del bebé en el embarazo:</strong> <a href="https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220" target="_blank" rel="noopener">OMS, 2017</a>. En gris están 8 de cada 10 bebés; la línea punteada es el del medio. Son otros bebés, no el vuestro.</p>
+        <p><strong>Peso de mamá:</strong> <a href="https://www.nationalacademies.org/read/12584/chapter/2" target="_blank" rel="noopener">Institute of Medicine (IOM), 2009</a>. Aumento recomendado con un solo bebé, según su peso y altura de antes. Entre semanas la línea es aproximada.</p>
+        <p><strong>Peso y talla al nacer y después:</strong> <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noopener">OMS</a>. En gris están 94 de cada 100 bebés sanos. Si nació antes de la semana 37, el pediatra corrige la edad.</p>
+        <p><strong>Vacunas:</strong> <a href="https://www.saludcastillayleon.es/profesionales/en/vacunaciones/calendario-comun-vacunacion-inmunizacion-largo-toda-vida-re" target="_blank" rel="noopener">Consejo Interterritorial, 2026</a>.</p>
+        <p><strong>Cuándo ir al hospital:</strong> <a href="https://www.saludcastillayleon.es/institucion/es/publicaciones-consejeria/buscador/salud-principio-guia-salud-materno-infantil.ficheros/327899-Cap__2__Parto.pdf" target="_blank" rel="noopener">Junta de Castilla y León</a>, <a href="https://www.euskadi.eus/gobierno-vasco/-/parto/" target="_blank" rel="noopener">Osakidetza</a> y <a href="https://vida-saludable.sergas.gal/cartafol/Embarazo-motivos-para-asistir-hospital" target="_blank" rel="noopener">Sergas</a>.</p>
+        <p><strong>Dosis de farmacia:</strong> <a href="https://cima.aemps.es/cima/publico/home.html" target="_blank" rel="noopener">CIMA (AEMPS)</a>.</p>
+        <p><strong>Imágenes:</strong> el autor está debajo de cada una. La de la semana 5 su autor la llama semana 3, porque cuenta desde la fecundación. Las láminas vuestras no tienen autor conocido.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div id="proView" style="display:none; max-width:640px; margin:0 auto; padding:14px;">
   <div class="card">
     <div class="card-header"><h2 class="card-title">Proponer un cambio</h2></div>
-    <p class="hint">Los padres lo reciben en su app y lo aceptan o lo rechazan. Nada cambia hasta entonces.</p>
+    <p class="hint">Los padres lo reciben y lo aceptan o no.</p>
     <label class="mini-label" for="proKindIn">Sobre qué</label>
     <select id="proKindIn" onchange="renderProForm()" style="margin-bottom:8px;"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
     <div id="proFields"></div>
@@ -819,7 +854,7 @@
     <span class="nav-icon">🛍️</span><span>Compras</span>
   </button>
   <button class="nav-btn" data-tab="checklist" onclick="switchTab('checklist')">
-    <span class="nav-icon">✅</span><span>Checklist</span>
+    <span class="nav-icon">✅</span><span>Tareas</span>
   </button>
   <button class="nav-btn" data-tab="diario" onclick="switchTab('diario')">
     <span class="nav-icon">📝</span><span>Diario</span>
@@ -836,46 +871,46 @@
 <script src="imagenes.js"></script>
 <script>
   const WEEKLY_GUIDE = {
-    4: { title: "Implantación completada", desc: "El blastocisto ya está implantado en el endometrio y produce hCG. Empieza a formarse el saco vitelino que nutrirá al embrión las primeras semanas." },
-    5: { title: "Inicio del tubo neural y latido primitivo", desc: "El tubo neural (cerebro y médula espinal) comienza a cerrarse. Un pequeño tubo cardíaco empieza a contraerse. Consulta con la matrona o el médico el ácido fólico y si hace falta yodo." },
-    6: { title: "Latido cardíaco visible en ecografía", desc: "El corazón late a 100–120 lpm y ya suele verse por ecografía transvaginal. Se esbozan los brotes de brazos y piernas. Pueden aparecer náuseas o mayor olfato." },
-    7: { title: "Desarrollo cerebral rápido", desc: "Se forman los hemisferios cerebrales, los cristalinos de los ojos y las fosas nasales. El cordón umbilical ya transporta oxígeno y nutrientes." },
-    8: { title: "Dedos palmeados y movimientos", desc: "El embrión empieza a moverse aunque aún no se note. Se forman los codos, muñecas y los párpados." },
-    9: { title: "Fin de la etapa embrionaria", desc: "Todos los órganos esenciales están ya esbozados. Desaparece la cola embrionaria y el corazón tiene 4 cavidades." },
-    10: { title: "Comienza la etapa fetal", desc: "A partir de esta semana se llama oficialmente feto. Sus riñones empiezan a producir orina y sus uñas comienzan a crecer." },
-    11: { title: "Ventana para la Ecografía del 1er Trimestre", desc: "Entre esta semana y la 13+6 se realiza la ecografía de cribado combinado y medición CRL para confirmar la fecha probable de parto." },
-    12: { title: "Reflejos activos y placenta funcional", desc: "La placenta asume el control hormonal, por lo que suelen remitir las náuseas y el cansancio extremo del primer trimestre." },
-    13: { title: "Fin del primer trimestre", desc: "Ya tiene huellas dactilares únicas. El riesgo de pérdida gestacional cae drásticamente a partir de aquí." },
-    14: { title: "Bienvenido al 2º trimestre", desc: "Empieza a hacer gestos faciales, fruncir el ceño y chuparse el pulgar. Suele ser la etapa de mayor energía materna." },
-    15: { title: "Percibe la luz", desc: "Aunque mantiene los párpados cerrados, es sensible a la luz intensa a través del abdomen." },
-    16: { title: "Esqueleto en osificación", desc: "Sus huesos retienen más calcio cada día y los músculos de la espalda ganan fuerza." },
-    17: { title: "Tejido adiposo y audición", desc: "Comienza a acumular grasa parda para regular su temperatura tras nacer y empieza a oír los latidos maternos." },
-    18: { title: "Primeras pataditas ('mariposas')", desc: "En madres con embarazos previos suelen notarse ya sus primeros movimientos suaves." },
-    19: { title: "Vérnix caseosa protectora", desc: "Su piel se cubre de una capa grasa blanca (vérnix) que la protege dentro del líquido amniótico." },
-    20: { title: "Ecografía Morfológica (Ecuador)", desc: "Mitad del embarazo. Se revisa toda su anatomía órgano por órgano y se suele confirmar el sexo con seguridad." },
-    24: { title: "Viabilidad fetal y Test de O'Sullivan", desc: "Sus pulmones producen surfactante. Entre las semanas 24 y 28 se realiza la prueba de glucosa (O'Sullivan)." },
-    28: { title: "Inicio del 3er trimestre", desc: "Abre y cierra los ojos, tiene ciclos de sueño REM y reconoce perfectamente las voces de mamá y papá." },
-    32: { title: "Ecografía del 3er trimestre", desc: "Gana unos 200 g por semana y suele colocarse cabeza abajo (posición cefálica)." },
-    36: { title: "Cultivo Estreptococo y recta final", desc: "Sus pulmones están prácticamente maduros. Conviene tener lista la bolsa del hospital." },
-    37: { title: "¡Embarazo a término!", desc: "Desde esta semana el bebé se considera maduro y listo para nacer en cualquier momento." },
-    38: { title: "Preparando el nacimiento", desc: "Va perdiendo el lanugo y acumulando reservas energéticas para los primeros días de lactancia." },
-    39: { title: "A término completo", desc: "Todos sus sistemas están listos. Controlar movimientos fetales diarios y señales de parto." },
-    40: { title: "Fecha Probable de Parto", desc: "Si no se ha desencadenado el parto espontáneamente, se inician controles en monitores cada 48–72 h." }
+    4: { title: "Ya se agarró al útero", desc: "Empieza a formarse el saco que lo alimenta las primeras semanas." },
+    5: { title: "Empieza a formarse el cerebro", desc: "También la médula y un corazón muy simple, que ya se contrae. Preguntad por el ácido fólico y el yodo." },
+    6: { title: "Se puede ver el latido", desc: "El corazón late de 100 a 120 veces por minuto. Asoman los brazos y las piernas. Puede haber náuseas." },
+    7: { title: "El cerebro crece rápido", desc: "Se forman los ojos y la nariz. El cordón ya le lleva oxígeno y alimento." },
+    8: { title: "Empieza a moverse", desc: "Todavía no se nota. Se forman los codos, las muñecas y los párpados." },
+    9: { title: "Ya tiene todos los órganos empezados", desc: "El corazón tiene cuatro partes y desaparece la cola." },
+    10: { title: "Ya se le llama feto", desc: "Los riñones empiezan a hacer pis y salen las uñas." },
+    11: { title: "Toca la primera ecografía", desc: "Se hace entre esta semana y la 13+6. Miden al bebé y ajustan la fecha de parto." },
+    12: { title: "La placenta toma el mando", desc: "Suelen bajar las náuseas y el cansancio." },
+    13: { title: "Termina el primer trimestre", desc: "Ya tiene huellas dactilares. El riesgo de pérdida baja mucho." },
+    14: { title: "Empieza el segundo trimestre", desc: "Hace gestos y se chupa el dedo. Suele ser la etapa con más energía." },
+    15: { title: "Nota la luz", desc: "Tiene los ojos cerrados, pero le llega la luz fuerte." },
+    16: { title: "Se le endurecen los huesos", desc: "Y la espalda gana fuerza." },
+    17: { title: "Empieza a oír", desc: "Oye el corazón de mamá. También empieza a guardar grasa para no pasar frío al nacer." },
+    18: { title: "Primeras pataditas", desc: "Suelen notarse ya si no es el primer embarazo." },
+    19: { title: "Una crema le protege la piel", desc: "Es blanca, se llama vérnix y la cuida del líquido." },
+    20: { title: "Mitad del embarazo", desc: "Toca la ecografía larga, que mira cada órgano. Suele verse el sexo." },
+    24: { title: "Los pulmones se preparan", desc: "Entre la 24 y la 28 se hace la prueba del azúcar (O'Sullivan)." },
+    28: { title: "Empieza el tercer trimestre", desc: "Abre los ojos, sueña y reconoce vuestras voces." },
+    32: { title: "Toca la tercera ecografía", desc: "Gana unos 200 g por semana y suele ponerse cabeza abajo." },
+    36: { title: "Casi listo", desc: "Los pulmones están casi maduros. Toca la prueba del estreptococo. Tened lista la bolsa del hospital." },
+    37: { title: "Ya puede nacer", desc: "Desde esta semana está maduro." },
+    38: { title: "Guarda reservas", desc: "Pierde el vello fino y junta grasa para los primeros días." },
+    39: { title: "Todo listo", desc: "Fijaos cada día en que se mueva y en las señales de parto." },
+    40: { title: "Semana del parto", desc: "Si no nace, empiezan los controles en monitores cada 48 a 72 horas." }
   };
 
   const FOOD_DB = [
-    { name: "Jamón serrano / Chorizo / Lomo embuchado", status: "no", label: "Evitar en crudo", tip: "Riesgo de toxoplasmosis. Seguro solo cocinado (>70°C) o congelado ≤ -20°C mín. 48-72h (consultar inmunidad en analítica)." },
-    { name: "Jamón cocido (York) / Pechuga de pavo cocida", status: "ok", label: "Seguro", tip: "Al estar cocido es seguro; mejor consumir recién abierto del envase." },
-    { name: "Queso curado, manchego, mozzarella, requesón, yogur", status: "ok", label: "Seguro", tip: "Siempre que la etiqueta indique 'elaborado con leche pasteurizada'." },
-    { name: "Queso Brie, Camembert, Feta, Roquefort, Azul", status: "no", label: "Evitar", tip: "Alto riesgo de Listeria en quesos blandos o de pasta azul, incluso si están pasteurizados." },
-    { name: "Atún rojo, pez espada / emperador, tiburón, lucio", status: "no", label: "Evitar", tip: "Alto contenido en mercurio (AESAN recomienda evitarlos totalmente en embarazo)." },
-    { name: "Salmón cocinado, merluza, sardina, boquerón frito, bacalao", status: "ok", label: "Muy recomendado", tip: "Bajos en mercurio y ricos en Omega-3 (DHA). Siempre bien cocinados." },
-    { name: "Sushi pescado crudo, boquerones en vinagre, salmón ahumado", status: "no", label: "Evitar", tip: "Riesgo de Listeria y Anisakis. El sushi vegetal o con langostino cocido sí es apto." },
-    { name: "Huevo frito / Tortilla poco cuajada / Mayonesa casera", status: "no", label: "Evitar", tip: "Riesgo de Salmonella. La tortilla bien cuajada y la mayonesa industrial (pasteurizada) son seguras." },
-    { name: "Café / Té / Chocolate negro", status: "caution", label: "Máx. 200 mg/día", tip: "Equivale a 1 taza de café expreso o 2 tazas de té suave al día." },
-    { name: "Ensaladas y fruta con piel", status: "caution", label: "Lavar bien", tip: "Lavar bajo el grifo y desinfectar con lejía apta para agua de bebida (ej. Amukina) y aclarar." },
-    { name: "Infusiones: Rooibos, jengibre, manzanilla suave", status: "ok", label: "Seguro", tip: "El jengibre ayuda contra las náuseas. Evitar poleo menta, salvia, regaliz y ruda." },
-    { name: "Lentejas, garbanzos, nueces, aguacate, aceite oliva", status: "ok", label: "Muy recomendado", tip: "Aportan folatos naturales, fibra, hierro vegetal y grasas saludables." }
+    { name: "Jamón serrano / Chorizo / Lomo embuchado", status: "no", label: "Evitar en crudo", tip: "Por la toxoplasmosis. Solo cocinado a más de 70 °C, o congelado a -20 °C de 48 a 72 horas. La analítica dice si ya la pasó." },
+    { name: "Jamón cocido (York) / Pechuga de pavo cocida", status: "ok", label: "Seguro", tip: "Mejor recién abierto." },
+    { name: "Queso curado, manchego, mozzarella, requesón, yogur", status: "ok", label: "Seguro", tip: "Si la etiqueta dice leche pasteurizada." },
+    { name: "Queso Brie, Camembert, Feta, Roquefort, Azul", status: "no", label: "Evitar", tip: "Por la listeria, aunque sean de leche pasteurizada." },
+    { name: "Atún rojo, pez espada / emperador, tiburón, lucio", status: "no", label: "Evitar", tip: "Tienen mucho mercurio. Según AESAN." },
+    { name: "Salmón cocinado, merluza, sardina, boquerón frito, bacalao", status: "ok", label: "Muy recomendado", tip: "Poco mercurio y mucho omega-3. Bien cocinados." },
+    { name: "Sushi pescado crudo, boquerones en vinagre, salmón ahumado", status: "no", label: "Evitar", tip: "Por la listeria y el anisakis. El sushi vegetal o de langostino cocido sí se puede." },
+    { name: "Huevo frito / Tortilla poco cuajada / Mayonesa casera", status: "no", label: "Evitar", tip: "Por la salmonela. La tortilla bien cuajada y la mayonesa de bote sí se pueden." },
+    { name: "Café / Té / Chocolate negro", status: "caution", label: "Máx. 200 mg/día", tip: "Un café solo o dos tés suaves al día." },
+    { name: "Ensaladas y fruta con piel", status: "caution", label: "Lavar bien", tip: "Con agua, después lejía para alimentos (por ejemplo, Amukina), y aclarar." },
+    { name: "Infusiones: Rooibos, jengibre, manzanilla suave", status: "ok", label: "Seguro", tip: "El jengibre ayuda con las náuseas. No tomar poleo menta, salvia, regaliz ni ruda." },
+    { name: "Lentejas, garbanzos, nueces, aguacate, aceite oliva", status: "ok", label: "Muy recomendado", tip: "Tienen folatos, fibra, hierro y grasas buenas." }
   ];
 
   const LOCAL_WHO = "embarazo_quien";
@@ -1216,7 +1251,7 @@
       const fpp = $("datDueIn").value;
       if (!fpp) return { error: "Pon la fecha probable de parto" };
       fum = addDays(fpp, -280);
-      base.dicho = `FPP ${fmtDay(fpp)}`;
+      base.dicho = `parto ${fmtDay(fpp)}`;
     } else {
       if ($("datWeeksIn").value === "") return { error: "Pon las semanas que les dijeron" };
       const w = Number($("datWeeksIn").value), d = Number($("datDaysIn").value || 0);
@@ -1234,7 +1269,7 @@
     $("datWeeksBox").style.display = fpp ? "none" : "grid";
     $("datDueBox").style.display = fpp ? "block" : "none";
     const r = readDating();
-    $("datPreview").textContent = r.item ? `Hoy serían ${ageOn(r.item.fum, getTodayKey())}. FPP: ${fmtDay(addDays(r.item.fum, 280))}` : "";
+    $("datPreview").textContent = r.item ? `Hoy serían ${ageOn(r.item.fum, getTodayKey())}. Fecha de parto: ${fmtDay(addDays(r.item.fum, 280))}` : "";
   }
 
   function addDating() {
@@ -1260,14 +1295,14 @@
       <div class="food-item">
         <div style="min-width:0;">
           <div style="font-weight:700; font-size:0.85rem;">${esc(x.dicho)}${i === 0 ? ' <span class="pill pill-useful">En uso</span>' : ""}</div>
-          <div class="check-meta">${esc(x.fuente)}, ${esc(fmtDay(x.fecha))} • FPP ${fmtDay(addDays(x.fum, 280))} • anotó ${esc(x.por)}</div>
+          <div class="check-meta">${esc(x.fuente)}, ${esc(fmtDay(x.fecha))} • parto ${fmtDay(addDays(x.fum, 280))} • anotó ${esc(x.por)}</div>
         </div>
         <button class="del-btn" onclick="deleteDating('${esc(x.id)}')">✕</button>
       </div>`);
     if (cfgFechas) rows.push(`
       <div class="food-item"><div>
         <div style="font-weight:700; font-size:0.85rem;">Cálculo inicial${list.length ? "" : ' <span class="pill pill-useful">En uso</span>'}</div>
-        <div class="check-meta">Ajustado a ciclos de ${esc(cfgFechas.ciclo)} días • FPP ${fmtDay(addDays(cfgFechas.fumInicial, 280))}</div>
+        <div class="check-meta">Ajustado a ciclos de ${esc(cfgFechas.ciclo)} días • parto ${fmtDay(addDays(cfgFechas.fumInicial, 280))}</div>
       </div></div>`);
     $("datList").innerHTML = rows.join("");
   }
@@ -1288,7 +1323,7 @@
     if (!cfgFechas) return;
     const g = calcGestation();
     document.querySelectorAll(".progress-wrap, .hero-btn").forEach(x => x.style.display = isBorn() || (pro && x.className === "hero-btn") ? "none" : "");
-    $("heroDueLabel").textContent = isBorn() ? "Nació" : "Fecha Probable Parto";
+    $("heroDueLabel").textContent = isBorn() ? "Nació" : "Fecha de parto";
     if (isBorn()) {
       $("trimesterLabel").textContent = "Edad del bebé";
       $("heroWeekText").textContent = babyAge();
@@ -1299,9 +1334,9 @@
     const trim = g.weeks < 14 ? "1er Trimestre" : g.weeks < 28 ? "2º Trimestre" : "3er Trimestre";
     $("trimesterLabel").textContent = `${trim} • ${cfgFechas.segun ? `${cfgFechas.segun.fuente} ${fmtDay(cfgFechas.segun.fecha).slice(0, 5)}` : "Cálculo inicial"}`;
     $("heroWeekText").textContent = `${g.weeks} sem + ${g.days} ${g.days === 1 ? "día" : "días"}`;
-    $("heroLmpSub").textContent = `FUR: ${fmtDay(cfgFechas.fumReal)} (Ciclo ${cfgFechas.ciclo}d)`;
+    $("heroLmpSub").textContent = `Última regla: ${fmtDay(cfgFechas.fumReal)}`;
     $("heroDue").textContent = parseDay(cfgFechas.fpp).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
-    $("termText").textContent = `A término (37s): ${fmtDay(cfgFechas.termino)}`;
+    $("termText").textContent = `Semana 37: ${fmtDay(cfgFechas.termino)}`;
     $("daysLeftText").textContent = `Faltan ${g.daysLeft} días`;
     $("progressPct").textContent = `${g.pct}% completado`;
     $("progressFill").style.width = `${g.pct}%`;
@@ -1342,7 +1377,7 @@
     36: ["Lechuga romana", "47,4 cm"], 37: ["Puerro", "48,6 cm"], 38: ["Ruibarbo", "49,8 cm"], 39: ["Sandía pequeña", "50,7 cm"],
     40: ["Calabaza", "51,2 cm"]
   };
-  const NHS_WEEK = w => `https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/${w < 13 ? "1st" : w < 28 ? "2nd" : "3rd"}-trimester/week-${w}/`;
+
 
   // Si la semana no tiene ilustración propia, la más cercana; en empate, la anterior.
   function babyPicture(w) {
@@ -1370,7 +1405,7 @@
       <div class="baby-badge"><span>Tamaño aprox: ${esc(fruit)} (${size})</span>${photo ? `<img class="fruit-img" src="${photo.src}" alt="${esc(fruit)}">` : ""}</div>
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${info.title}</div>
       <div style="font-size:0.84rem; color:var(--muted);">${info.desc}</div>
-      <div class="baby-src">Talla ${viewWeek < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}: ${link(NHS_WEEK(viewWeek), "NHS")}.${baby ? ` ${baby.lamina ? "Imagen: una lámina vuestra, sin autor ni fuente médica. Es orientativa." : `Ilustración: ${link(baby.url, baby.autor)}, ${esc(baby.lic)}.`}${baby.nota ? ` ${esc(baby.nota)}` : ""}` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
+      <div class="baby-src">Medida ${viewWeek < 20 ? "de la cabeza a las nalgas" : "de la cabeza a los talones"}. ${source("NHS")}.${baby ? ` Imagen: ${baby.lamina ? "sin autor conocido" : `${link(baby.url, baby.autor)}, ${esc(baby.lic)}`}.` : ""}${photo ? ` Foto: ${link(photo.url, photo.autor)}, ${esc(photo.lic)}, recortada.` : ""}</div>
     `;
   }
 
@@ -1440,8 +1475,8 @@
     const free = !list.length || pick === "otra";
     $("suppDoseBox").style.display = free ? "block" : "none";
     $("suppDoseIn").value = x ? x[0] : "";
-    $("suppSource").innerHTML = x ? `${esc(x[1])}. <a href="${CIMA(x[2])}" target="_blank" rel="noopener">Ficha en CIMA (AEMPS)</a>. Es lo que se vende en farmacias; cuál tomar lo dice la matrona o el médico.`
-      : kind && !list.length ? "Se vende como complemento, no como medicamento, y no figura en CIMA. Copiad lo que pone el envase." : "";
+    $("suppSource").innerHTML = x ? `${esc(x[1])}. <a href="${CIMA(x[2])}" target="_blank" rel="noopener">Ficha del medicamento</a>. La dosis la decide la matrona o el médico.`
+      : kind && !list.length ? "Copiad la dosis del envase." : "";
   }
 
   let suppEditing = null;
@@ -1809,7 +1844,7 @@
             <div style="margin:4px 0 6px;">${m.p ? `<strong style="color:var(--accent);">${m.p}</strong> • ` : ""}<a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a></div>
             <button class="btn btn-outline btn-sm" onclick="toggleModel('${item.id}', ${i})">${item.elegidos?.["m" + i] ? "✓ Nos gusta" : "Nos gusta"}</button>
           </div>
-        </div>`).join("") + `<div class="check-meta">Precios vistos el 24/12/2026.</div>` : ""}
+        </div>`).join("") + `<div class="check-meta">Precios del 24/12/2026.</div>` : ""}
     </div>`;
   }
 
@@ -2013,8 +2048,8 @@
   }
   function renderPlates() {
     const weeks = Object.keys(plates.semanas);
-    $("platesText").textContent = weeks.length ? `Cargadas para las semanas ${weeks.join(", ")}. Para cambiarlas, elige otro laminas.json.`
-      : "Elige el archivo laminas.json de la carpeta privado. Se guarda en tu Drive y lo reciben los dos móviles.";
+    $("platesText").textContent = weeks.length ? `Cargadas: semanas ${weeks.join(", ")}.`
+      : "Elige laminas.json, de la carpeta privado.";
   }
 
   // ---------- Acceso de la matrona o pediatra ----------
@@ -2027,7 +2062,7 @@
     $("accessBox").innerHTML = r.nombre ? `
       <div class="row-title">${esc(r.nombre)}</div>
       <div class="check-meta">${r.visto ? `Entró por última vez el ${esc(fmtWhen(r.visto))}` : "Todavía no entró"}</div>
-      ${r.clave ? `<div class="hint">Pásale esta clave y la dirección de la app. En «Quién usa este móvil» tiene que elegir Matrona o pediatra. La clave se muestra solo ahora.</div>
+      ${r.clave ? `<div class="hint">Pásale esta clave y la dirección de la app. Al entrar elige «Matrona o pediatra». La clave se ve solo ahora.</div>
         <input type="text" readonly id="proKeyOut" value="${esc(r.clave)}" onclick="this.select()">` : ""}
       <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="access('quitar')">Quitar acceso</button>` : `
       <label class="mini-label" for="proNameIn">Quién va a entrar</label>
@@ -2269,7 +2304,7 @@
     const meds = list.filter(x => x.clase === "medicina"), names = [...new Set(meds.map(x => x.nombre))];
     $("medNames").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
     $("medLast").innerHTML = names.slice(0, 5).map(n => { const x = meds.find(m => m.nombre === n); return `<div class="food-item"><div><div class="row-title">${esc(babyText(x))}</div><div class="check-meta">Última vez ${sinceText(x.ini)}, a las ${hourText(x.ini)} • ${esc(x.por)}</div></div></div>`; }).join("") || `<p class="hint">Ninguna anotada.</p>`;
-    $("babyLog").innerHTML = babyRows(true).join("") || `<p class="hint">Aquí queda cada toma y cada medicina, por día.</p>`;
+    $("babyLog").innerHTML = babyRows(true).join("") || `<p class="hint">Todavía no hay nada.</p>`;
   }
   // Los cronómetros salen de la hora de inicio guardada: siguen aunque se cierre la app y los ven los dos.
   function tickClocks() {
@@ -2340,7 +2375,7 @@
   function pickDay(k) { calDay = k; calMonth = k.slice(0, 7); renderCalendar(); }
   const moveCalDay = n => pickDay(addDays(calDay, n));
   // Lo de un día: lo anotado y los controles que están en plazo.
-  const dayRows = (day, events = calendarEvents(), windows = openWindows()) => [...(events[day] || []), ...windows.filter(w => day >= w.from && day <= w.to).map(w => ({ icon: "🗓️", text: `En plazo, sin día pedido: ${w.a.title}`, tab: "citas" }))];
+  const dayRows = (day, events = calendarEvents(), windows = openWindows()) => [...(events[day] || []), ...windows.filter(w => day >= w.from && day <= w.to).map(w => ({ icon: "🗓️", text: `Falta pedir cita: ${w.a.title}`, tab: "citas" }))];
   const dayList = rows => rows.map(e => `<div class="food-item" onclick="openFromCalendar('${e.tab}')" style="cursor:pointer; justify-content:flex-start;">${e.img ? `<img class="cal-thumb" src="${esc(e.img)}" alt="">` : `<span style="font-size:1.3rem;">${esc(e.icon)}</span>`}<div style="min-width:0; overflow-wrap:anywhere; font-size:0.85rem;">${esc(e.text)}</div></div>`).join("");
 
   function renderCalendar() {
@@ -2384,7 +2419,7 @@
     const r = await ask({ op: "calendario", accion });
     if (!r) return;
     $("gcalBox").innerHTML = (r.fallo ? `<p class="hint" style="color:var(--danger);">Google Calendar no aceptó el último cambio: ${esc(r.fallo)}</p>` : "")
-      + (r.creado ? `<div class="row-title">El calendario «Citas» está en tu Google Calendar.</div><p class="hint">Se pone al día solo. Compártelo con ella desde ${link("https://calendar.google.com/calendar/r/settings", "los ajustes de Google Calendar")}, en la PC: Citas, Compartido con, Añadir personas, con «Ver todos los detalles».</p>
+      + (r.creado ? `<div class="row-title">El calendario «Citas» está en tu Google Calendar.</div><p class="hint">Compártelo con ella en la PC, desde ${link("https://calendar.google.com/calendar/r/settings", "los ajustes de Google Calendar")}: Citas, Compartido con, Añadir personas, «Ver todos los detalles».</p>
         <button class="btn btn-outline btn-sm" onclick="phoneCalendar('rehacer')">Volver a pasar todas</button>`
         : `<button class="btn btn-primary btn-sm" onclick="phoneCalendar('crear')">Crear el calendario</button>`);
     if (accion !== "ver") showToast(r.fallo ? "Google Calendar dio un error" : "Citas pasadas a Google Calendar");
@@ -2403,10 +2438,8 @@
   const OMS_FETAL = [[14, 78, 90, 104], [15, 99, 114, 132], [16, 124, 144, 166], [17, 155, 179, 207], [18, 192, 222, 255], [19, 235, 272, 313], [20, 286, 330, 380], [21, 345, 398, 458], [22, 412, 476, 548],
     [23, 489, 565, 650], [24, 576, 665, 765], [25, 673, 778, 894], [26, 780, 902, 1038], [27, 898, 1039, 1196], [28, 1026, 1189, 1368], [29, 1165, 1350, 1554], [30, 1313, 1523, 1753], [31, 1470, 1707, 1964],
     [32, 1635, 1901, 2187], [33, 1807, 2103, 2419], [34, 1985, 2312, 2659], [35, 2167, 2527, 2904], [36, 2352, 2745, 3153], [37, 2537, 2966, 3403], [38, 2723, 3186, 3652], [39, 2905, 3403, 3897], [40, 3084, 3617, 4135]];
-  const URL_OMS_FETAL = "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002220";
   // Aumento total recomendado para un solo bebé, kg, según el IMC previo. Institute of Medicine (EE. UU.), 2009, tabla S-1. Supone de 0,5 a 2 kg en el primer trimestre.
   const IOM = [[18.5, 12.5, 18], [25, 11.5, 16], [30, 7, 11.5], [Infinity, 5, 9]];
-  const URL_IOM = "https://www.nationalacademies.org/read/12584/chapter/2";
   // Percentiles 3, 50 y 97 por mes cumplido, de 0 a 24. Patrones de crecimiento infantil de la OMS.
   const OMS_BEBE = {
     "niño": { kg: [[2.5, 3.3, 4.3], [3.4, 4.5, 5.7], [4.4, 5.6, 7], [5.1, 6.4, 7.9], [5.6, 7, 8.6], [6.1, 7.5, 9.2], [6.4, 7.9, 9.7], [6.7, 8.3, 10.2], [7, 8.6, 10.5], [7.2, 8.9, 10.9], [7.5, 9.2, 11.2], [7.7, 9.4, 11.5], [7.8, 9.6, 11.8], [8, 9.9, 12.1], [8.2, 10.1, 12.4], [8.4, 10.3, 12.7], [8.5, 10.5, 12.9], [8.7, 10.7, 13.2], [8.9, 10.9, 13.5], [9, 11.1, 13.7], [9.2, 11.3, 14], [9.3, 11.5, 14.3], [9.5, 11.8, 14.5], [9.7, 12, 14.8], [9.8, 12.2, 15.1]],
@@ -2414,10 +2447,11 @@
     "niña": { kg: [[2.4, 3.2, 4.2], [3.2, 4.2, 5.4], [4, 5.1, 6.5], [4.6, 5.8, 7.4], [5.1, 6.4, 8.1], [5.5, 6.9, 8.7], [5.8, 7.3, 9.2], [6.1, 7.6, 9.6], [6.3, 7.9, 10], [6.6, 8.2, 10.4], [6.8, 8.5, 10.7], [7, 8.7, 11], [7.1, 8.9, 11.3], [7.3, 9.2, 11.6], [7.5, 9.4, 11.9], [7.7, 9.6, 12.2], [7.8, 9.8, 12.5], [8, 10, 12.7], [8.2, 10.2, 13], [8.3, 10.4, 13.3], [8.5, 10.6, 13.5], [8.7, 10.9, 13.8], [8.8, 11.1, 14.1], [9, 11.3, 14.3], [9.2, 11.5, 14.6]],
       cm: [[45.6, 49.1, 52.7], [50, 53.7, 57.4], [53.2, 57.1, 60.9], [55.8, 59.8, 63.8], [58, 62.1, 66.2], [59.9, 64, 68.2], [61.5, 65.7, 70], [62.9, 67.3, 71.6], [64.3, 68.7, 73.2], [65.6, 70.1, 74.7], [66.8, 71.5, 76.1], [68, 72.8, 77.5], [69.2, 74, 78.9], [70.3, 75.2, 80.2], [71.3, 76.4, 81.4], [72.4, 77.5, 82.7], [73.3, 78.6, 83.9], [74.3, 79.7, 85], [75.2, 80.7, 86.2], [76.2, 81.7, 87.3], [77, 82.7, 88.4], [77.9, 83.7, 89.4], [78.7, 84.6, 90.5], [79.6, 85.5, 91.5], [80.3, 86.4, 92.5]] }
   };
-  const URL_OMS_BEBE = "https://www.who.int/tools/child-growth-standards/standards";
   const num1 = (n, d = 1) => n.toLocaleString("es-ES", { maximumFractionDigits: d });
   const readNum = id => { const v = $(id).value.trim().replace(",", "."); return v === "" ? null : Number(v); };
   const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  // La fuente se nombra corta; el enlace y el detalle están solo en la pantalla Fuentes. La matrona no tiene esa pantalla.
+  const source = name => pro ? `Según ${name}` : `<a href="#" onclick="switchTab('fuentes'); return false;">Según ${name}</a>`;
   const charts = {};     // lo que necesita cada gráfico para contestar al dedo
 
   // g: { x: [min, max], step, xName, now, at, plots: [{ name, unit, zero, room, band: [[x, bajo, medio|null, alto]], pts: [[x, y]] }] }
@@ -2463,7 +2497,7 @@
     line.setAttribute("x1", g.X(at)); line.setAttribute("x2", g.X(at)); line.setAttribute("visibility", "visible");
     const parts = g.plots.map(p => {
       const q = p.pts.find(v => v[0] === at), b = p.band.length ? near(p.band) : null, name = g.plots.length > 1 ? p.name.split(",")[0] + " " : "";
-      return q ? `${name}${num1(q[1])} ${p.unit}` : b && close(b) ? `${name}referencia de ${num1(b[1])} a ${num1(b[3])} ${p.unit}${b[2] === null ? "" : `, la mitad está en ${num1(b[2])} o menos`}` : "";
+      return q ? `${name}${num1(q[1])} ${p.unit}` : b && close(b) ? `${name}entre ${num1(b[1])} y ${num1(b[3])} ${p.unit}` : "";
     }).filter(Boolean);
     $(id + "_read").textContent = `${g.at(at)}: ${parts.join("; ")}`;
   }
@@ -2476,15 +2510,15 @@
     const bmi = kg / (altura / 100) ** 2;
     return { bmi, total: IOM.find(r => bmi < r[0]).slice(1) };
   }
-  function evolutionChart() {
+  function evolutionChart(id = "chEvo") {
     const r = weightRange(), base = cfgFechas.pesoPrevio, points = (clase, k) => measures(clase).map(x => [weekAt(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= 42);
     const range = r ? Array.from({ length: 41 }, (_, w) => {
       const at = (first, end) => base + (w <= 13 ? first * w / 13 : first + (end - first) * (w - 13) / 27);
       return [w, at(0.5, r.total[0]), null, at(2, r.total[1])];
     }) : [];
-    return chartSvg("chEvo", {
-      name: "Peso de mamá y peso de referencia del bebé por semana", x: [0, 42], step: 4, xName: "semana de embarazo", now: isBorn() ? -1 : weekAt(getTodayKey()), at: w => `Semana ${Math.floor(w)}`,
-      plots: [{ name: "Mamá", unit: "kg", band: range, pts: points("mama", "kg"), room: 4 }, { name: "Bebé, referencia", unit: "g", zero: true, band: OMS_FETAL, pts: points("eco", "g") }]
+    return chartSvg(id, {
+      name: "Peso de mamá y peso habitual del bebé por semana", x: [0, 42], step: 4, xName: "semana de embarazo", now: isBorn() ? -1 : weekAt(getTodayKey()), at: w => `Semana ${Math.floor(w)}`,
+      plots: [{ name: "Mamá", unit: "kg", band: range, pts: points("mama", "kg"), room: 4 }, { name: "Bebé, lo habitual", unit: "g", zero: true, band: OMS_FETAL, pts: points("eco", "g") }]
     });
   }
   const measureRows = (clases, del) => clases.flatMap(measures).sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(x => `<div class="food-item"><div><div class="row-title">${esc(x.text)}</div><div class="check-meta">${esc(fmtDay(x.fecha))}${x.por ? ` • ${esc(x.por)}` : ""}</div></div>${del ? `<button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="editMeasure('${esc(x.id)}')">Corregir</button><button class="del-btn" aria-label="Borrar" onclick="removeItem('${esc(x.id)}')">✕</button>` : ""}</div>`).join("");
@@ -2492,10 +2526,10 @@
   function evolutionHtml() {
     const r = weightRange(), w = Math.floor(weekAt(getTodayKey())), ref = OMS_FETAL.find(x => x[0] === w), last = measures("mama").pop(), base = cfgFechas.pesoPrevio;
     const now = [last ? `Mamá: ${num1(last.kg)} kg${base ? `, ${last.kg >= base ? "+" : "−"}${num1(Math.abs(last.kg - base))} kg desde antes del embarazo` : ""}` : "",
-      isBorn() ? "" : ref ? `Bebé, semana ${w}: la referencia va de ${num1(ref[1])} a ${num1(ref[3])} g` : w < 14 ? "Bebé: la referencia de peso empieza en la semana 14" : ""].filter(Boolean);
+      isBorn() ? "" : ref ? `Bebé, semana ${w}: lo habitual es entre ${num1(ref[1])} y ${num1(ref[3])} g` : w < 14 ? "Bebé: hay datos desde la semana 14" : ""].filter(Boolean);
     return `${now.map(t => `<div class="row-title">${t}</div>`).join("")}${evolutionChart()}
-      <p class="hint">Arriba, línea continua: los pesos de mamá, en kilos. ${r ? `La franja gris es el aumento recomendado para un IMC previo de ${num1(r.bmi)} y un solo bebé, de ${num1(r.total[0])} a ${num1(r.total[1])} kg al final. ${link(URL_IOM, "Institute of Medicine (EE. UU.), 2009")}, trazada en línea recta entre semanas. Lo valora la matrona.` : "Con el peso de antes del embarazo y la altura, sale también la franja recomendada."}</p>
-      <p class="hint">Abajo, línea punteada: el peso de referencia de un bebé en cada semana, en gramos, con la franja donde están 8 de cada 10, de los dos sexos. Es de otros bebés, no mide al vuestro. Los puntos son lo que estimen las ecografías. ${link(URL_OMS_FETAL, "Curvas de la OMS, 2017")}.</p>`;
+      <p class="hint">${r ? `En gris: lo recomendado para mamá, de ${num1(r.total[0])} a ${num1(r.total[1])} kg más al final. ${source("IOM")}.` : "Pon su peso de antes y la altura para ver lo recomendado."}</p>
+      <p class="hint">Bebé: lo habitual en otros bebés. ${source("OMS")}.</p>`;
   }
   function renderEvolution() {
     if (!cfgFechas) return;
@@ -2508,7 +2542,7 @@
     const first = measures("mama")[0], early = !cfgFechas.pesoPrevio && first && weekAt(first.fecha) < 2 ? first : null;
     $("bodyKgIn").value = cfgFechas.pesoPrevio || early ? num1(cfgFechas.pesoPrevio || early.kg) : "";
     $("bodyCmIn").value = cfgFechas.altura ? num1(cfgFechas.altura) : "";
-    $("bodyHint").textContent = early ? `Puse el peso del ${fmtDay(early.fecha)}, el primero anotado. Si el de antes del embarazo era otro, cámbialo.` : "";
+    $("bodyHint").textContent = early ? `Es el del ${fmtDay(early.fecha)}, el primero anotado. Cámbialo si era otro.` : "";
     toggleForm("bodyForm");
   }
   function saveBody() {
@@ -2556,7 +2590,7 @@
     if (!isBorn()) return `<p class="hint">Empieza cuando anotéis la fecha de nacimiento.</p>`;
     const month = day => dayDiff(parseDay(cfgFechas.nacimiento), parseDay(day)) / 30.4375, top = Math.min(24, Math.max(6, Math.ceil(month(getTodayKey()) + 2)));
     const one = (id, k, name) => `<div class="row-title" style="margin-top:8px;">${name}</div>` + (chartSvg(id, { name, x: [0, top], step: top > 12 ? 3 : 1, xName: "meses", plots: [{ name, unit: k, band: sexo ? OMS_BEBE[sexo][k].slice(0, top + 1).map((v, m) => [m, ...v]) : [], pts: list.filter(x => x[k]).map(x => [month(x.fecha), x[k]]).filter(p => p[0] >= 0 && p[0] <= top) }], now: month(getTodayKey()), at: m => `${num1(m)} meses` }) || `<p class="hint">Falta el primer dato.</p>`);
-    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `Franja gris: 94 de cada 100 bebés sanos de esa edad (percentiles 3 a 97). ${link(URL_OMS_BEBE, "Patrones de la OMS")}. Si nació antes de la 37, el pediatra corrige la edad.` : "Elegid niño o niña para ver la curva de la OMS."}</p>`;
+    return one("chKg", "kg", "Peso") + one("chCm", "cm", "Talla") + `<p class="hint">${sexo ? `En gris, lo habitual. ${source("OMS")}.` : "Elegid niño o niña para ver lo habitual."}</p>`;
   }
   function renderGrowth() {
     $("sexIn").value = cfgFechas?.sexo || "";
@@ -2639,7 +2673,7 @@
   function renderVaccines() {
     const com = cfgFechas?.comunidad;
     $("comIn").value = com || "";
-    $("comLink").innerHTML = com && COMUNIDADES[com] ? `Mirad el ${link(COMUNIDADES[com], `calendario oficial de ${com}`)}: manda ese. Las dosis que sume, anotadlas abajo.` : "Cada comunidad cambia o suma alguna dosis.";
+    $("comLink").innerHTML = com && COMUNIDADES[com] ? `Vale el ${link(COMUNIDADES[com], `calendario oficial de ${com}`)}. Si pide más dosis, anotadlas abajo.` : "Cada comunidad cambia alguna dosis.";
     const row = v => {
       const doc = allDocs["va_" + v.id], born = isBorn() ? cfgFechas.nacimiento : null;
       const when = v.mes ? `${v.mes} meses${born ? `, ${fmtDay(addMonths(born, v.mes))}` : ""}` : v.sem && cfgFechas ? `Semanas ${v.sem[0]} y ${v.sem[1]}: del ${fmtDay(addDays(cfgFechas.fum, v.sem[0] * 7))} al ${fmtDay(addDays(cfgFechas.fum, v.sem[1] * 7 + 6))}` : "";
@@ -2708,39 +2742,61 @@
     return { w: c.width, h: c.height, data: atob(b64(c.toDataURL("image/jpeg", 0.9))) };
   }
 
-  async function medicalPdf() {
-    if (!cfgFechas) return;
-    const g = calcGestation(), days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i)), out = [], today = getTodayKey();
-    const h2 = s => out.push({ h2: s }), t = s => out.push({ t: s }), section = (name, rows) => { if (rows.length) { h2(name); rows.forEach(t); } };
-    out.push({ h1: "Resumen para la consulta" });
-    t(`Hecho el ${fmtDay(today)} con lo que anotó la familia. No es un informe médico.`);
-    if (isBorn()) t(`Nació el ${fmtDay(cfgFechas.nacimiento)}. Edad: ${babyAge()}.`);
-    else {
-      t(`Hoy: ${g.weeks} semanas + ${g.days} días. FPP: ${fmtDay(cfgFechas.fpp)}, según ${cfgFechas.segun ? `${cfgFechas.segun.fuente.toLowerCase()}, ${fmtDay(cfgFechas.segun.fecha)} (${cfgFechas.segun.dicho})` : "el cálculo inicial de la app"}.`);
-      t(`Última regla: ${fmtDay(cfgFechas.fumReal)}. Ciclos de ${cfgFechas.ciclo} días.`);
-    }
-    section("Preguntas", appState.notes.filter(n => /Pregunta/.test(n.tag)).map(n => `· ${n.text}`));
-    section("Suplementos y medicación", appState.supp.map(x => `· ${[x.name, x.dose || "dosis sin anotar", weeksText(x), x.quien ? `lo indicó ${x.quien}` : "", `marcado ${days.filter(d => appState.daily[d] && suppDone(x, { tomas: {}, ...appState.daily[d] })).length} de los últimos 14 días`].filter(Boolean).join(", ")}`));
-    section("Síntomas, peso y tensión", appState.notes.filter(n => /Síntoma|Peso/.test(n.tag)).slice(0, 25).map(n => `· ${n.date}: ${n.text}`));
-    section("Pesos", ["mama", "eco"].flatMap(measures).map(x => `· ${fmtDay(x.fecha)}, semana ${Math.floor(weekAt(x.fecha))}: ${x.text}`));
-    if (measures("mama").length || measures("eco").length) {
-      out.push({ img: await svgToJpeg(evolutionChart()) });
-      t(`${weightRange() ? "Franja de mamá: aumento recomendado por el Institute of Medicine (2009) para su IMC previo. " : ""}Bebé: percentiles 10 a 90 de la OMS (2017), y punteado el 50.`);
-    }
-    section("Citas y controles", appState.appointments.filter(a => a.done || a.date).map(a => `· ${a.date ? fmtDay(a.date) + ": " : ""}${a.title}${a.done ? " (hecha)" : ""}${["f1", "f2"].map(k => a.metrics?.[k] ? `. ${a.metrics[k + "Label"]}: ${a.metrics[k]}` : "").join("")}${a.notes ? `. ${a.notes}` : ""}`));
-    if (appState.contraccion.length) section("Contracciones", [painSummary().text]);
-    if (isBorn()) {
-      section("Peso y talla del bebé", measures("crecimiento").map(x => `· ${fmtDay(x.fecha)}: ${x.text}`));
-      const byDay = babyDays().slice(0, 7);
-      section("Últimos días", byDay.map(([d, list]) => `· ${d}: ${dayTotals(list)}`));
-      section("Medicinas del bebé", babySorted().filter(x => x.clase === "medicina").slice(0, 15).map(x => `· ${fmtDay(msDay(x.ini))} ${hourText(x.ini)}: ${babyText(x)}`));
-    }
-    section("Vacunas puestas", appState.vacuna.map(x => `· ${fmtDay(x.fecha)}: ${x.nombre}`));
-    const blob = buildPdf(out.filter(i => !("img" in i) || i.img)), name = `consulta-${today}.pdf`, file = new File([blob], name, { type: blob.type });
-    renderEvolution();
-    if (navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === "AbortError") return; } }
-    saveFile(name, blob);
+  // Informe: la vista y el PDF salen de la misma lista, así que se ve lo que se manda.
+  // En iPhone abierta desde el icono, descargar deja una pantalla sin salida (WebKit 290847): ahí solo se envía, y desde
+  // ese menú se guarda en Archivos. Enviar exige que sea lo primero tras el toque, por eso el PDF se prepara antes.
+  const IPHONE = "standalone" in navigator;
+  let reportOff = [], reportFile = null, reportTurn = 0;
+  function reportSections() {
+    const g = calcGestation(), days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i)), notes = tag => appState.notes.filter(n => tag.test(n.tag));
+    const weights = [...measures("mama").map(x => `${fmtDay(x.fecha)}: mamá, ${num1(x.kg, 2)} kg`), ...measures("eco").map(x => `${fmtDay(x.fecha)}: bebé en la ecografía, ${num1(x.g)} g`)];
+    return [
+      ["semanas", isBorn() ? "Nacimiento" : "Semanas", isBorn() ? [`Nació el ${fmtDay(cfgFechas.nacimiento)}. Tiene ${babyAge()}.`]
+        : [`${g.weeks} semanas y ${g.days} ${g.days === 1 ? "día" : "días"}${cfgFechas.segun ? `, según ${cfgFechas.segun.fuente.toLowerCase()} del ${fmtDay(cfgFechas.segun.fecha)}` : ""}.`, `Fecha de parto: ${fmtDay(cfgFechas.fpp)}.`, `Última regla: ${fmtDay(cfgFechas.fumReal)}. Ciclo de ${cfgFechas.ciclo} días.`]],
+      ["preguntas", "Preguntas", notes(/Pregunta/).map(n => n.text)],
+      ["suplementos", "Suplementos y medicación", appState.supp.map(x => `${[x.name, x.dose].filter(Boolean).join(" ")}: ${[weeksText(x).toLowerCase(), `marcado ${days.filter(d => appState.daily[d] && suppDone(x, { tomas: {}, ...appState.daily[d] })).length} de los últimos 14 días`].filter(Boolean).join(", ")}`)],
+      ["sintomas", "Síntomas, peso y tensión", notes(/Síntoma|Peso/).slice(0, 25).map(n => `${n.date}: ${n.text}`)],
+      ["pesos", "Pesos", weights],
+      ["grafico", "Gráfico de peso", weights.length ? [{ chart: evolutionChart("chReport") }, `En gris, ${weightRange() ? "lo recomendado para mamá según IOM y " : ""}lo habitual en bebés según OMS.`] : []],
+      ["citas", "Citas", appState.appointments.filter(a => a.done || a.date).map(a => `${a.date ? fmtDay(a.date) + ": " : ""}${a.title}${a.done ? " (hecha)" : ""}${["f1", "f2"].map(k => a.metrics?.[k] ? `. ${a.metrics[k + "Label"]}: ${a.metrics[k]}` : "").join("")}${a.notes ? `. ${a.notes}` : ""}`)],
+      ["contracciones", "Contracciones", appState.contraccion.length ? [painSummary().text] : []],
+      ["crecimiento", "Peso y talla del bebé", measures("crecimiento").map(x => `${fmtDay(x.fecha)}: ${x.text.replace(/^Bebé: /, "")}`)],
+      ["dias", "Tomas y pañales, última semana", isBorn() ? babyDays().slice(0, 7).map(([d, list]) => `${d}: ${dayTotals(list)}`) : []],
+      ["medicinas", "Medicinas del bebé", babySorted().filter(x => x.clase === "medicina").slice(0, 15).map(x => `${fmtDay(msDay(x.ini))} ${hourText(x.ini)}: ${babyText(x)}`)],
+      ["vacunas", "Vacunas puestas", appState.vacuna.map(x => `${fmtDay(x.fecha)}: ${x.nombre}`)]
+    ].filter(x => x[2].length).map(([id, name, rows]) => ({ id, name, rows, on: !reportOff.includes(id) }));
   }
+  async function renderReport() {
+    if (!cfgFechas || place().tab !== "informe") return;
+    const turn = ++reportTurn, all = reportSections(), chosen = all.filter(x => x.on), today = getTodayKey(), head = `Anotado personalmente. ${fmtDay(today)}`;
+    const share = !!navigator.canShare?.({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] });
+    $("reportPicks").innerHTML = all.map(x => `<label class="report-pick"><input type="checkbox" ${x.on ? "checked" : ""} onchange="pickReport('${x.id}', this.checked)">${esc(x.name)}</label>`).join("");
+    $("reportSheet").innerHTML = `<div class="row-title" style="font-size:1.05rem;">Resumen para la consulta</div><p class="check-meta">${head}</p>` + (chosen.map(x => `<div class="row-title" style="margin-top:14px;">${esc(x.name)}</div>`
+      + x.rows.map(t => t.chart ? /<svg[\s\S]*<\/svg>/.exec(t.chart)[0].replace(/ onpointer\w+="[^"]*"/g, "") : `<p class="report-row">${esc(pdfClean("· " + t))}</p>`).join("")).join("") || `<p class="hint">No hay nada marcado.</p>`);
+    $("reportSend").style.display = share ? "" : "none";
+    $("reportSave").style.display = IPHONE ? "none" : "";
+    $("reportNote").textContent = !IPHONE ? "" : share ? "Para guardarlo: Enviar, Guardar en Archivos." : "Este iPhone no deja enviar archivos. Actualízalo.";
+    reportFile = null;
+    $("reportSend").disabled = $("reportSave").disabled = true;
+    const items = [{ h1: "Resumen para la consulta" }, { t: head }];
+    for (const x of chosen) {
+      items.push({ h2: x.name });
+      for (const t of x.rows) items.push(t.chart ? { img: await svgToJpeg(t.chart) } : { t: `· ${t}` });
+    }
+    if (turn !== reportTurn) return;     // se marcó otra cosa mientras se preparaba
+    const blob = buildPdf(items);
+    reportFile = new File([blob], `consulta-${today}.pdf`, { type: blob.type });
+    $("reportSend").disabled = $("reportSave").disabled = !chosen.length;
+  }
+  function pickReport(id, on) {
+    reportOff = on ? reportOff.filter(x => x !== id) : [...reportOff, id];
+    kv.set({ informe: reportOff }).catch(() => {});
+    renderReport();
+  }
+  function sendReport() {
+    navigator.share({ files: [reportFile] }).catch(e => { if (e.name !== "AbortError") showToast(IPHONE ? "No se pudo enviar. Prueba otra vez" : "No se pudo enviar. Usa Guardar PDF"); });
+  }
+  const saveReport = () => saveFile(reportFile.name, reportFile);
 
   // ---------- Una clave para cada uno ----------
   function setWho(name) {
@@ -2770,8 +2826,8 @@
     const row = (name, key, ok) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${name}</div><div class="check-meta">${ok ? "Ya usa su clave" : "Todavía no entró con su clave"}</div><input type="text" readonly value="${esc(key)}" aria-label="Clave de ${name}" onclick="this.select()" style="margin-top:4px;"></div><button class="btn btn-outline btn-sm" onclick="keys('cambiar', '${name}')">Cambiar</button></div>`;
     $("keysBox").innerHTML = !r.mama ? `<button class="btn btn-primary btn-sm" onclick="keys('crear')">Crear las dos claves</button>`
       : row("Mamá", r.mama, r.entro.mama) + row("Papá", r.papa, r.entro.papa) + (r.cerrada ? `<p class="hint">La clave común está cerrada.</p>`
-        : r.entro.mama && r.entro.papa ? `<p class="hint">Los dos móviles ya usan la suya. Si tenéis la app en otro aparato, abridla ahí antes.</p><button class="btn btn-primary btn-sm" onclick="keys('cerrar')">Cerrar la clave común</button>`
-        : `<p class="hint">La clave común sigue sirviendo. Abrid la app en los dos móviles: cada uno cambia solo a la suya. Después se puede cerrar la común desde aquí.</p>`);
+        : r.entro.mama && r.entro.papa ? `<p class="hint">Los dos ya usan la suya. Si tenéis la app en otro aparato, abridla ahí antes.</p><button class="btn btn-primary btn-sm" onclick="keys('cerrar')">Cerrar la clave común</button>`
+        : `<p class="hint">Abrid la app en los dos móviles: cada uno cambia solo. Después cierra la común aquí.</p>`);
   }
 
   // Cada pantalla que se abre, y la foto ampliada, es un paso en el historial del navegador: así el atrás del móvil vuelve
@@ -2787,6 +2843,7 @@
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     $("backBtn").style.display = tab === "hoy" ? "none" : "";
     if (!photo) $("photoView").style.display = "none";
+    if (tab === "informe") renderReport();
   }
   function switchTab(tab) {
     if (tab !== place().tab) openPlace({ tab });
@@ -2819,6 +2876,7 @@
     renderBaby();
     renderCalendar();
     renderEvolution();
+    renderReport();
     renderGrowth();
     renderPains();
     renderVaccines();
@@ -2864,6 +2922,7 @@
     cola = (await kv.get("cola")) || [];
     clave = (await kv.get("clave")) || null;
     pro = !!(await kv.get("pro"));
+    reportOff = (await kv.get("informe")) || [];
     plates = (await kv.get("plates")) || plates;
     showRole();
     if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
