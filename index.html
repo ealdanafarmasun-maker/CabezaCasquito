@@ -63,7 +63,7 @@
     @media (max-width: 380px) { #heroWeekText { font-size: 1.25rem; } .call-btn { padding: 0 11px; gap: 5px; } .top-in { gap: 8px; } }
 
     /* Fila de círculos */
-    .wheel { display: flex; gap: 12px; overflow-x: auto; padding: 6px 16px 14px; scrollbar-width: none; }
+    .wheel { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 6px 16px 14px; scrollbar-width: none; }
     .wheel::-webkit-scrollbar, .chip-row::-webkit-scrollbar { display: none; }
     #suppGrid { display: contents; }
     .wheel button { flex: none; width: 80px; padding: 0; border: 0; background: none; text-align: center; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; cursor: pointer; overflow-wrap: break-word; }
@@ -82,10 +82,19 @@
     .band { display: flex; align-items: center; gap: 14px; padding: 18px 16px; background: var(--peach); }
     .hero-main { padding: 0 0 0 16px; min-height: 150px; overflow: hidden; }
     .hero-main > div { flex: 1; min-width: 0; }
+    .week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 6px; background: var(--peach); text-align: center; }
+    .week-head h2 { margin: 0; font: 800 2rem/1.05 var(--title); }
+    .week-head .icon-btn { background: #fff; }
+    .week-head .icon-btn:disabled { opacity: 0.4; }
+    #heroBox { touch-action: pan-y; }
+    #viewTodayBtn { min-height: 44px; margin-top: 10px; background: #fff; text-align: left; }
+    .card + .hero-more { border-top: 1px solid var(--line); padding-top: 16px; }
+    #viewNav.one { grid-template-columns: 1fr; }
     .hero-main .mother { width: 172px; height: 150px; flex: none; }
+    @media (max-width: 420px) { .hero-main .mother { width: 138px; height: 120px; align-self: flex-end; } .hero-main { min-height: 130px; } }
     .mother { display: block; }
     .hero-main > .ic { width: 104px; height: 104px; margin-right: 24px; stroke-width: 1.4; color: var(--strong); }
-    .hero-days { margin: 0 0 4px; font: 800 1.6875rem/1.05 var(--title); }
+    .hero-days { margin: 0 0 4px; font: 800 1.5rem/1.05 var(--title); }
     .hero-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 16px; font-size: 0.875rem; color: var(--muted); }
     .hero-more strong { color: var(--text); font-size: 0.9375rem; }
     .hero-sub { font-size: 0.875rem; font-weight: 600; }
@@ -160,6 +169,11 @@
     .status-ok { background: var(--ok-soft); color: var(--ok); }
     .status-caution { background: var(--warn-soft); color: var(--warn); }
     .status-no { background: var(--danger-soft); color: var(--danger); }
+    .shop-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 0 10px 42px; }
+    .link-btn { background: none; border: 0; padding: 6px 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+    .found { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+    .found input { width: 20px; height: 20px; flex: none; }
+    .found > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
     .price { font: 800 1.125rem/1.3 var(--title); }
     .good { color: var(--ok); font-weight: 600; }
     .bad { color: var(--danger); }
@@ -197,11 +211,22 @@
     @media (max-width: 380px) { .glass { width: 32px; } .water-cups { gap: 4px; } }
     .glass.filled { background: var(--strong); color: #fff; }
 
-    /* Cuadrícula de accesos y de la ficha */
+    /* Accesos a las demás pantallas */
+    .places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+    .tile { min-width: 0; padding: 0; border: 0; background: none; font-size: 0.875rem; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; overflow-wrap: break-word; display: flex; flex-direction: column; }
+    .tile-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 26px; transition: transform 0.15s; }
+    .tile:active .tile-art { transform: scale(0.95); }
+    .tone-0 { background: var(--soft); } .tone-1 { background: #FCE1E8; } .tone-2 { background: var(--ok-soft); } .tone-3 { background: var(--warn-soft); }
+    .dib { width: 80%; height: 80%; }
+    .dib .r { fill: var(--strong); } .dib .k { fill: #F391AB; } .dib .p { fill: var(--peach); } .dib .w { fill: #fff; } .dib .d { fill: var(--text); }
+    .dib .l { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .dib .x { stroke-width: 8; } .dib .y { stroke-width: 3; }
+    .dib .l.r { stroke: var(--strong); } .dib .l.k { stroke: #F391AB; } .dib .l.w { stroke: #fff; } .dib .l.d { stroke: var(--text); }
+
+    /* Cuadrícula de la ficha */
     .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 -16px; grid-auto-flow: dense; }
-    .tile, .ficha-block { background: var(--soft); }
-    .tile, .ficha-block summary { aspect-ratio: 1; padding: 12px; border: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; text-align: left; font-size: 0.9375rem; font-weight: 700; line-height: 1.15; cursor: pointer; overflow-wrap: break-word; }
-    .tile .ic, .ficha-block .ic { width: 26px; height: 26px; color: var(--strong); }
+    .ficha-block { background: var(--soft); }
+    .ficha-block summary { aspect-ratio: 1; padding: 12px; border: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; text-align: left; font-size: 0.9375rem; font-weight: 700; line-height: 1.15; cursor: pointer; overflow-wrap: break-word; }
+    .ficha-block .ic { width: 26px; height: 26px; color: var(--strong); }
     .ficha-block summary { list-style: none; }
     .ficha-block summary::-webkit-details-marker, summary.card-title::-webkit-details-marker { display: none; }
     .ficha-block summary .check-meta { display: block; font-size: 0.8125rem; font-weight: 600; margin-top: 3px; }
@@ -210,7 +235,7 @@
     .ficha-block[open] { grid-column: 1 / -1; padding: 0 16px 12px; background: none; }
     .ficha-block[open] summary { background: var(--soft); }
     .ficha-block.due[open] summary { background: var(--strong); }
-    @media (max-width: 380px) { .tile, .ficha-block summary { padding: 11px 8px 11px 10px; font-size: 0.875rem; } }
+    @media (max-width: 380px) { .ficha-block summary { padding: 11px 8px 11px 10px; font-size: 0.875rem; } }
     .ficha-block[open] summary { aspect-ratio: auto; flex-direction: row; justify-content: flex-start; align-items: center; min-height: 64px; margin: 0 -16px 6px; padding: 12px 16px; font-size: 1.0625rem; }
     summary.card-title { cursor: pointer; list-style: none; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
     summary.card-title::after { content: ""; width: 10px; height: 10px; margin-right: 6px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
@@ -401,13 +426,18 @@
   <section id="tab-hoy" class="tab-panel active">
     <div class="wheel" id="wheel"><div id="suppGrid"></div><div id="wheelMore" style="display:contents;"></div></div>
     <div id="heroBox">
+      <div class="week-head" id="weekHead">
+        <button class="icon-btn" id="weekPrev" aria-label="Semana anterior" onclick="moveViewDay(-1, true)"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg></button>
+        <div aria-live="polite"><h2 id="weekHeadTitle"></h2><div class="hero-sub" id="weekHeadDates"></div></div>
+        <button class="icon-btn" id="weekNext" aria-label="Semana siguiente" onclick="moveViewDay(1, true)"><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
+      </div>
       <div class="band hero-main">
-        <div><p class="hero-days" id="daysLeftText"></p><div class="hero-sub"><span id="heroDueLabel">Fecha de parto</span>: <span id="heroDue">…</span></div></div>
+        <div><p class="hero-days" id="daysLeftText"></p><div class="hero-sub"><span id="heroDueLabel">Fecha de parto</span>: <span id="heroDue">…</span></div><button class="btn btn-sm" id="viewTodayBtn" style="display:none;" onclick="moveViewDay(0)"></button></div>
         <svg id="heroMother" class="mother" viewBox="0 0 300 262" aria-hidden="true"><use href="#mother"/></svg>
         <svg id="heroBaby" style="display:none;" class="ic" aria-hidden="true"><use href="#i-bebe"/></svg>
       </div>
       <div class="progress-wrap"><div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0;"></div></div></div>
-      <div class="hero-more">
+      <div class="hero-more" id="heroMore">
         <div><strong id="trimesterLabel"></strong><div id="progressPct"></div><div id="heroLmpSub"></div><div id="termText"></div></div>
         <button class="btn btn-soft btn-sm hero-btn" onclick="openDating()">Actualizar semanas</button>
       </div>
@@ -419,7 +449,6 @@
     <div class="card" id="weekCard">
       <div id="babyInfoBox"></div>
       <div class="day-nav" id="viewNav"></div>
-      <button class="btn btn-soft btn-sm" id="viewTodayBtn" onclick="moveViewDay(0)">Volver a hoy</button>
       <div id="viewDayBox"></div>
     </div>
 
@@ -463,19 +492,19 @@
     <div id="lastNotes"></div>
     <div class="card">
       <h2 class="card-title">Todo lo demás</h2>
-      <div class="tiles">
-        <button class="tile" onclick="switchTab('evolucion')"><svg class="ic" aria-hidden="true"><use href="#i-peso"/></svg><span>Peso y evolución</span></button>
-        <button class="tile" onclick="switchTab('ficha')"><svg class="ic" aria-hidden="true"><use href="#i-ficha"/></svg><span>Ficha para la consulta</span></button>
-        <button class="tile" onclick="switchTab('informe')"><svg class="ic" aria-hidden="true"><use href="#i-informe"/></svg><span>Informe para la consulta</span></button>
-        <button class="tile" onclick="switchTab('compras')"><svg class="ic" aria-hidden="true"><use href="#i-bolsa"/></svg><span>Compras</span></button>
-        <button class="tile" onclick="switchTab('checklist')"><svg class="ic" aria-hidden="true"><use href="#i-lista"/></svg><span>Tareas y comida</span></button>
-        <button class="tile" onclick="switchTab('diario')"><svg class="ic" aria-hidden="true"><use href="#i-nota"/></svg><span>Diario</span></button>
-        <button class="tile" onclick="switchTab('guardado')"><svg class="ic" aria-hidden="true"><use href="#i-marca"/></svg><span>Guardado</span></button>
-        <button class="tile" onclick="switchTab('vacunas')"><svg class="ic" aria-hidden="true"><use href="#i-vacuna"/></svg><span>Vacunas</span></button>
-        <button class="tile" onclick="switchTab('contracciones')"><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg><span>Contracciones</span></button>
-        <button class="tile" onclick="switchTab('bebe')"><svg class="ic" aria-hidden="true"><use href="#i-bebe"/></svg><span>Registro del bebé</span></button>
-        <button class="tile" onclick="switchTab('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Calendario y citas</span></button>
-        <button class="tile" onclick="openSheet('cuenta')" id="gearBtn"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Cuenta y ajustes</span></button>
+      <div class="places">
+        <button class="tile" onclick="switchTab('evolucion')"><span class="tile-art tone-0"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="r" x="18" y="22" width="84" height="80" rx="20"/><path class="w" d="M34 58a26 26 0 0 1 52 0z"/><path class="l d" d="M60 56l10-14"/><circle class="d" cx="60" cy="57" r="4"/><path class="l r" d="M42 50l3 2M60 38v3"/><path class="l k" d="M36 84l14-8 12 6 22-12"/><circle class="w" cx="84" cy="70" r="5"/></svg></span>Peso y evolución</button>
+        <button class="tile" onclick="switchTab('ficha')"><span class="tile-art tone-1"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="r" x="24" y="20" width="72" height="84" rx="12"/><rect class="w" x="32" y="32" width="56" height="64" rx="6"/><rect class="d" x="44" y="13" width="32" height="16" rx="7"/><path class="r" d="M55 42h10v7h7v10h-7v7H55v-7h-7V49h7z"/><path class="l k" d="M42 76h36M42 86h22"/></svg></span>Ficha para la consulta</button>
+        <button class="tile" onclick="switchTab('informe')"><span class="tile-art tone-2"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><path class="k" d="M20 34q0-8 8-8h40v70H28q-8 0-8-8z"/><path class="w" d="M34 14h38l20 20v62q0 8-8 8H42q-8 0-8-8z"/><path class="p" d="M72 14l20 20H78q-6 0-6-6z"/><rect class="r" x="44" y="68" width="9" height="22" rx="3"/><rect class="k" x="58" y="58" width="9" height="32" rx="3"/><rect class="r" x="72" y="48" width="9" height="42" rx="3"/><path class="l k" d="M46 34h16M46 44h12"/></svg></span>Informe para la consulta</button>
+        <button class="tile" onclick="switchTab('compras')"><span class="tile-art tone-3"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><path class="p" d="M34 40q-4-18 8-20t12 20z"/><path class="w" d="M66 22h14v22H66zM69 14h8v10h-8z"/><path class="k" d="M66 32h14v12H66z"/><path class="r" d="M20 42h80l-6 54q-1 8-9 8H35q-8 0-9-8z"/><path class="l w" d="M44 54q0 18 16 18t16-18"/><path class="w" d="M60 96c-7-5-9-7-9-10 0-5 7-6 9-2 2-4 9-3 9 2 0 3-2 5-9 10z"/></svg></span>Compras</button>
+        <button class="tile" onclick="switchTab('checklist')"><span class="tile-art tone-0"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="w" x="14" y="20" width="66" height="82" rx="12"/><circle class="r" cx="30" cy="40" r="8"/><circle class="r" cx="30" cy="62" r="8"/><circle class="k" cx="30" cy="84" r="8"/><path class="l w y" d="M26 40l3 3 5-6M26 62l3 3 5-6"/><path class="l k" d="M46 40h22M46 62h14M46 84h8"/><path class="r" d="M84 66q-6-5-14-2-10 5-8 20 3 18 13 18 4 0 9-2 5 2 9 2 10 0 13-18 2-15-8-20-8-3-14 2z"/><path class="l d" d="M84 66q0-8 5-12"/><path class="k" d="M88 58q4-10 14-8-2 10-14 8z"/></svg></span>Tareas y comida</button>
+        <button class="tile" onclick="switchTab('diario')"><span class="tile-art tone-1"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><path class="r" d="M12 32q24-10 48 2 24-12 48-2v66q-24-8-48 4-24-12-48-4z"/><path class="w" d="M19 30q20-6 41 6v58q-21-10-41-5zM101 30q-20-6-41 6v58q21-10 41-5z"/><path class="l k" d="M29 46q10-1 21 4M29 58q10-1 21 4M29 70q8-1 14 2"/><path class="r" d="M81 74c-9-6-11-9-11-13 0-5 8-7 11-1 3-6 11-4 11 1 0 4-2 7-11 13z"/></svg></span>Diario</button>
+        <button class="tile" onclick="switchTab('guardado')"><span class="tile-art tone-2"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="k" x="38" y="16" width="62" height="62" rx="8" transform="rotate(9 69 47)"/><rect class="w" x="18" y="30" width="66" height="74" rx="8"/><rect class="p" x="26" y="38" width="50" height="46" rx="4"/><circle class="w" cx="62" cy="50" r="6"/><path class="r" d="M26 84V74l14-14 14 14 8-7 14 12v5z"/><path class="l k" d="M34 94h28"/></svg></span>Guardado</button>
+        <button class="tile" onclick="switchTab('vacunas')"><span class="tile-art tone-3"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><path class="l d" d="M36 84L18 102"/><path class="w" d="M34 72l36-36 14 14-36 36q-3 3-6 0l-8-8q-3-3 0-6z"/><path class="k" d="M34 72l20-20 14 14-20 20q-3 3-6 0l-8-8q-3-3 0-6z"/><path class="l r x" d="M64 30l26 26M80 40l14-14M86 18l16 16"/><path class="l r" d="M62 52l5 5M53 61l5 5"/><circle class="r" cx="90" cy="88" r="14"/><path class="l w" d="M90 81v14M83 88h14"/></svg></span>Vacunas</button>
+        <button class="tile" onclick="switchTab('contracciones')"><span class="tile-art tone-0"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="d" x="52" y="10" width="16" height="12" rx="4"/><path class="l d x" d="M90 28l5 5"/><circle class="r" cx="60" cy="62" r="42"/><circle class="w" cx="60" cy="62" r="31"/><path class="k" d="M60 62V31a31 31 0 0 1 27 46z"/><path class="l d" d="M60 62V42M60 62l12 7"/><circle class="d" cx="60" cy="62" r="4.5"/></svg></span>Contracciones</button>
+        <button class="tile" onclick="switchTab('bebe')"><span class="tile-art tone-1"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><circle class="p" cx="24" cy="64" r="9"/><circle class="p" cx="96" cy="64" r="9"/><circle class="p" cx="60" cy="62" r="38"/><path class="r" d="M22 54Q26 18 60 18t38 36q-38-16-76 0z"/><circle class="w" cx="60" cy="16" r="8"/><path class="l d" d="M42 66q4 4 9 0M69 66q4 4 9 0"/><circle class="k" cx="38" cy="78" r="6"/><circle class="k" cx="82" cy="78" r="6"/><circle class="r" cx="60" cy="82" r="8"/><circle class="w" cx="60" cy="82" r="3"/></svg></span>Registro del bebé</button>
+        <button class="tile" onclick="switchTab('citas')"><span class="tile-art tone-2"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><rect class="w" x="16" y="24" width="88" height="80" rx="14"/><path class="r" d="M16 48V38q0-14 14-14h60q14 0 14 14v10z"/><path class="l d x" d="M38 16v14M82 16v14"/><circle class="k" cx="34" cy="64" r="5"/><circle class="k" cx="52" cy="64" r="5"/><circle class="k" cx="34" cy="84" r="5"/><circle class="k" cx="52" cy="84" r="5"/><path class="r" d="M80 92c-13-9-16-13-16-18 0-8 12-10 16-2 4-8 16-6 16 2 0 5-3 9-16 18z"/></svg></span>Calendario y citas</button>
+        <button class="tile" onclick="openSheet('cuenta')" id="gearBtn"><span class="tile-art tone-3"><svg class="dib" viewBox="0 0 120 120" aria-hidden="true"><circle class="p" cx="46" cy="40" r="20"/><path class="d" d="M26 38q0-22 20-22t20 22q-10-10-20-10T26 38z"/><path class="r" d="M12 100q0-34 34-34 22 0 30 14v20z"/><circle class="w" cx="82" cy="82" r="24"/><path class="l r" d="M70 74h24M70 90h24"/><circle class="k" cx="76" cy="74" r="6"/><circle class="k" cx="88" cy="90" r="6"/></svg></span>Cuenta y ajustes</button>
       </div>
     </div>
   </section>
@@ -558,14 +587,39 @@
           <h2 class="card-title big">Compras</h2>
           <div id="shopStats" class="check-meta"></div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="toggleForm('newShopForm')">+ Añadir</button>
+        <button class="btn btn-primary btn-sm" onclick="newShop()">+ Añadir</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-soft btn-sm" onclick="toggleForm('listForm')">Traer de Amazon</button>
+        <a class="btn btn-outline btn-sm" href="https://www.amazon.es/baby-reg/your-registry" target="_blank" rel="noopener noreferrer">Abrir Amazon</a>
+      </div>
+
+      <div id="listForm" class="form-box" style="display:none;">
+        <div class="row-title field">Traer la lista de Amazon</div>
+        <p class="check-meta">En el ordenador, abre tu lista en Amazon y baja hasta el final. Selecciona todo (Ctrl+A), copia (Ctrl+C) y pega aquí (Ctrl+V). Lo que ya está en Compras no se repite.</p>
+        <textarea id="listIn" rows="3" placeholder="Pega aquí la lista" oninput="readList('', this.value)"></textarea>
+        <div id="listFound"></div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" id="listBtn" onclick="addList()" disabled>Agregar</button>
+          <button class="btn btn-outline btn-sm" onclick="closeList()">Cancelar</button>
+        </div>
       </div>
 
       <div id="newShopForm" class="form-box" style="display:none;">
-        <div class="row-title field">Agregar artículo a la lista</div>
+        <div class="row-title field" id="shopFormTitle">Agregar artículo a la lista</div>
         <div class="field">
           <label class="mini-label">Nombre del artículo</label>
-          <input type="text" id="shopNameIn" placeholder="Ej. Muselinas bambú extra grandes">
+          <input type="text" id="shopNameIn" placeholder="Ej. Muselinas bambú extra grandes" oninput="splitShopName()">
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="mini-label">Enlace</label>
+            <input type="url" id="shopUrlIn" placeholder="Pega el de la tienda">
+          </div>
+          <div>
+            <label class="mini-label">Precio (€)</label>
+            <input type="text" inputmode="decimal" id="shopPriceIn" placeholder="Ej. 24,90">
+          </div>
         </div>
         <div class="field-grid">
           <div>
@@ -577,6 +631,7 @@
               <option value="Higiene">Higiene y cura</option>
               <option value="Lactancia">Lactancia</option>
               <option value="Hospital">Maleta del hospital</option>
+              <option value="Otros">Otros</option>
             </select>
           </div>
           <div>
@@ -585,6 +640,7 @@
               <option value="essential">Imprescindible</option>
               <option value="useful">Muy útil</option>
               <option value="optional">Opcional</option>
+              <option value="">Sin definir</option>
             </select>
           </div>
         </div>
@@ -593,8 +649,8 @@
           <input type="text" id="shopNoteIn" placeholder="Ej. Tejido transpirable 100% algodón">
         </div>
         <div class="btn-row">
-          <button class="btn btn-primary btn-sm" onclick="addShopItem()">Agregar artículo</button>
-          <button class="btn btn-outline btn-sm" onclick="toggleForm('newShopForm')">Cancelar</button>
+          <button class="btn btn-primary btn-sm" id="shopSaveBtn" onclick="saveShopItem()">Agregar artículo</button>
+          <button class="btn btn-outline btn-sm" onclick="closeShop()">Cancelar</button>
         </div>
       </div>
 
@@ -1433,6 +1489,7 @@
       showRole();
       renderAll();
       sync();
+      openShared();
     } catch (e) {
       $("loginError").textContent = e instanceof TypeError || e instanceof SyntaxError ? "Drive no responde. Revisa la conexión y la dirección de config.js." : e.message;
     }
@@ -1590,6 +1647,7 @@
   function renderHeader() {
     if (!cfgFechas) return;
     const g = calcGestation();
+    renderWeekHead();
     document.querySelectorAll(".progress-wrap, .hero-more").forEach(x => x.style.display = isBorn() ? "none" : "");
     document.querySelector(".hero-btn").style.display = pro ? "none" : "";
     $("heroMother").style.display = isBorn() ? "none" : "";
@@ -1607,9 +1665,26 @@
     $("heroLmpSub").textContent = cfgFechas.fumReal ? `Última regla: ${fmtDay(cfgFechas.fumReal)}` : "";
     $("heroDue").textContent = longDay(cfgFechas.fpp);
     $("termText").textContent = `Semana 37: ${fmtDay(cfgFechas.termino)}`;
-    $("daysLeftText").textContent = `Faltan ${g.daysLeft} días`;
     $("progressPct").textContent = `${g.pct}% completado`;
     $("progressFill").style.width = `${g.pct}%`;
+  }
+
+  // La franja de arriba sigue a la semana que se mira. La de hoy queda siempre en el título de la barra.
+  function renderWeekHead() {
+    const born = isBorn(), today = getTodayKey(), day = !born && viewDay ? shownDay(viewDay) : today;
+    $("weekHead").style.display = born ? "none" : "";
+    if (born) return $("viewTodayBtn").style.display = "none";
+    const weekOf = k => Math.floor(dayDiff(parseDay(cfgFechas.fum), parseDay(k)) / 7), week = weekOf(day);
+    const start = addDays(cfgFechas.fum, week * 7), short = k => parseDay(k).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+    const left = dayDiff(parseDay(day), parseDay(cfgFechas.fpp)), n = Math.abs(left), days = n === 1 ? "día" : "días", other = viewDay && day !== today;
+    $("weekHeadTitle").textContent = `Semana ${week}`;
+    $("weekHeadDates").textContent = `${short(start)} al ${short(addDays(start, 6))}`;
+    $("weekPrev").style.visibility = $("weekNext").style.visibility = pro ? "hidden" : "";
+    $("weekPrev").disabled = week <= 4;
+    $("weekNext").disabled = week >= 40;
+    $("daysLeftText").textContent = !left ? "Día del parto previsto" : left < 0 ? `${n} ${days} después de la fecha` : `${!other ? (n === 1 ? "Falta" : "Faltan") : day > today ? (n === 1 ? "Faltará" : "Faltarán") : (n === 1 ? "Faltaba" : "Faltaban")} ${n} ${days}`;
+    $("viewTodayBtn").style.display = other ? "" : "none";
+    $("viewTodayBtn").textContent = "Volver a hoy";
   }
 
   function getClosestWeekData(w) {
@@ -1620,7 +1695,8 @@
   }
 
   // Flechas de semana en semana y de día en día. "move" recibe cuánto y si son semanas.
-  const dayNav = (move, week, day) => [[true, "Semana", week], [false, "Día", day]].map(([weeks, name, text]) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-1, ${weeks})">${ic("atras")}</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(1, ${weeks})">${ic("sig")}</button></div>`).join("");
+  const dayStep = (move, weeks, name, text) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-1, ${weeks})">${ic("atras")}</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(1, ${weeks})">${ic("sig")}</button></div>`;
+  const dayNav = (move, week, day) => dayStep(move, true, "Semana", week) + dayStep(move, false, "Día", day);
   const weekLabel = day => { const n = dayDiff(parseDay(cfgFechas.fum), parseDay(day)); return `Sem ${Math.floor(n / 7)} + ${n % 7}`; };
   // La semana salta a su primer día, el +0. Se cuenta desde la regla o, si ya nació, desde el nacimiento.
   function stepDay(day, n, weeks) {
@@ -1640,6 +1716,17 @@
     if (viewDay === getTodayKey()) viewDay = null;
     renderBabyWeek();
   }
+  // Deslizar el dedo sobre la cabecera o la imagen también pasa de semana.
+  let swipe = null;
+  ["heroBox", "babyInfoBox"].forEach(id => {
+    $(id).addEventListener("touchstart", e => { const t = e.touches[0]; swipe = e.touches.length === 1 && t.clientX > 30 ? [t.clientX, t.clientY] : null; }, { passive: true });
+    $(id).addEventListener("touchend", e => {
+      if (!swipe || !cfgFechas || pro || isBorn()) return;
+      const dx = e.changedTouches[0].clientX - swipe[0], dy = e.changedTouches[0].clientY - swipe[1];
+      swipe = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) moveViewDay(dx < 0 ? 1 : -1, true);
+    });
+  });
   // Tallas y comparaciones del NHS, semana a semana: https://www.nhs.uk/best-start-in-life/pregnancy/week-by-week-guide-to-pregnancy/
   // Hasta la 19 miden de la cabeza a las nalgas; desde la 20, de la cabeza a los talones.
   const BABY_SIZE = {
@@ -1670,8 +1757,10 @@
     if (!cfgFechas) return;
     const day = shownDay(viewDay || getTodayKey()), viewWeek = Math.floor(dayDiff(parseDay(cfgFechas.fum), parseDay(day)) / 7);
     const isToday = day === getTodayKey(), rows = dayRows(day).filter(e => !e.week);
-    $("viewTodayBtn").style.display = isToday ? "none" : "";
-    $("viewNav").innerHTML = dayNav("moveViewDay", weekLabel(day), isToday ? "Hoy" : shortDay(day));
+    renderWeekHead();
+    const text = isToday ? "Hoy" : shortDay(day);
+    $("viewNav").className = isBorn() ? "day-nav" : "day-nav one";
+    $("viewNav").innerHTML = isBorn() ? dayNav("moveViewDay", weekLabel(day), text) : dayStep("moveViewDay", false, "Día", `${text} · ${weekLabel(day)}`);
     $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin:12px 0 8px;">Ese día</div>${dayList(rows)}`;
     $("babyInfoBox").innerHTML = weekHtml(viewWeek);
   }
@@ -2233,8 +2322,10 @@
     const total = appState.shopping.length;
     const bought = appState.shopping.filter(x => x.bought).length;
     document.getElementById("shopStats").textContent = `${bought} de ${total} conseguidos (${Math.round((bought/Math.max(1,total))*100)}%)`;
+    const left = appState.shopping.filter(x => !x.bought && typeof x.precio === "number");
+    if (left.length) $("shopStats").textContent += ` · Falta comprar: ${euros(left.reduce((a, x) => a + x.precio, 0))} en ${left.length} con precio`;
 
-    const cats = ["ALL", "Descanso", "Paseo", "Ropa", "Higiene", "Lactancia", "Hospital"];
+    const cats = ["ALL", ...SHOP_CATS];
     document.getElementById("shopFilters").innerHTML = cats.map(c => `
       <button class="chip ${currentShopFilter === c ? 'active' : ''}" onclick="setShopFilter('${c}')">${c === 'ALL' ? 'Todos' : c}</button>
     `).join("");
@@ -2254,6 +2345,11 @@
           <div class="check-meta"><strong>${esc(item.cat)}</strong>${item.note ? ' • ' + esc(item.note) : ''}</div>
         </div>
         <button class="del-btn" onclick="removeItem('${item.id}')" title="Eliminar">✕</button>
+      </div>
+      <div class="shop-links">
+        ${typeof item.precio === "number" ? `<span class="price">${euros(item.precio)}</span>` : ""}
+        ${httpUrl(item.url) ? `<a href="${esc(httpUrl(item.url))}" target="_blank" rel="noopener noreferrer">Ver en ${isAmazon(item.url) ? "Amazon" : "la tienda"}</a>` : ""}
+        <button class="link-btn" onclick="editShop('${item.id}')">Editar</button>
       </div>${shopInfo(item)}
     `).join("");
   }
@@ -2264,13 +2360,178 @@
     const item = appState.shopping.find(x => x.id === id);
     if (item) patchItem(id, { bought: !item.bought });
   }
-  function addShopItem() {
-    const name = $("shopNameIn").value.trim();
+  let shopEditId = null;
+  function fillShop(x) {
+    shopEditId = x.id || null;
+    $("shopNameIn").value = x.name || "";
+    $("shopUrlIn").value = x.url || "";
+    $("shopPriceIn").value = typeof x.precio === "number" ? String(x.precio).replace(".", ",") : "";
+    $("shopNoteIn").value = x.note || "";
+    $("shopCatIn").value = x.cat || "Descanso";
+    $("shopPrioIn").value = x.prio ?? "essential";
+    $("shopFormTitle").textContent = shopEditId ? "Editar artículo" : "Agregar artículo a la lista";
+    $("shopSaveBtn").textContent = shopEditId ? "Guardar" : "Agregar artículo";
+  }
+  function openShop(x) {
+    fillShop(x);
+    $("newShopForm").style.display = "block";
+    $("newShopForm").scrollIntoView({ block: "center" });
+  }
+  function newShop() { if (shopEditId || $("newShopForm").style.display === "none") openShop({}); else closeShop(); }
+  function editShop(id) { const x = appState.shopping.find(x => x.id === id); if (x) openShop(x); }
+  function closeShop() { fillShop({}); $("newShopForm").style.display = "none"; }
+  // Amazon comparte "Título https://amzn.eu/...": el enlace pasa solo a su campo.
+  function splitShopName() {
+    const { name, url } = splitLink($("shopNameIn").value);
+    if (!url) return;
+    $("shopNameIn").value = name;
+    $("shopUrlIn").value = url;
+    if (!shopEditId) $("shopCatIn").value = guessCat(name);
+  }
+  function saveShopItem() {
+    const name = $("shopNameIn").value.trim(), link = $("shopUrlIn").value.trim(), url = cleanUrl(splitLink(link).url || link), precio = parsePrice($("shopPriceIn").value);
     if (!name) return showToast("Escribe el nombre del artículo");
-    addItem("shopping", { id: newId("s"), cat: $("shopCatIn").value, name, prio: $("shopPrioIn").value, bought: false, note: $("shopNoteIn").value.trim(), orden: -Date.now() });
-    $("shopNameIn").value = $("shopNoteIn").value = "";
-    toggleForm("newShopForm");
-    showToast("Artículo añadido");
+    if (link && !url) return showToast("El enlace tiene que empezar por https://");
+    if (Number.isNaN(precio)) return showToast("El precio no se entiende. Ej: 129,90");
+    const data = { cat: $("shopCatIn").value, name, prio: $("shopPrioIn").value, note: $("shopNoteIn").value.trim(), url, precio: precio ?? null };
+    const same = !shopEditId && alreadyIn(data);
+    if (same && !confirm(`Ya está en la lista: ${same.name}. ¿Agregarlo igual?`)) return;
+    if (shopEditId) patchItem(shopEditId, data);
+    else addItem("shopping", { id: newId("s"), ...data, bought: false, orden: -Date.now() });
+    showToast(shopEditId ? "Artículo guardado" : "Artículo añadido");
+    closeShop();
+  }
+
+  // ---------- Traer la lista de Amazon ----------
+  // Amazon no deja leer ni cambiar una lista desde otra app: se copia la página y se pega aquí.
+  const SHOP_CATS = ["Descanso", "Paseo", "Ropa", "Higiene", "Lactancia", "Hospital", "Otros"];
+  const CAT_WORDS = [
+    ["Lactancia", /lactancia|biber|sacaleche|extractor de leche|chupet|esteriliz|tetina|babero/i],
+    ["Hospital", /posparto|postparto|maternidad|maleta|canastilla/i],
+    ["Higiene", /pañal|toallit|bañera|baño|crema|termómetro|cambiador|aspirador nasal|jabón|champú|esponja|toalla|cortaúñas/i],
+    ["Paseo", /carrito|cochecito|silla|coche|capazo|portabeb|mochila|fular|paseo|parasol/i],
+    ["Ropa", /\bbod(y|ies)\b|pijama|\bropa\b|calcet|gorr|pelele|patuco|manopla|camiseta|pantal/i],
+    ["Descanso", /cuna|colch|sában|sabana|\bsaco\b|moisés|minicuna|manta|muselina|vigilabeb|ruido blanco|móvil musical/i]
+  ];
+  const guessCat = name => CAT_WORDS.find(([, re]) => re.test(name))?.[0] || "Otros";
+  function httpUrl(v) { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : ""; } catch { return ""; } }
+  function isAmazon(v) { try { return /(^|\.)(amazon\.(?:com?\.)?[a-z]{2,3}|amzn\.[a-z]+|a\.co)$/.test(new URL(v).hostname); } catch { return false; } }
+  const productId = v => isAmazon(v) ? new URL(v).pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:\/|$)/i)?.[1].toUpperCase() || "" : "";
+  // Fuera lo de seguimiento. coliid y colid son de la lista: se dejan.
+  function cleanUrl(v) {
+    const url = httpUrl(v), id = productId(url);
+    if (!id) return url;
+    const u = new URL(url), keep = new URLSearchParams();
+    ["coliid", "colid"].forEach(k => { if (u.searchParams.get(k)) keep.set(k, u.searchParams.get(k)); });
+    return `${u.origin}/dp/${id}${keep.size ? "?" + keep : ""}`;
+  }
+  function splitLink(text) {
+    const m = text.match(/https?:\/\/\S+/i);
+    return m ? { name: text.replace(m[0], " ").replace(/\s+/g, " ").trim(), url: cleanUrl(m[0]) } : { name: text.trim(), url: "" };
+  }
+  const plainItem = v => v.toLowerCase().replace(/\s+/g, " ").trim();
+  function alreadyIn(x) {
+    const id = productId(x.url);
+    return appState.shopping.find(y => (id ? productId(y.url) === id : x.url && y.url === x.url) || plainItem(y.name) === plainItem(x.name));
+  }
+  const PRICE = /(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})\s*€/;
+  const priceIn = text => { const m = text.match(PRICE); return m ? Number(m[1].replace(/\./g, "") + "." + m[2]) : null; };
+  const short = v => { const t = v.replace(/\s+/g, " ").trim(); return t.length > 140 ? t.slice(0, 139).trim() + "…" : t; };
+
+  // Con enlaces (lo normal al copiar una página), un producto por cada código de Amazon.
+  function productsFromHtml(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html"), by = new Map();
+    doc.querySelectorAll("script, style").forEach(x => x.remove());
+    const link = a => httpUrl(new URL(a.getAttribute("href"), "https://www.amazon.es").href);
+    const links = [...doc.querySelectorAll("a[href]")].flatMap(a => { try { const url = link(a), id = productId(url); return id ? [{ a, url, id }] : []; } catch { return []; } });
+    const idOf = new Map(links.map(l => [l.a, l.id]));
+    links.forEach(({ a, url, id }) => {
+      const x = by.get(id) || { name: "", url: cleanUrl(url), precio: null };
+      by.set(id, x);
+      [a.textContent, a.title, a.getAttribute("aria-label"), a.querySelector("img")?.alt].forEach(t => {
+        t = short(t || "");
+        if (t.length > x.name.length && /[a-záéíóúñ]{3}/i.test(t) && !PRICE.test(t)) x.name = t;
+      });
+      // El precio está en el bloque más grande que habla solo de este producto.
+      let box = a;
+      while (box.parentElement && box.parentElement !== doc.body && [...box.parentElement.querySelectorAll("a[href]")].every(b => !idOf.has(b) || idOf.get(b) === id)) box = box.parentElement;
+      x.precio ??= priceIn(box.textContent);
+    });
+    return [...by.values()].filter(x => x.name);
+  }
+  // Sin enlaces, un producto por línea.
+  const NOT_PRODUCT = /^(añadir|agregar|eliminar|quitar|mover|editar|ver |comprar|comprado|cantidad|prioridad|precio|envío|entrega|en stock|opciones|compartir|buscar|filtrar|ordenar|cuenta|devoluciones|patrocinado|prime|hola|inicio)\b/i;
+  function productsFromText(text) {
+    const out = [];
+    text.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(line => {
+      const { name, url } = splitLink(line), last = out[out.length - 1], price = priceIn(name), rest = name.replace(PRICE, "").trim();
+      if (!/[a-záéíóúñ]{3}/i.test(rest)) {
+        if (last && url && !last.url) last.url = url;
+        if (last) last.precio ??= price;
+      } else if (url || !NOT_PRODUCT.test(rest)) out.push({ name: short(rest), url, precio: price });
+    });
+    return out;
+  }
+
+  let found = [];
+  function readList(html, text) {
+    const fromHtml = html ? productsFromHtml(html) : [];
+    const all = fromHtml.length ? fromHtml : productsFromText(text);
+    found = all.filter(x => !alreadyIn(x)).slice(0, 300).map(x => ({ ...x, cat: guessCat(x.name), on: true }));
+    const old = all.length - found.length;
+    $("listFound").innerHTML = !all.length ? (text.trim() ? `<p>No encontré productos en lo que pegaste.</p>` : "") : `
+      <p>${found.length} para agregar${old ? `, ${old} ya en la lista` : ""}. Quita la marca a lo que no quieras.</p>` + found.map((x, i) => `
+      <div class="found">
+        <input type="checkbox" checked aria-label="Agregar ${esc(x.name)}" onchange="found[${i}].on = this.checked; countList()">
+        <div>
+          <div class="row-title">${esc(x.name)}</div>
+          <div class="check-meta">${[x.precio === null ? "" : euros(x.precio), x.url ? "" : "sin enlace"].filter(Boolean).join(" · ")}</div>
+          <select aria-label="Categoría" onchange="found[${i}].cat = this.value">${SHOP_CATS.map(c => `<option${c === x.cat ? " selected" : ""}>${c}</option>`).join("")}</select>
+        </div>
+      </div>`).join("");
+    countList();
+  }
+  function countList() {
+    const n = found.filter(x => x.on).length;
+    $("listBtn").disabled = !n;
+    $("listBtn").textContent = n ? `Agregar ${n}` : "Agregar";
+  }
+  function closeList() {
+    $("listIn").value = "";
+    readList("", "");
+    $("listForm").style.display = "none";
+  }
+  function addList() {
+    const now = Date.now(), chosen = found.filter(x => x.on);
+    if (!chosen.length) return;
+    push(chosen.map(({ on, ...x }, i) => ({ op: "set", id: newId("s"), campos: { ...x, tipo: "shopping", prio: "", note: "", bought: false, orden: i - now, por: who() } })).map(c => ({ ...c, campos: { ...c.campos, id: c.id } })));
+    closeList();
+    setShopFilter("ALL");
+    showToast(chosen.length === 1 ? "1 artículo añadido" : `${chosen.length} artículos añadidos`);
+  }
+  $("listIn").addEventListener("paste", e => {
+    const html = e.clipboardData.getData("text/html"), text = e.clipboardData.getData("text/plain");
+    if (!html) return;
+    e.preventDefault();
+    e.target.value = short(text);
+    readList(html, text);
+  });
+
+  // En Android, Compartir desde Amazon abre la app con el producto en la dirección (share_target del manifiesto).
+  let shared = null;
+  (function takeShared() {
+    const q = new URLSearchParams(location.search);
+    if (!["title", "text", "url"].some(k => q.has(k))) return;
+    const { name, url } = splitLink([q.get("text"), q.get("url")].filter(Boolean).join(" "));
+    shared = { name: short(name || q.get("title") || ""), url };
+    history.replaceState(history.state, "", location.pathname + location.hash);
+  })();
+  function openShared() {
+    if (!shared || pro) return;
+    const x = shared;
+    shared = null;
+    switchTab("compras");
+    openShop({ ...x, cat: guessCat(x.name) });
   }
 
   function renderChecklist() {
@@ -2351,7 +2612,7 @@
   const TYPE_NAME = { appointments: "Cita", shopping: "Compra", tasks: "Tarea", notes: "Nota", saved: "Guardado", fechado: "Semanas", supp: "Suplemento", bebe: "Bebé", propuesta: "Propuesta", medida: "Peso y talla", contraccion: "Contracciones", vacuna: "Vacuna", clinico: "Ficha", config: "Datos generales" };
   const FIELD_NAME = {
     title: "título", name: "nombre", text: "texto", note: "consejo", notes: "notas", dose: "dosis", dosis: "cantidad", quien: "quién lo indicó", semDesde: "desde la semana", semHasta: "hasta la semana",
-    sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "respuesta", valor: "valor", rango: "rango", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final"
+    sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", url: "enlace", precio: "precio", cat: "categoría", prio: "prioridad", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "respuesta", valor: "valor", rango: "rango", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final"
   };
   let oldGs = false;     // el .gs publicado es anterior a la versión 10: se sabe por lo que contesta
   let calOn = null;      // si el script tiene Calendario.gs; null mientras no contestó
@@ -2633,7 +2894,8 @@
   function showRole() {
     renderWho();
     document.querySelector(".bottom-nav").style.display = $("callBtn").style.display = pro ? "none" : "";
-    if (pro) $("proView").prepend($("heroBox")); else $("wheel").after($("heroBox"));
+    if (pro) { $("proView").prepend($("heroBox")); $("heroBox").append($("heroMore")); }
+    else { $("wheel").after($("heroBox")); $("weekCard").after($("heroMore")); }
     const show = (id, yes) => $(id).style.display = yes ? "" : "none", father = who() === "Papá";
     ["menuHistory", "menuUsers", "platesCard"].forEach(id => show(id, father && !oldGs));
     show("gcalCard", !oldGs && (calOn || (calOn === false && father))); show("gcalOn", calOn); show("gcalOff", !calOn); show("oldGsCard", oldGs); show("menuSettings", !pro && (father || calOn || oldGs));
@@ -3595,7 +3857,7 @@
     const go = {
       peso: ["evolucion", form("", "moKgIn")], nota: ["diario", form("", "noteTextIn")], sintoma: ["diario", note("🤢 Síntoma / Bienestar")],
       foto: ["guardado", () => { const s = $("savedTypeIn"); s.value = "recuerdo"; s.dataset.touched = 1; onSavedType(); form("", "savedPhotoIn")(); $("savedPhotoIn").click(); }],
-      cita: ["citas", form("newApptForm", "apptTitleIn")], compra: ["compras", form("newShopForm", "shopNameIn")], tarea: ["checklist", form("newTaskForm", "taskTextIn")],
+      cita: ["citas", form("newApptForm", "apptTitleIn")], compra: ["compras", () => { fillShop({}); form("newShopForm", "shopNameIn")(); }], tarea: ["checklist", form("newTaskForm", "taskTextIn")],
       medicina: isBorn() ? ["bebe", () => { $("medAtIn").value = localInput(Date.now()); form("medForm", "medNameIn")(); }] : ["hoy", () => { closeSupp(); $("suppForm").style.display = "block"; $("suppForm").scrollIntoView({ block: "center" }); }],
       contraccion: ["contracciones"], bebe: ["bebe"]
     }[kind];
@@ -3731,6 +3993,7 @@
     if (quien) sessionStorage.setItem(TAB_WHO, quien);
     started = true;
     sync();
+    openShared();
   })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 // Permite abrir la app sin conexión. Con red usa siempre la última versión publicada.
 // En cada versión nueva hay que subir el número: al activarse borra las copias viejas del móvil.
-const CACHE = "embarazo-v18";
+const CACHE = "embarazo-v20";
 const FILES = ["./", "index.html", "config.js", "imagenes.js", "manifest.webmanifest", "letras-outfit.woff2", "letras-figtree.woff2", "icono-192.png", "icono-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE)
@@ -12,7 +12,7 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => {
-    if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
+    if (r.ok && !new URL(e.request.url).search) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
     return r;
   }).catch(() => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }))));
 });
