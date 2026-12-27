@@ -350,7 +350,7 @@
     .ficha-row span:last-child { text-align: right; font-weight: 700; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
     .ficha-row small { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
     .ficha-field { margin-bottom: 10px; }
-    #fichaForm { scroll-margin-top: 90px; }
+    #fichaForm, #suppForm, #vacCard { scroll-margin-top: 90px; }
 
     /* Próxima cita, en Hoy y en la Ficha */
     .visit { width: calc(100% - 32px); border: 0; text-align: left; font-size: 1rem; cursor: pointer; }
@@ -597,36 +597,6 @@
 
     <div id="upcomingSummary"></div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Suplementos y agua</h2>
-        <span id="todayDateStr" class="check-meta nowrap"></span>
-      </div>
-      <div class="water-row">
-        <div><strong>Agua: meta 2 l</strong><div id="waterTotal"></div><div class="check-meta">Cada vaso, 400 ml</div></div>
-        <div class="water-cups" id="waterCups"></div>
-      </div>
-      <p class="hint" id="suppTwice"></p>
-      <button class="btn btn-soft btn-sm" onclick="toggleForm('suppForm'); closeSupp();">Agregar o cambiar</button>
-      <div id="suppForm" class="form-box" style="display:none;">
-        <div id="suppList" class="field"></div>
-        <div id="suppPick"></div>
-        <div id="suppManual" style="display:none;">
-          <div class="row-title field" id="suppManualTitle"></div>
-          <div id="suppNameBox" class="field"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
-          <div class="field"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
-          <div class="field-grid">
-            <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
-            <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
-          </div>
-          <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" class="field">
-          <button class="btn btn-primary btn-sm" onclick="saveSupp()">Guardar</button>
-          <button class="btn btn-outline btn-sm" onclick="closeSupp()">Cancelar</button>
-        </div>
-        <button class="btn btn-outline btn-sm" id="suppCloseBtn" style="margin-top:12px;" onclick="toggleForm('suppForm')">Cerrar</button>
-      </div>
-    </div>
-
     <div class="card" id="weekSavedCard" style="display:none;">
       <h2 class="card-title">Para esta semana</h2>
       <div id="weekSaved"></div>
@@ -634,20 +604,21 @@
 
     <div id="lastNotes"></div>
     <div class="card">
-      <h2 class="card-title">Todo lo demás</h2>
+      <h2 class="card-title">Tarjetas útiles</h2>
+      <!-- Ordenadas por el color del dibujo: verde, coral, ocre y azul -->
       <div class="places">
-        <button class="tile" onclick="switchTab('evolucion')"><i class="dib" style="--x:0;--y:0" aria-hidden="true"></i>Peso y evolución</button>
         <button class="tile" onclick="switchTab('ficha')"><i class="dib" style="--x:1;--y:0" aria-hidden="true"></i>Ficha para la consulta</button>
-        <button class="tile" onclick="switchTab('informe')"><i class="dib" style="--x:2;--y:0" aria-hidden="true"></i>Informe para la consulta</button>
-        <button class="tile" onclick="switchTab('compras')"><i class="dib" style="--x:3;--y:0" aria-hidden="true"></i>Lista de compras</button>
+        <button class="tile" onclick="switchTab('cuidados')"><i class="dib" style="--x:7;--y:0" aria-hidden="true"></i>Suplementos, agua y vacunas</button>
         <button class="tile" onclick="switchTab('checklist')"><i class="dib" style="--x:4;--y:0" aria-hidden="true"></i>Tareas y comida</button>
-        <button class="tile" onclick="switchTab('diario')"><i class="dib" style="--x:5;--y:0" aria-hidden="true"></i>Diario</button>
-        <button class="tile" onclick="switchTab('guardado')"><i class="dib" style="--x:6;--y:0" aria-hidden="true"></i>Guardado</button>
-        <button class="tile" onclick="switchTab('vacunas')"><i class="dib" style="--x:7;--y:0" aria-hidden="true"></i>Vacunas</button>
-        <button class="tile" onclick="switchTab('contracciones')"><i class="dib" style="--x:0;--y:1" aria-hidden="true"></i>Contracciones</button>
-        <button class="tile" onclick="switchTab('bebe')"><i class="dib" style="--x:1;--y:1" aria-hidden="true"></i>Registro del bebé</button>
-        <button class="tile" onclick="switchTab('citas')"><i class="dib" style="--x:2;--y:1" aria-hidden="true"></i>Calendario y citas</button>
+        <button class="tile" onclick="switchTab('evolucion')"><i class="dib" style="--x:0;--y:0" aria-hidden="true"></i>Peso y evolución</button>
+        <button class="tile" onclick="switchTab('compras')"><i class="dib" style="--x:3;--y:0" aria-hidden="true"></i>Lista de compras</button>
         <button class="tile" onclick="switchTab('gastos')"><i class="dib" style="--x:4;--y:6" aria-hidden="true"></i>Gastos</button>
+        <button class="tile" onclick="switchTab('guardado')"><i class="dib" style="--x:6;--y:0" aria-hidden="true"></i>Guardado</button>
+        <button class="tile" onclick="switchTab('bebe')"><i class="dib" style="--x:1;--y:1" aria-hidden="true"></i>Registro del bebé</button>
+        <button class="tile" onclick="switchTab('diario')"><i class="dib" style="--x:5;--y:0" aria-hidden="true"></i>Diario</button>
+        <button class="tile" onclick="switchTab('contracciones')"><i class="dib" style="--x:0;--y:1" aria-hidden="true"></i>Contracciones</button>
+        <button class="tile" onclick="switchTab('citas')"><i class="dib" style="--x:2;--y:1" aria-hidden="true"></i>Calendario y citas</button>
+        <button class="tile" onclick="switchTab('informe')"><i class="dib" style="--x:2;--y:0" aria-hidden="true"></i>Informe para la consulta</button>
       </div>
     </div>
   </section>
@@ -1035,9 +1006,42 @@
     </div>
   </section>
 
-  <section id="tab-vacunas" class="tab-panel">
-    <h1 class="page-title">Vacunas<i class="dib" style="--x:7;--y:0" aria-hidden="true"></i></h1>
+  <section id="tab-cuidados" class="tab-panel">
+    <h1 class="page-title">Suplementos, agua y vacunas<i class="dib" style="--x:7;--y:0" aria-hidden="true"></i></h1>
     <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Suplementos</h2>
+        <span id="todayDateStr" class="check-meta nowrap"></span>
+      </div>
+      <div id="suppList"></div>
+      <p class="hint" id="suppTwice"></p>
+      <button class="btn btn-soft btn-sm" onclick="toggleForm('suppForm'); closeSupp();">Agregar o cambiar</button>
+      <div id="suppForm" class="form-box" style="display:none;">
+        <div id="suppPick"></div>
+        <div id="suppManual" style="display:none;">
+          <div class="row-title field" id="suppManualTitle"></div>
+          <div id="suppNameBox" class="field"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
+          <div class="field"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
+          <div class="field-grid">
+            <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
+            <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
+          </div>
+          <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" class="field">
+          <button class="btn btn-primary btn-sm" onclick="saveSupp()">Guardar</button>
+          <button class="btn btn-outline btn-sm" onclick="closeSupp()">Cancelar</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="suppCloseBtn" style="margin-top:12px;" onclick="toggleForm('suppForm')">Cerrar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Agua</h2>
+      <div class="water-row">
+        <div><strong>Meta: 2 l</strong><div id="waterTotal"></div><div class="check-meta">Cada vaso, 400 ml</div></div>
+        <div class="water-cups" id="waterCups"></div>
+      </div>
+    </div>
+    <div class="card" id="vacCard">
+      <h2 class="card-title">Vacunas</h2>
       <p class="hint">Calendario de España de 2026. El de 2027 puede cambiar.</p>
       <label class="mini-label" for="comIn">Vuestra comunidad</label>
       <select id="comIn" onchange="patchItem('config', { comunidad: this.value })"></select>
@@ -1967,7 +1971,7 @@
       + `<button class="arena" onclick="switchTab('guardado'); setSavedFilter('recuerdo'); $('savedFilters').scrollIntoView({ block: 'center' })">${nut("foto", "Fotos")}</button>`
       + (isBorn() ? go("bebe", "bebe", "Bebé", "") : go("contracciones", "contracciones", "Contrac&shy;ciones", ""))
       + go("compras", "bolsa", "Compras", "verde", left(appState.shopping, x => x.bought, "comprar")) + go("gastos", "gastos", "Gastos", "", euros(spentSum(spends()))) + go("checklist", "tareas", "Tareas", "azul", left(appState.tasks.filter(x => x.stage === trim), x => x.done, "hacer"))
-      + go("diario", "diario", "Diario", "") + go("vacunas", "vacunas", "Vacunas", "verde") + go("guardado", "guardado", "Guardado", "arena", pending().length ? `${pending().length} por decidir` : "");
+      + go("diario", "diario", "Diario", "") + `<button class="verde" onclick="openCare('vacCard')">${nut("vacunas", "Vacunas")}</button>` + go("guardado", "guardado", "Guardado", "arena", pending().length ? `${pending().length} por decidir` : "");
   }
   function renderDaily() {
     $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1976,18 +1980,21 @@
     const supps = appState.supp.filter(x => w >= (x.semDesde || 0) && w <= (x.semHasta || 99));
     $("suppGrid").innerHTML = supps.map(x => `
       <button class="supp-btn${suppDone(x, t) ? " done" : ""}" aria-pressed="${suppDone(x, t)}" onclick="toggleSupp('${esc(x.id)}')">${nut("pastillas", `${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}`)}</button>
-    `).join("") || `<button onclick="toggleForm('suppForm'); $('suppForm').scrollIntoView({ block: 'center' })">${nut("pastillas", "Poner suplementos")}</button>`;
+    `).join("") || `<button onclick="openCare('suppForm')">${nut("pastillas", "Suple&shy;mentos", "Agregar")}</button>`;
     renderWheel();
     const twice = repeated(supps);
     $("suppTwice").textContent = twice.length ? `Se repite: ${twice.join(", ")}. Preguntad si hay que quitar alguno.` : "";
-    $("suppList").innerHTML = appState.supp.map(x => `
-      <div class="food-item">
-        <div style="min-width:0;">
-          <div class="row-title">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
+    $("suppList").innerHTML = appState.supp.map(x => {
+      const done = suppDone(x, t);
+      return `<div class="check-item${done ? " checked" : ""}">
+        ${supps.includes(x) ? `<button class="check-box" role="checkbox" aria-checked="${done}" aria-label="${esc(x.name)}, tomado hoy" onclick="toggleSupp('${esc(x.id)}')">${done ? "✓" : ""}</button>` : ""}
+        <div class="check-body">
+          <div class="check-title">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
           <div class="check-meta">${[weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${esc(x.quien)}` : ""].filter(Boolean).join(" • ")}</div>
         </div>
-        <span style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="editSupp('${esc(x.id)}')">Editar</button><button class="del-btn" onclick="deleteSupp('${esc(x.id)}')">✕</button></span>
-      </div>`).join("");
+        <span class="nowrap"><button class="btn btn-outline btn-sm" onclick="editSupp('${esc(x.id)}')">Editar</button><button class="del-btn" aria-label="Quitar ${esc(x.name)}" onclick="deleteSupp('${esc(x.id)}')">✕</button></span>
+      </div>`;
+    }).join("") || `<p class="hint">Ninguno todavía.</p>`;
     let cupsHtml = "";
     const drunk = glasses(t), liters = (drunk * GLASS_ML / 1000).toLocaleString("es-ES");
     for (let i = 1; i <= GLASSES; i++) cupsHtml += `<button class="glass ${drunk >= i ? 'filled' : ''}" aria-pressed="${drunk >= i}" aria-label="Vaso ${i} de ${GLASSES}" onclick="setWater(${i})">${i}</button>`;
@@ -2137,6 +2144,7 @@
     const x = appState.supp.find(s => s.id === id);
     if (!x) return;
     suppEditing = id;
+    $("suppForm").style.display = "block";
     openManual("Editar", x, true);
   }
   function closeSupp() {
@@ -3957,7 +3965,7 @@
     appState.appointments.forEach(a => add(a.date, { icon: apptIcon(a), text: `${a.hora ? a.hora + " " : ""}${a.title}${a.done ? " (hecha)" : ""}`, tab: "citas", visit: true }));
     appState.saved.forEach(x => add(x.fecha, { icon: x.clase === "diario" ? "nota" : SAVED_TYPES[x.clase]?.icon || "marca", text: x.clase === "enlace" ? findName(x) : x.text, img: x.mini, tab: x.clase === "diario" ? "diario" : "guardado" }));
     appState.medida.forEach(x => add(x.fecha, { icon: x.clase === "eco" ? "bebe" : "peso", text: x.text, tab: x.clase === "crecimiento" ? "bebe" : "evolucion" }));
-    appState.vacuna.forEach(x => add(x.fecha, { icon: "vacuna", text: x.nombre, tab: "vacunas" }));
+    appState.vacuna.forEach(x => add(x.fecha, { icon: "vacuna", text: x.nombre, tab: "cuidados" }));
     appState.fechado.forEach(x => add(x.fecha, { icon: "regla", text: `${x.fuente}: ${x.dicho}`, tab: "citas" }));
     appState.notes.forEach(n => add(isoDay(n.date), { icon: tagIcon(n.tag), text: noteLine(n), img: n.mini, tab: isDiary(n) ? "diario" : "guardado" }));
     Object.values(appState.daily).forEach(t => {
@@ -3980,7 +3988,7 @@
     if (!cfgFechas) return days;
     if (isBorn()) {
       add(cfgFechas.nacimiento, { icon: "estrella", text: "Nació", tab: "bebe" }, true);
-      VACUNAS.filter(v => v.mes && !vaccineOff(v.id)).forEach(v => { if (!allDocs["va_" + v.id]) add(addMonths(cfgFechas.nacimiento, v.mes), { icon: "vacuna", text: `Toca: ${vaccineName(v)}`, tab: "vacunas" }); });
+      VACUNAS.filter(v => v.mes && !vaccineOff(v.id)).forEach(v => { if (!allDocs["va_" + v.id]) add(addMonths(cfgFechas.nacimiento, v.mes), { icon: "vacuna", text: `Toca: ${vaccineName(v)}`, tab: "cuidados" }); });
     } else {
       for (let w = 4; w <= 40; w++) add(addDays(cfgFechas.fum, w * 7), w === 40 ? { icon: "estrella", text: "Fecha probable de parto, semana 40", tab: "hoy" }
         : { icon: "cora", text: `Empieza la semana ${w}`, tab: "hoy", week: true });
@@ -4031,6 +4039,7 @@
   }
   function openFromCalendar(tab) {
     switchTab(tab);
+    if (tab === "cuidados") showCare("vacCard");
     if (tab === "citas") $("appointmentsList").scrollIntoView({ behavior: "smooth" });
   }
   function newApptOn(day) {
@@ -4177,6 +4186,11 @@
     $("bodyCmIn").value = cfgFechas.altura ? num1(cfgFechas.altura) : "";
     $("bodyHint").textContent = early ? `Es el del ${fmtDay(early.fecha)}, el primero anotado. Cámbialo si era otro.` : "";
     toggleForm("bodyForm");
+  }
+  function openBody() {
+    switchTab("evolucion");
+    if ($("bodyForm").style.display === "none") editBody();
+    $("bodyForm").scrollIntoView({ block: "center" });
   }
   function saveBody() {
     const kg = readNum("bodyKgIn"), cm = readNum("bodyCmIn");
@@ -4329,8 +4343,8 @@
   function baseRows() {
     const c = cfgFechas, rows = isBorn() ? [["Nació", fmtDay(c.nacimiento)], ["Sexo", c.sexo]] : [
       ["Última regla", fmtDay(c.fumReal)], ["Ciclo", c.ciclo ? c.ciclo + " días" : ""], ["Fecha de parto", `${fmtDay(c.fpp)}, ${c.segun ? `por ${c.segun.fuente.toLowerCase()} del ${fmtDay(c.segun.fecha)}` : "cálculo inicial"}`],
-      ["Peso de antes", c.pesoPrevio ? num1(c.pesoPrevio, 1) + " kg" : ""], ["Altura", c.altura ? c.altura + " cm" : ""], ["Toma", appState.supp.map(x => [x.name, x.dose].filter(Boolean).join(" ")).join(", ")]];
-    return rows.map(([n, v]) => `<div class="ficha-row"><span>${n}</span><span>${esc(v || "sin anotar")}</span></div>`).join("");
+      ["Peso de antes", c.pesoPrevio ? num1(c.pesoPrevio, 1) + " kg" : "", "openBody()"], ["Altura", c.altura ? c.altura + " cm" : "", "openBody()"], ["Toma", appState.supp.map(x => [x.name, x.dose].filter(Boolean).join(" ")).join(", "), "openCare('suppForm')"]];
+    return rows.map(([n, v, open]) => `<div class="ficha-row"><span>${n}</span><span>${!v && open && !pro ? `<button class="btn btn-soft btn-sm" aria-label="Anotar ${n.toLowerCase()}" onclick="${open}">Anotar</button>` : esc(v || "sin anotar")}</span></div>`).join("");
   }
   const BLOCK_ICON = { ante: "nota", grupo: "gota", an1: "tubo", an2: "tubo", an3: "tubo", crib: "lista", eco1: "bebe", eco2: "bebe", eco3: "bebe", control: "medico", nacer: "estrella", cribbebe: "lista" };
   // En color fuerte, lo que ya toca y sigue vacío.
@@ -4714,7 +4728,7 @@
       peso: ["evolucion", form("", "moKgIn")], nota: ["guardado", form("", "savedTextIn")], diario: ["diario", form("", "diaryTextIn")], sintoma: ["guardado", () => { pickKind("c:sintoma"); form("", "savedTextIn")(); }],
       foto: ["guardado", () => { pickKind("recuerdo"); form("", "savedPhotoIn")(); $("savedPhotoIn").click(); }],
       cita: ["citas", form("newApptForm", "apptTitleIn")], compra: ["compras", () => { fillShop({}); form("newShopForm", "shopNameIn")(); }], tarea: ["checklist", form("newTaskForm", "taskTextIn")],
-      medicina: isBorn() ? ["bebe", () => openBaby("medicina")] : ["hoy", () => { closeSupp(); $("suppForm").style.display = "block"; $("suppForm").scrollIntoView({ block: "center" }); }],
+      medicina: isBorn() ? ["bebe", () => openBaby("medicina")] : ["cuidados", () => showCare("suppForm")],
       contraccion: ["contracciones"], bebe: ["bebe"]
     }[kind];
     leaveSheet(...go);
@@ -4763,6 +4777,12 @@
     showPlace();
     window.scrollTo(0, 0);
   }
+  // Suplementos, agua y vacunas: abre la pantalla en una de sus partes.
+  function showCare(part) {
+    if (part === "suppForm") { closeSupp(); $(part).style.display = "block"; }
+    $(part).scrollIntoView({ block: "start" });
+  }
+  function openCare(part) { switchTab("cuidados"); showCare(part); }
   function goBack() {
     if (place().n) history.back();
     else switchTab("hoy");

@@ -30,7 +30,7 @@ De noche usa colores oscuros si el móvil está en modo noche.
 
 ### Embarazo
 
-Hoy abre con la semana en curso, la imagen del bebé, los días que faltan y una fruta del mismo tamaño. Con las flechas, o deslizando el dedo, se recorre de la semana 4 a la 40. Debajo se marcan los suplementos y los vasos de agua: cinco de 400 ml.
+Hoy abre con la semana en curso, la imagen del bebé, los días que faltan y una fruta del mismo tamaño. Con las flechas, o deslizando el dedo, se recorre de la semana 4 a la 40. Debajo se marcan los suplementos y los vasos de agua: cinco de 400 ml. La lista de suplementos, el agua y las vacunas tienen su pantalla, las tres juntas.
 
 Las semanas y la fecha de parto se corrigen con lo que diga cada consulta. Vale el dato más reciente, y con él se recalculan las fechas de los controles.
 
