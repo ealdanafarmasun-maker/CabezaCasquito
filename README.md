@@ -26,6 +26,8 @@ Las capturas llevan datos inventados.
 
 La app anota y ordena. No diagnostica, no calcula dosis y no dice si un resultado está bien o mal. Ante una duda médica, manda la matrona, el médico o el pediatra; en una urgencia, el 112. El botón "Cuándo llamar" está arriba en todas las pantallas, con los motivos para ir a urgencias.
 
+De noche usa colores oscuros si el móvil está en modo noche.
+
 ### Embarazo
 
 Hoy abre con la semana en curso, la imagen del bebé, los días que faltan y una fruta del mismo tamaño. Con las flechas, o deslizando el dedo, se recorre de la semana 4 a la 40. Debajo se marcan los suplementos y los vasos de agua: cinco de 400 ml.
@@ -64,7 +66,7 @@ Gastos muestra el total, el presupuesto, las categorías, los meses, quién pag�
 
 ### Notas, tareas y cosas para después
 
-- Diario: notas con etiqueta (pregunta, síntoma, recuerdo, nombres y otras).
+- Diario: notas que se editan, con los enlaces a un toque y hasta seis categorías que se cambian desde la app. Las marcadas como Consulta entran en el informe.
 - Tareas: por trimestre, más los trámites de España al nacer.
 - Guardado: enlaces, precios, medicación, visitas, fotos y videos de hasta 35 MB.
 - Algo que vi: guarda un enlace de Instagram o de cualquier web y lo muestra en Hoy desde el día siguiente, hasta que se pasa a Compras, se deja para más adelante o se descarta.
@@ -81,7 +83,7 @@ Cada persona entra con una clave propia, sin cuenta de Google. El límite lo apl
 | Citas | Edita | Edita | Con resultados | Día y hora, si se le marca |
 | Suplementos, pesos, vacunas y registro del bebé | Edita | Edita | Ve | Si se le marca |
 | Ficha para la consulta | Edita | Edita | Ve | No |
-| Notas del diario | Edita | Edita | Preguntas, síntomas y peso | Todas, si se le marca |
+| Notas del diario | Edita | Edita | Las de categorías marcadas como Consulta | Todas, si se le marca |
 | Compras | Edita | Edita | No | Sin precios ni enlaces, si se le marca |
 | Gastos, tareas, guardado y fotos | Edita | Edita | No | No |
 | Proponer cambios | | | Sí | No |
@@ -253,7 +255,6 @@ Si cambia el script, hay que editar la implementación que existe y ponerle vers
 - Instagram no entrega la foto ni el nombre de lo que se guarda: hay que escribirlos o agregar una captura.
 - Los únicos avisos con la app cerrada son los de las citas, por Google Calendar.
 - El calendario de vacunas es el de 2026. Habrá que revisarlo cuando cambie.
-- No tiene modo noche.
 
 En estudio, sin fecha ni decisión tomada: contar los movimientos del bebé, anotar desde Siri o los accesos directos de Android, un acceso para quien lo cuide, seguimiento de la madre después del parto, plan de parto, permisos laborales, reserva de leche, lista de nombres y primeros alimentos.
 
