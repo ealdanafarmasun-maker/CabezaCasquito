@@ -133,7 +133,6 @@
     .week-head { display: flex; align-items: flex-end; gap: 8px; }
     .week-head > div { flex: 1; min-width: 0; }
     .week-head h2 { margin: 0; font: 700 2.25rem/1.05 var(--font); }
-    .week-head .icon-btn { background: var(--card); box-shadow: var(--shadow); }
     .icon-btn:disabled { opacity: 0.4; }
     .drawn .week-head { padding-top: min(52vw, 240px); }
     .drawn .week-head[style*="none"] + .hero-main { padding-top: min(56vw, 260px); }
@@ -151,7 +150,9 @@
     .hero-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.875rem; color: var(--muted); }
     .hero-more strong { color: var(--text); font-size: 0.9375rem; }
     #heroBox .hero-more { margin: 14px 0 0; }
-    #viewNav.one { grid-template-columns: 1fr; }
+    #viewNav.on-hero { margin: 14px 0 0; }
+    #viewNav.on-hero > div { background: var(--card); box-shadow: var(--shadow); }
+    #viewNav.on-hero .icon-btn { background: none; }
 
     /* Lo que se registra de un toque */
     #wheelTitle, .card-title.wheel-title { margin: 14px 16px 6px; }
@@ -166,6 +167,8 @@
     .wheel small, #suppGrid .supp-btn::after { margin-top: auto; font-size: 0.8125rem; font-weight: 600; }
     #suppGrid .supp-btn::after { content: "Marcar"; min-width: 72px; padding: 3px 8px; border-radius: 12px; background: var(--card); }
     #suppGrid .done::after { content: "Tomado"; background: var(--ok); color: var(--on); }
+    #suppGrid .supp-btn:disabled::after { content: none; }
+    .wheel button:disabled { opacity: 0.5; cursor: default; }
     .wheel .supp-btn.done > svg { fill: var(--mint-on); }
     .two-lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -494,10 +497,10 @@
     #photoView { z-index: 600; background: rgba(20, 6, 12, 0.94); }
     #photoView .back-btn { position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top)); margin: 0; }
     #photoImg { max-width: 100%; max-height: 100%; }
-    /* Con mouse no se puede arrastrar una fila: los botones pasan a otra línea y las semanas llevan barra. */
+    /* Con mouse, las filas que no entran llevan barra y se arrastran (dragRow); los filtros pasan a otra línea. */
     @media (hover: hover) and (pointer: fine) {
-      .wheel, .chip-row { flex-wrap: wrap; }
-      .week-strip { scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
+      .chip-row { flex-wrap: wrap; }
+      .wheel, .week-strip { scrollbar-width: thin; scrollbar-color: var(--field) transparent; user-select: none; }
     }
     @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
   </style>
@@ -520,6 +523,8 @@
   <symbol id="i-bolsa" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></symbol>
   <symbol id="i-vacuna" viewBox="0 0 24 24"><path d="M14 4l6 6M17 7l-9 9-3 .5L5.5 13l9-9M5 17l-2 4M10 9l2 2"/></symbol>
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol>
+  <symbol id="i-atras2" viewBox="0 0 24 24"><path d="M11.5 5l-7 7 7 7M19 5l-7 7 7 7"/></symbol>
+  <symbol id="i-sig2" viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M12.5 5l7 7-7 7"/></symbol>
   <symbol id="i-sig" viewBox="0 0 24 24"><path d="M10 5l7 7-7 7"/></symbol>
   <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 4l4 3.5M5 13v6h14v-6"/></symbol>
   <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
@@ -569,13 +574,12 @@
       <div id="heroPic"></div>
       <div class="week-head" id="weekHead">
         <div aria-live="polite"><h2 id="weekHeadTitle"></h2><div class="hero-sub" id="weekHeadDates"></div></div>
-        <button class="icon-btn" id="weekPrev" aria-label="Semana anterior" onclick="moveViewDay(-1, true)"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg></button>
-        <button class="icon-btn" id="weekNext" aria-label="Semana siguiente" onclick="moveViewDay(1, true)"><svg class="ic" aria-hidden="true"><use href="#i-sig"/></svg></button>
       </div>
       <div class="hero-main">
         <div><p class="hero-days" id="daysLeftText"></p><div class="hero-sub"><span id="heroDueLabel">Fecha de parto</span>: <span id="heroDue">…</span></div><button class="btn btn-soft btn-sm" id="viewTodayBtn" style="display:none;" onclick="moveViewDay(0)"></button></div>
       </div>
       <div class="progress-wrap"><div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0;"></div></div></div>
+      <div class="day-nav" id="viewNav"></div>
       <div class="week-strip" id="weekStrip"></div>
       <div class="hero-more" id="heroMore">
         <div><strong id="trimesterLabel"></strong><div id="progressPct"></div><div id="heroLmpSub"></div><div id="termText"></div></div>
@@ -583,7 +587,7 @@
       </div>
     </div>
     <h2 class="card-title" id="wheelTitle">Registrar ahora</h2>
-    <div class="wheel" id="wheel"><div id="babyNuts" style="display:contents;"></div><div id="suppGrid"></div><div id="wheelMore" style="display:contents;"></div></div>
+    <div class="wheel" id="wheel"><div id="babyNuts" style="display:contents;"></div><div id="suppGrid"></div><div id="waterNut" style="display:contents;"></div></div>
     <div class="card" id="propuestasCard" style="display:none;">
       <h2 class="card-title">Propuestas por contestar</h2>
       <div id="propuestasList"></div>
@@ -591,7 +595,6 @@
     <div class="card" id="findCard" style="display:none;"></div>
     <div class="card" id="weekCard">
       <div id="babyInfoBox"></div>
-      <div class="day-nav" id="viewNav"></div>
       <div id="viewDayBox"></div>
     </div>
 
@@ -1028,7 +1031,7 @@
           <div id="suppNameBox" class="field"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
           <div class="field"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
           <div class="field"><label class="mini-label" for="suppSinceIn">Desde el día</label><input type="date" id="suppSinceIn" onchange="onSuppSince()"></div>
-          <label class="hint check-line" id="suppPastBox" style="display:none;"><input type="checkbox" id="suppPastIn"> Lo tomó todos los días desde entonces, hoy también</label>
+          <label class="hint check-line" id="suppPastBox" style="display:none;"><input type="checkbox" id="suppPastIn"> Marcar como tomado cada día, desde esa fecha hasta hoy</label>
           <div class="field-grid">
             <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn" oninput="$('suppSinceIn').value = ''; onSuppSince()"></div>
             <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
@@ -1503,12 +1506,11 @@
     push([{ op: "del", id, campos: {}, por: who() }]);
     showToast(`Borrado: ${LABEL(doc).slice(0, 40)}`, () => restoreItem(doc));
   }
-  const patchDaily = campos => {
-    const dia = getTodayKey();
+  const patchDaily = (campos, dia = getTodayKey()) => {
     push([{ op: "set", id: "d_" + dia, campos: { tipo: "daily", dia, por: who(), ...campos } }]);
   };
 
-  const LABEL = x => x.tipo === "propuesta" ? "una propuesta" : x.tipo === "bebe" ? babyText(x) : x.tipo === "saved" && x.clase === "enlace" ? findName(x) : x.tipo === "notes" ? noteLine(x) : x.title || x.name || x.text || x.dicho || x.nombre || (x.tipo === "contraccion" ? "una contracción" : "") || (x.tipo === "daily" ? "suplementos y agua de hoy" : "un dato");
+  const LABEL = x => x.tipo === "propuesta" ? "una propuesta" : x.tipo === "bebe" ? babyText(x) : x.tipo === "saved" && x.clase === "enlace" ? findName(x) : x.tipo === "notes" ? noteLine(x) : x.title || x.name || x.text || x.dicho || x.nombre || (x.tipo === "contraccion" ? "una contracción" : "") || (x.tipo === "daily" ? `suplementos y agua del ${fmtDay(x.dia)}` : "un dato");
   const REJECTED = { borrado: "Eso ya lo había borrado el otro", largo: "Ese texto es demasiado largo y no se guardó" };
 
   async function sync() {
@@ -1852,9 +1854,6 @@
     $("heroPic").innerHTML = baby ? `<button class="baby-btn" onclick="showToast('${baby.label}')"><img class="baby-img${baby.chica ? " chica" : ""}" src="${baby.src}" alt="${baby.label}"></button>` : "";
     $("weekHeadTitle").textContent = `Semana ${week}`;
     $("weekHeadDates").textContent = `${short(start)} al ${short(addDays(start, 6))}`;
-    $("weekPrev").style.visibility = $("weekNext").style.visibility = pro ? "hidden" : "";
-    $("weekPrev").disabled = week <= 4;
-    $("weekNext").disabled = week >= 40;
     $("daysLeftText").textContent = !left ? "Día del parto previsto" : left < 0 ? `${n} ${days} después de la fecha` : `${!other ? (n === 1 ? "Falta" : "Faltan") : day > today ? (n === 1 ? "Faltará" : "Faltarán") : (n === 1 ? "Faltaba" : "Faltaban")} ${n} ${days}`;
     $("viewTodayBtn").style.display = other ? "" : "none";
     $("viewTodayBtn").textContent = "Volver a hoy";
@@ -1871,9 +1870,10 @@
     return WEEKLY_GUIDE[chosen];
   }
 
-  // Flechas de semana en semana y de día en día. "move" recibe cuánto y si son semanas.
-  const dayStep = (move, weeks, name, text) => `<div><button class="icon-btn" aria-label="${name} anterior" onclick="${move}(-1, ${weeks})">${ic("atras")}</button><span>${esc(text)}</span><button class="icon-btn" aria-label="${name} siguiente" onclick="${move}(1, ${weeks})">${ic("sig")}</button></div>`;
-  const dayNav = (move, week, day) => dayStep(move, true, "Semana", week) + dayStep(move, false, "Día", day);
+  // Flechas: dobles, de semana en semana; simples, de día en día. "move" recibe cuánto y si son semanas.
+  const stepBtn = (move, n, weeks, off) => `<button class="icon-btn" aria-label="${weeks ? "Semana" : "Día"} ${n < 0 ? "anterior" : "siguiente"}"${off ? " disabled" : ""} onclick="${move}(${n}, ${weeks})">${ic((n < 0 ? "atras" : "sig") + (weeks ? "2" : ""))}</button>`;
+  const dayStep = (move, weeks, text, first, last) => `<div>${stepBtn(move, -1, weeks, first)}<span>${esc(text)}</span>${stepBtn(move, 1, weeks, last)}</div>`;
+  const dayNav = (move, week, day, n) => dayStep(move, false, day) + dayStep(move, true, week, n && n <= 4, n && n >= 40);      // "n", la semana, si hay topes
   const weekLabel = day => { const n = dayDiff(parseDay(cfgFechas.fum), parseDay(day)); return `Sem ${Math.floor(n / 7)} + ${n % 7}`; };
   // La semana salta a su primer día, el +0. Se cuenta desde la regla o, si ya nació, desde el nacimiento.
   function stepDay(day, n, weeks) {
@@ -1890,9 +1890,25 @@
   function moveViewDay(n, weeks) {
     const now = shownDay(viewDay || getTodayKey()), next = stepDay(now, n, weeks);
     viewDay = !n ? null : next === shownDay(next) ? next : now;
-    if (viewDay === getTodayKey()) viewDay = null;
+    // Al volver a la semana en curso se cae en hoy, no en su primer día.
+    if (viewDay === getTodayKey() || weeks && viewDay && !isBorn() && weekOf(viewDay) === weekOf(getTodayKey())) viewDay = null;
     renderBabyWeek();
+    renderWheel();
   }
+  // Con mouse, las filas se arrastran como con el dedo. Al soltar no cuenta como clic.
+  function dragRow(row) {
+    let from = null, moved = false;
+    row.addEventListener("pointerdown", e => { moved = false; from = e.pointerType === "mouse" && e.button === 0 && e.offsetY < row.clientHeight ? [e.clientX, row.scrollLeft] : null; });
+    addEventListener("pointermove", e => {
+      if (!from) return;
+      if (!e.buttons) return void (from = null);
+      if (Math.abs(e.clientX - from[0]) > 5) moved = true;
+      if (moved) row.scrollLeft = from[1] - (e.clientX - from[0]);
+    });
+    addEventListener("pointerup", () => from = null);
+    row.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); } moved = false; }, true);
+  }
+  ["wheel", "babyWheel", "weekStrip"].forEach(id => dragRow($(id)));
   // Deslizar el dedo sobre la cabecera o la imagen también pasa de semana.
   let swipe = null;
   addEventListener("scroll", () => $("topBar").classList.toggle("on", scrollY > 8), { passive: true });
@@ -1937,8 +1953,11 @@
     const isToday = day === getTodayKey(), rows = dayRows(day).filter(e => !e.week);
     renderWeekHead();
     const text = isToday ? "Hoy" : shortDay(day);
-    $("viewNav").className = isBorn() ? "day-nav" : "day-nav one";
-    $("viewNav").innerHTML = isBorn() ? dayNav("moveViewDay", weekLabel(day), text) : dayStep("moveViewDay", false, "Día", `${text} · ${weekLabel(day)}`);
+    const nav = $("viewNav");
+    nav.classList.toggle("on-hero", !isBorn());
+    nav.style.display = pro ? "none" : "";
+    nav.innerHTML = dayNav("moveViewDay", weekLabel(day), text, !isBorn() && viewWeek);
+    (isBorn() ? $("viewDayBox") : $("weekStrip")).before(nav);
     $("viewDayBox").innerHTML = isToday || !rows.length ? "" : `<div class="row-title" style="margin:12px 0 8px;">Ese día</div>${dayList(rows)}`;
     $("babyInfoBox").innerHTML = weekHtml(viewWeek);
   }
@@ -1964,30 +1983,31 @@
   // ---------- Hoy ----------
   const GLASSES = 5, GLASS_ML = 400;
   const glasses = t => t.vasos || 0;
-  const todayData = () => ({ tomas: {}, ...(appState.daily[getTodayKey()] || {}) });
+  const dayData = day => ({ tomas: {}, ...(appState.daily[day] || {}) });
+  const todayData = () => dayData(getTodayKey());
 
-  // Un círculo de la fila de arriba. El anillo se llena con "part", de 0 a 1.
   // Botón con forma de maní: dibujo, nombre y, debajo, cómo va.
   const nut = (art, name, meta = "") => `<svg viewBox="0 0 108 164" preserveAspectRatio="none" aria-hidden="true"><path d="M54 2C84 2 100 26 99 52C98 68 94 74 98 88C104 100 107 108 106 120C104 148 82 162 54 162C26 162 4 148 2 120C1 108 4 100 10 88C14 74 10 68 9 52C8 26 24 2 54 2Z"/></svg>${dib(art)}<span class="two-lines">${name}</span>${meta && `<small>${meta}</small>`}`;
-  const share = (list, done) => list.length ? list.filter(done).length / list.length : 0;
+  // Los medicamentos y el agua son del día que se mira. Uno que no llegó se ve, pero no se marca.
+  const logDay = () => cfgFechas && viewDay && !isBorn() ? shownDay(viewDay) : getTodayKey();
+  const suppsOn = day => appState.supp.filter(x => !cfgFechas || (x.desde ? day >= x.desde : weekOf(day) >= (x.semDesde || 0)) && weekOf(day) <= (x.semHasta || 99));
   function renderWheel() {
-    const drunk = glasses(todayData()), go = (tab, art, name, color, meta) => `<button class="${color}" onclick="switchTab('${tab}')">${nut(art, name, meta)}</button>`;
-    const trim = !cfgFechas ? "" : isBorn() ? "Parto" : ["1T", "2T", "3T"][calcGestation().weeks < 14 ? 0 : calcGestation().weeks < 28 ? 1 : 2];
-    const left = (list, done, verb) => { const n = list.filter(x => !done(x)).length; return !list.length ? "" : n ? `${n} por ${verb}` : "Todo listo"; };
-    $("wheelMore").innerHTML = `<button class="azul" onclick="setWater(Math.min(GLASSES, glasses(todayData()) + 1), true)" aria-label="Agua, ${drunk} de ${GLASSES} vasos. Sumar uno">${nut("agua", "Agua", `${drunk} de ${GLASSES}`)}</button>`
-      + `<button class="arena" onclick="switchTab('guardado'); setSavedFilter('recuerdo'); $('savedFilters').scrollIntoView({ block: 'center' })">${nut("foto", "Fotos")}</button>`
-      + (isBorn() ? go("bebe", "bebe", "Bebé", "") : go("contracciones", "contracciones", "Contrac&shy;ciones", ""))
-      + go("compras", "bolsa", "Compras", "verde", left(appState.shopping, x => x.bought, "comprar")) + go("gastos", "gastos", "Gastos", "", euros(spentSum(spends()))) + go("checklist", "tareas", "Tareas", "azul", left(appState.tasks.filter(x => x.stage === trim), x => x.done, "hacer"))
-      + go("diario", "diario", "Diario", "") + `<button class="verde" onclick="openCare('vacCard')">${nut("vacunas", "Vacunas")}</button>` + go("guardado", "guardado", "Guardado", "arena", pending().length ? `${pending().length} por decidir` : "");
+    const day = logDay(), today = getTodayKey(), t = dayData(day), drunk = glasses(t), off = day > today ? " disabled" : "";
+    $("wheelTitle").textContent = day === today ? "Registrar ahora" : off ? `${shortDay(day)}: todavía no llegó` : `Registrar el ${shortDay(day)}`;
+    $("suppGrid").innerHTML = suppsOn(day).map(x => `
+      <button class="supp-btn${suppDone(x, t) ? " done" : ""}" aria-pressed="${suppDone(x, t)}"${off} onclick="toggleSupp('${esc(x.id)}', '${day}')">${nut("pastillas", `${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}`)}</button>
+    `).join("") || (day === today ? `<button onclick="openCare('suppForm')">${nut("pastillas", "Suple&shy;mentos", "Agregar")}</button>` : "");
+    $("waterNut").innerHTML = `<button class="azul"${off} onclick="addGlass('${day}')" aria-label="Agua, ${drunk} de ${GLASSES} vasos. Sumar uno">${nut("agua", "Agua", `${drunk} de ${GLASSES}`)}</button>`;
+  }
+  function addGlass(day) {
+    const n = glasses(dayData(day));
+    if (n >= GLASSES) return;
+    patchDaily({ vasos: n + 1 }, day);
+    if (day !== getTodayKey()) showToast(`Agua del ${shortDay(day)}: ${n + 1} de ${GLASSES}`, () => patchDaily({ vasos: n }, day));
   }
   function renderDaily() {
-    $("todayDateStr").textContent = new Date().toLocaleDateString("es-ES", { weekday: 'short', day: 'numeric', month: 'short' });
-    const t = todayData();
-    const w = cfgFechas ? calcGestation().weeks : 0;
-    const supps = appState.supp.filter(x => w >= (x.semDesde || 0) && w <= (x.semHasta || 99));
-    $("suppGrid").innerHTML = supps.map(x => `
-      <button class="supp-btn${suppDone(x, t) ? " done" : ""}" aria-pressed="${suppDone(x, t)}" onclick="toggleSupp('${esc(x.id)}')">${nut("pastillas", `${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}`)}</button>
-    `).join("") || `<button onclick="openCare('suppForm')">${nut("pastillas", "Suple&shy;mentos", "Agregar")}</button>`;
+    $("todayDateStr").textContent = shortDay(getTodayKey());
+    const t = todayData(), supps = suppsOn(getTodayKey());
     renderWheel();
     const twice = repeated(supps);
     $("suppTwice").textContent = twice.length ? `Se repite: ${twice.join(", ")}. Preguntad si hay que quitar alguno.` : "";
@@ -2013,9 +2033,9 @@
 
   // "clave" conserva las marcas de los días anteriores a que la lista se pudiera editar.
   const suppDone = (x, t) => !!(x.clave ? t[x.clave] : t.tomas[x.id]);
-  function toggleSupp(id) {
+  function toggleSupp(id, day = getTodayKey()) {
     const x = appState.supp.find(s => s.id === id);
-    if (x) patchDaily({ [suppKey(x)]: !suppDone(x, todayData()) });
+    if (x) patchDaily({ [suppKey(x)]: !suppDone(x, dayData(day)) }, day);
   }
 
   // Lo que se vende en España, visto el 25/12/2026. No es lo que hay que tomar. Medicamentos: CIMA (AEMPS), con su nº de
@@ -2201,7 +2221,7 @@
     removeItem(id);
   }
 
-  function setWater(n, keep) { patchDaily({ vasos: !keep && glasses(todayData()) === n ? n - 1 : n }); }
+  function setWater(n) { patchDaily({ vasos: glasses(todayData()) === n ? n - 1 : n }); }
   function toggleToma(id) { patchDaily({ ["tomas." + id]: !todayData().tomas[id] }); }
 
   // Lo guardado con semanas aparece en Hoy mientras dure ese tramo.
