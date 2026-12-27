@@ -494,6 +494,11 @@
     #photoView { z-index: 600; background: rgba(20, 6, 12, 0.94); }
     #photoView .back-btn { position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top)); margin: 0; }
     #photoImg { max-width: 100%; max-height: 100%; }
+    /* Con mouse no se puede arrastrar una fila: los botones pasan a otra línea y las semanas llevan barra. */
+    @media (hover: hover) and (pointer: fine) {
+      .wheel, .chip-row { flex-wrap: wrap; }
+      .week-strip { scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
+    }
     @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1022,8 +1027,10 @@
           <div class="row-title field" id="suppManualTitle"></div>
           <div id="suppNameBox" class="field"><label class="mini-label" for="suppNameIn">Nombre</label><input type="text" id="suppNameIn" maxlength="80"></div>
           <div class="field"><label class="mini-label" for="suppDoseIn">Dosis</label><input type="text" id="suppDoseIn" maxlength="80" placeholder="La que os indicaron, o la del envase"></div>
+          <div class="field"><label class="mini-label" for="suppSinceIn">Desde el día</label><input type="date" id="suppSinceIn" onchange="onSuppSince()"></div>
+          <label class="hint check-line" id="suppPastBox" style="display:none;"><input type="checkbox" id="suppPastIn"> Lo tomó todos los días desde entonces, hoy también</label>
           <div class="field-grid">
-            <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn"></div>
+            <div><label class="mini-label" for="suppFromIn">Desde la semana</label><input type="number" min="1" max="42" id="suppFromIn" oninput="$('suppSinceIn').value = ''; onSuppSince()"></div>
             <div><label class="mini-label" for="suppToIn">Hasta la semana</label><input type="number" min="1" max="42" id="suppToIn"></div>
           </div>
           <label class="mini-label" for="suppWhoIn">Quién lo indicó</label><input type="text" id="suppWhoIn" class="field">
@@ -1990,7 +1997,7 @@
         ${supps.includes(x) ? `<button class="check-box" role="checkbox" aria-checked="${done}" aria-label="${esc(x.name)}, tomado hoy" onclick="toggleSupp('${esc(x.id)}')">${done ? "✓" : ""}</button>` : ""}
         <div class="check-body">
           <div class="check-title">${esc(x.name)}${x.dose ? ` ${esc(x.dose)}` : ""}</div>
-          <div class="check-meta">${[weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${esc(x.quien)}` : ""].filter(Boolean).join(" • ")}</div>
+          <div class="check-meta">${[suppWhen(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${esc(x.quien)}` : ""].filter(Boolean).join(" • ")}</div>
         </div>
         <span class="nowrap"><button class="btn btn-outline btn-sm" onclick="editSupp('${esc(x.id)}')">Editar</button><button class="del-btn" aria-label="Quitar ${esc(x.name)}" onclick="deleteSupp('${esc(x.id)}')">✕</button></span>
       </div>`;
@@ -2008,7 +2015,7 @@
   const suppDone = (x, t) => !!(x.clave ? t[x.clave] : t.tomas[x.id]);
   function toggleSupp(id) {
     const x = appState.supp.find(s => s.id === id);
-    if (x) patchDaily({ [x.clave || "tomas." + id]: !suppDone(x, todayData()) });
+    if (x) patchDaily({ [suppKey(x)]: !suppDone(x, todayData()) });
   }
 
   // Lo que se vende en España, visto el 25/12/2026. No es lo que hay que tomar. Medicamentos: CIMA (AEMPS), con su nº de
@@ -2137,6 +2144,8 @@
     $("suppNameBox").style.display = withName ? "" : "none";
     $("suppNameIn").value = x.name || ""; $("suppDoseIn").value = x.dose || "";
     $("suppFromIn").value = x.semDesde || ""; $("suppToIn").value = x.semHasta || ""; $("suppWhoIn").value = x.quien || "";
+    $("suppSinceIn").value = x.desde || ""; $("suppPastIn").checked = false;
+    onSuppSince();
     $("suppManual").scrollIntoView({ block: "nearest" });
   }
   function writeSupp(name) { suppEditing = null; openManual(name || "Otro medicamento o suplemento", { name }, !name); }
@@ -2153,19 +2162,39 @@
     $("suppPick").style.display = $("suppCloseBtn").style.display = "";
     renderSuppPick();
   }
+  // El día exacto pone también la semana, que es lo que recibe la matrona y lo que decide si se muestra en Hoy.
+  function onSuppSince() {
+    const day = $("suppSinceIn").value;
+    if (day) $("suppFromIn").value = weekOf(day) > 0 ? weekOf(day) : "";
+    $("suppPastBox").style.display = day && day <= getTodayKey() ? "" : "none";
+  }
+  const suppKey = x => x.clave || "tomas." + x.id;
+  function markPast(x, day) {
+    const days = [];
+    for (let d = day; d <= getTodayKey(); d = addDays(d, 1)) if (weekOf(d) <= (x.semHasta || 99) && !suppDone(x, { tomas: {}, ...appState.daily[d] })) days.push(d);
+    const mark = on => push(days.map(dia => ({ op: "set", id: "d_" + dia, campos: { tipo: "daily", dia, por: who(), [suppKey(x)]: on } })));
+    if (!days.length) return showToast("Esos días ya estaban marcados");
+    mark(true);
+    showToast(`${x.name}: ${days.length} ${days.length === 1 ? "día marcado" : "días marcados"}`, () => mark(false));
+  }
   function saveSupp() {
     const name = $("suppNameIn").value.trim(), dose = $("suppDoseIn").value.trim(), quien = $("suppWhoIn").value.trim();
     if (!name) return showToast("Escribe el nombre");
     const semDesde = parseInt($("suppFromIn").value) || null, semHasta = parseInt($("suppToIn").value) || null;
     if (semDesde && semHasta && semDesde > semHasta) return showToast("La semana final es anterior a la inicial");
+    const desde = $("suppSinceIn").value || null, past = desde && desde <= getTodayKey() && $("suppPastIn").checked;
+    if (desde && dayDiff(parseDay(desde), parseDay(getTodayKey())) > 400) return showToast("Revisa el día: es de hace más de un año");
     const kind = Object.keys(DOSIS).find(n => sameName(n, name)), known = kind && (!dose || DOSIS[kind].lista.some(d => sameName(d[0], dose)));
     if (!known && !myDoses().some(x => sameName(x.n, name) && sameName(x.d, dose))) patchItem("config", { ["misDosis." + newId("md")]: { n: kind || name, d: dose } });
     if (suppEditing) {
-      patchItem(suppEditing, { name, dose, semDesde, semHasta, quien });
+      const id = suppEditing;
+      patchItem(id, { name, dose, desde, semDesde, semHasta, quien });
       closeSupp();
-      return showToast("Guardado");
+      return past ? markPast(allDocs[id], desde) : showToast("Guardado");
     }
-    setSupp(kind || name, dose, { ...(semDesde && { semDesde }), ...(semHasta && { semHasta }), ...(quien && { quien }) });
+    setSupp(kind || name, dose, { ...(desde && { desde }), ...(semDesde && { semDesde }), ...(semHasta && { semHasta }), ...(quien && { quien }) });
+    const now = past && suppNow(kind || name);
+    if (now) markPast(now, desde);
   }
   function deleteSupp(id) {
     if (suppEditing === id) closeSupp();
@@ -2200,6 +2229,7 @@
   };
   const weeksText = x => x.semDesde && x.semHasta ? (x.semDesde === x.semHasta ? `Semana ${x.semDesde}` : `Semanas ${x.semDesde} a ${x.semHasta}`)
     : x.semDesde ? `Desde la semana ${x.semDesde}` : x.semHasta ? `Hasta la semana ${x.semHasta}` : "";
+  const suppWhen = x => x.desde ? `Desde el ${fmtDay(x.desde)}${x.semHasta ? ` hasta la semana ${x.semHasta}` : ""}` : weeksText(x);
   const euros = n => n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 
   function parsePrice(s) {
@@ -3326,7 +3356,7 @@
   // ---------- Historial (lo ve el perfil Papá) ----------
   const TYPE_NAME = { appointments: "Cita", shopping: "Compra", gasto: "Gasto", tasks: "Tarea", notes: "Nota", saved: "Guardado", fechado: "Semanas", supp: "Suplemento", bebe: "Bebé", propuesta: "Propuesta", medida: "Peso y talla", contraccion: "Contracciones", vacuna: "Vacuna", clinico: "Ficha", config: "Datos generales" };
   const FIELD_NAME = {
-    title: "título", name: "nombre", text: "texto", note: "consejo", notes: "notas", dose: "dosis", dosis: "cantidad", quien: "quién lo indicó", semDesde: "desde la semana", semHasta: "hasta la semana",
+    title: "título", name: "nombre", text: "texto", note: "consejo", notes: "notas", dose: "dosis", dosis: "cantidad", quien: "quién lo indicó", desde: "desde el día", semDesde: "desde la semana", semHasta: "hasta la semana",
     sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", compradoEl: "fecha de compra", pagado: "pagado", pago: "quién pagó", importe: "importe", presupuesto: "presupuesto", url: "enlace", img: "foto", foto: "foto", precio: "precio", cat: "categoría", prio: "prioridad", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "estado", volver: "volver a verlo", valor: "valor", rango: "rango", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final", tag: "categoría", author: "autor", titulo: "nombre", autor: "autor", recordar: "recordar en Hoy"
   };
   let oldGs = false;     // el .gs publicado es anterior a la versión 10: se sabe por lo que contesta
@@ -4343,7 +4373,7 @@
   function baseRows() {
     const c = cfgFechas, rows = isBorn() ? [["Nació", fmtDay(c.nacimiento)], ["Sexo", c.sexo]] : [
       ["Última regla", fmtDay(c.fumReal)], ["Ciclo", c.ciclo ? c.ciclo + " días" : ""], ["Fecha de parto", `${fmtDay(c.fpp)}, ${c.segun ? `por ${c.segun.fuente.toLowerCase()} del ${fmtDay(c.segun.fecha)}` : "cálculo inicial"}`],
-      ["Peso de antes", c.pesoPrevio ? num1(c.pesoPrevio, 1) + " kg" : "", "openBody()"], ["Altura", c.altura ? c.altura + " cm" : "", "openBody()"], ["Toma", appState.supp.map(x => [x.name, x.dose].filter(Boolean).join(" ")).join(", "), "openCare('suppForm')"]];
+      ["Peso de antes", c.pesoPrevio ? num1(c.pesoPrevio, 1) + " kg" : "", "openBody()"], ["Altura", c.altura ? c.altura + " cm" : "", "openBody()"], ["Toma", appState.supp.map(x => [x.name, x.dose, x.desde && `desde el ${fmtDay(x.desde)}`].filter(Boolean).join(" ")).join(", "), "openCare('suppForm')"]];
     return rows.map(([n, v, open]) => `<div class="ficha-row"><span>${n}</span><span>${!v && open && !pro ? `<button class="btn btn-soft btn-sm" aria-label="Anotar ${n.toLowerCase()}" onclick="${open}">Anotar</button>` : esc(v || "sin anotar")}</span></div>`).join("");
   }
   const BLOCK_ICON = { ante: "nota", grupo: "gota", an1: "tubo", an2: "tubo", an3: "tubo", crib: "lista", eco1: "bebe", eco2: "bebe", eco3: "bebe", control: "medico", nacer: "estrella", cribbebe: "lista" };
@@ -4608,14 +4638,21 @@
   // ese menú se guarda en Archivos. Enviar exige que sea lo primero tras el toque, por eso el PDF se prepara antes.
   const IPHONE = "standalone" in navigator;
   let reportOff = [], reportFile = null, reportTurn = 0;
+  // Con el día en que empezó se cuentan todos; sin él, los últimos 14.
+  function suppCount(x) {
+    const today = getTodayKey(), total = x.desde && x.desde <= today ? dayDiff(parseDay(x.desde), parseDay(today)) + 1 : 14;
+    const days = Array.from({ length: total }, (_, i) => addDays(today, -i)).filter(d => !x.desde || weekOf(d) <= (x.semHasta || 99));
+    const done = days.filter(d => suppDone(x, { tomas: {}, ...appState.daily[d] })).length;
+    return x.desde ? `marcado ${done} de ${days.length} días` : `marcado ${done} de los últimos 14 días`;
+  }
   function reportSections() {
-    const g = calcGestation(), days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i)), asks = appState.notes.filter(isAsk), mixed = new Set(asks.map(noteLabel)).size > 1;
+    const g = calcGestation(), asks = appState.notes.filter(isAsk), mixed = new Set(asks.map(noteLabel)).size > 1;
     const weights = [...measures("mama").map(x => `${fmtDay(x.fecha)}: mamá, ${num1(x.kg, 2)} kg`), ...measures("eco").map(x => `${fmtDay(x.fecha)}: bebé en la ecografía, ${num1(x.g)} g`)];
     return [
       ["semanas", isBorn() ? "Nacimiento" : "Semanas", isBorn() ? [`Nació el ${fmtDay(cfgFechas.nacimiento)}. Tiene ${babyAge()}.`]
         : [`${g.weeks} semanas y ${g.days} ${g.days === 1 ? "día" : "días"}${cfgFechas.segun ? `, según ${cfgFechas.segun.fuente.toLowerCase()} del ${fmtDay(cfgFechas.segun.fecha)}` : ""}.`, `Fecha de parto: ${fmtDay(cfgFechas.fpp)}.`, `Última regla: ${fmtDay(cfgFechas.fumReal)}. Ciclo de ${cfgFechas.ciclo} días.`]],
       ["preguntas", "Preguntas", asks.map(n => (mixed ? `${noteLabel(n)}: ` : "") + noteLine(n, true))],
-      ["suplementos", "Suplementos y medicación", appState.supp.map(x => `${[x.name, x.dose].filter(Boolean).join(" ")}: ${[weeksText(x).toLowerCase(), `marcado ${days.filter(d => appState.daily[d] && suppDone(x, { tomas: {}, ...appState.daily[d] })).length} de los últimos 14 días`].filter(Boolean).join(", ")}`)],
+      ["suplementos", "Suplementos y medicación", appState.supp.map(x => `${[x.name, x.dose].filter(Boolean).join(" ")}: ${[suppWhen(x).toLowerCase(), suppCount(x)].filter(Boolean).join(", ")}`)],
       ["sintomas", "Síntomas, peso y tensión", appState.notes.filter(isSymptom).slice(0, 25).map(n => `${n.date}: ${noteLine(n, true)}`)],
       ["ficha", "Ficha: antecedentes, análisis y ecografías", fichaReport()],
       ["pesos", "Pesos", weights],
