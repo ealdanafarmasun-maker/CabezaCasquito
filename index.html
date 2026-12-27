@@ -298,6 +298,7 @@
     .note-foot { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 4px 0 -8px; }
     .note-foot .link-btn { min-height: 44px; }
     .cat-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 0 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+    #diaryList .note-card:first-child { border-top: 0; padding-top: 0; }
     #lastNotes .note-text { font: 600 1.4375rem/1.2 var(--font); }
 
     /* Hoy: la semana */
@@ -445,6 +446,11 @@
     /* Barra de abajo */
     nav.bottom-nav { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: max(12px, calc(50% - 308px)); right: max(12px, calc(50% - 308px)); z-index: 100; padding: 6px; border-radius: 36px; background: var(--card); box-shadow: 0 2px 6px rgba(120, 80, 50, 0.1), 0 10px 30px rgba(120, 80, 50, 0.2); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; }
     .nav-btn { min-height: 56px; padding: 0; border: 0; border-radius: 28px; background: none; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.02em; color: var(--muted); cursor: pointer; }
+    .day-log summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 60px; padding: 10px 0; border-top: 1px solid var(--line); list-style: none; cursor: pointer; }
+    .day-log summary::-webkit-details-marker { display: none; }
+    .day-log summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+    .day-log[open] summary::after { transform: rotate(225deg); }
+    .day-log .food-item { padding-left: 14px; }
     .nav-btn.active { background: var(--sand); color: var(--blue); }
     .add-btn { color: var(--ink); width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: var(--coral); box-shadow: 0 4px 12px rgba(238, 143, 115, 0.45); justify-self: center; display: grid; place-items: center; cursor: pointer; }
     .add-btn .ic { width: 28px; height: 28px; stroke-width: 2.6; }
@@ -877,66 +883,44 @@
   <section id="tab-diario" class="tab-panel">
     <h1 class="page-title">Diario<i class="dib" style="--x:5;--y:0" aria-hidden="true"></i></h1>
     <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Nueva nota</h2>
-        <button class="btn btn-soft btn-sm" onclick="openCats()">Categorías</button>
-      </div>
+      <textarea id="diaryTextIn" rows="5" maxlength="10000" class="field" aria-label="Escribir en el diario" placeholder="Hoy..."></textarea>
       <div class="field-grid">
-        <div>
-          <label class="mini-label" for="noteCatIn">Categoría</label>
-          <select id="noteCatIn" onchange="this.dataset.touched = 1"></select>
-        </div>
-        <div>
-          <label class="mini-label" for="noteAuthorIn">Autor</label>
-          <select id="noteAuthorIn">
-            <option value="Mamá">Mamá</option>
-            <option value="Papá">Papá</option>
-          </select>
-        </div>
+        <div><label class="mini-label" for="diaryDateIn">Fecha (vacío = hoy)</label><input type="date" id="diaryDateIn"></div>
+        <div><label class="mini-label" for="diaryAuthorIn">Autor</label><select id="diaryAuthorIn"><option>Mamá</option><option>Papá</option></select></div>
       </div>
-      <div class="field">
-        <textarea id="noteTextIn" rows="3" aria-label="Nota" placeholder="Una pregunta, un enlace, una idea..." oninput="onNewNote()"></textarea>
-        <div id="noteNameBox" style="display:none; margin-top:10px;"><label class="mini-label" for="noteNameIn">Nombre del video o enlace</label><input type="text" id="noteNameIn" maxlength="140" placeholder="Ej. Cómo bañar al bebé"></div>
-      </div>
-      <button class="btn btn-primary wide-btn" onclick="addNote()">Guardar nota</button>
+      <button class="btn btn-primary wide-btn" onclick="addDiary()">Guardar</button>
     </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Notas</h2>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('informe')">Informe</button>
-      </div>
-      <div class="chip-row" id="notesFilters"></div>
-      <div id="notesList"></div>
-    </div>
+    <div id="diaryList" class="card"></div>
   </section>
 
   <!-- TAB 6: GUARDADO -->
   <section id="tab-guardado" class="tab-panel">
     <h1 class="page-title">Guardado<i class="dib" style="--x:6;--y:0" aria-hidden="true"></i></h1>
     <div class="card">
-      <h2 class="card-title">Guardar para más adelante</h2>
-      <textarea id="savedTextIn" rows="3" maxlength="10000" style="margin:10px 0 8px;" placeholder="Pega un enlace, apunta un precio, una indicación de la matrona..." oninput="guessSavedType()"></textarea>
+      <h2 class="card-title">Guardar para después</h2>
+      <textarea id="savedTextIn" rows="3" maxlength="10000" style="margin:10px 0 8px;" aria-label="Qué guardar" placeholder="Pega un enlace o escribe una pregunta, una idea..." oninput="onSavedText()"></textarea>
+      <div id="noteNameBox" class="field" style="display:none;"><label class="mini-label" for="noteNameIn">Nombre del video o enlace</label><input type="text" id="noteNameIn" maxlength="140" placeholder="Ej. Cómo bañar al bebé"></div>
       <div class="field-grid">
-        <div><label class="mini-label" for="savedTypeIn">Tipo</label>
-          <select id="savedTypeIn" onchange="this.dataset.touched = 1; onSavedType()">
-            <option value="nota">Nota</option><option value="enlace">Idea o enlace</option><option value="precio">Precio</option>
-            <option value="medicacion">Medicación</option><option value="visita">Visita / Eco</option><option value="recuerdo">Foto / Video</option>
-          </select></div>
-        <div><label class="mini-label" for="savedPriceIn">Precio en € (opcional)</label><input type="text" inputmode="decimal" id="savedPriceIn" placeholder="129,90"></div>
+        <div><label class="mini-label" for="savedTypeIn">Categoría</label><select id="savedTypeIn" onchange="this.dataset.touched = 1; onSavedType()"></select></div>
+        <div id="noteAuthorBox"><label class="mini-label" for="noteAuthorIn">Autor</label><select id="noteAuthorIn"><option>Mamá</option><option>Papá</option></select></div>
+        <div id="savedPriceBox"><label class="mini-label" for="savedPriceIn">Precio en € (opcional)</label><input type="text" inputmode="decimal" id="savedPriceIn" placeholder="129,90"></div>
       </div>
+      <label class="hint check-line" id="remindBox"><input type="checkbox" id="remindIn"> Recordar en Hoy desde mañana</label>
       <div class="field-grid" id="savedWeeks">
         <div><label class="mini-label" for="savedFromIn">Desde la semana</label><input type="number" min="1" max="42" id="savedFromIn"></div>
         <div><label class="mini-label" for="savedToIn">Hasta la semana</label><input type="number" min="1" max="42" id="savedToIn"></div>
       </div>
-      <div class="field-grid">
-        <div><label class="mini-label" for="savedDateIn">Fecha (vacío = hoy)</label><input type="date" id="savedDateIn"></div>
-        <div><label class="mini-label" for="savedPhotoIn">Foto o video (opcional)</label><input type="file" accept="image/*,video/*" id="savedPhotoIn"></div>
+      <div id="savedMore">
+        <div class="field-grid">
+          <div><label class="mini-label" for="savedDateIn">Fecha (vacío = hoy)</label><input type="date" id="savedDateIn"></div>
+          <div><label class="mini-label" for="savedPhotoIn">Foto o video (opcional)</label><input type="file" accept="image/*,video/*" id="savedPhotoIn"></div>
+        </div>
+        <p class="hint">Fotos y videos, hasta 35 MB. Lo que tenga semanas sale en Hoy.</p>
       </div>
-      <p class="hint">Fotos y videos, hasta 35 MB. Lo que tenga semanas sale en Hoy.</p>
       <button class="btn btn-primary wide-btn" id="savedBtn" onclick="addSaved()">Guardar</button>
     </div>
     <div class="card">
+      <div class="btn-row field"><button class="btn btn-soft btn-sm" onclick="openCats()">Categorías</button><button class="btn btn-soft btn-sm" onclick="switchTab('informe')">Informe</button></div>
       <input type="text" id="savedSearch" placeholder="Buscar en lo guardado" oninput="renderSaved()" class="field">
       <div class="chip-row" id="savedFilters"></div>
       <div id="savedTotal" class="check-meta"></div>
@@ -1180,18 +1164,24 @@
 </main>
 
 <div id="proView" style="display:none;">
-  <div id="proFicha"></div>
-  <div class="card" id="proCard" style="display:none;">
-    <div class="card-header"><h2 class="card-title">Proponer un cambio</h2></div>
-    <p class="hint">Los padres lo reciben y lo aceptan o no.</p>
-    <label class="mini-label" for="proKindIn">Sobre qué</label>
-    <select id="proKindIn" onchange="renderProForm()" class="field"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
-    <div id="proFields"></div>
-    <label class="mini-label" for="proTextIn">Comentario</label>
-    <textarea id="proTextIn" rows="3" maxlength="2000" class="field"></textarea>
-    <button class="btn btn-primary wide-btn" id="proSendBtn" onclick="sendProposal()">Enviar propuesta</button>
+  <div data-sec="consulta" id="proVisit"></div>
+  <div data-sec="ficha" id="proFicha"></div>
+  <div data-sec="salud" id="proHealth"></div>
+  <div data-sec="citas" id="proAppts"></div>
+  <div data-sec="proponer">
+    <div class="card" id="proCard">
+      <h2 class="card-title">Proponer un cambio</h2>
+      <p class="hint">Los padres lo reciben y lo aceptan o no.</p>
+      <label class="mini-label" for="proKindIn">Sobre qué</label>
+      <select id="proKindIn" onchange="renderProForm()" class="field"><option value="notes">Comentario o indicación</option><option value="supp">Suplemento o medicación</option><option value="appointments">Cita o control</option><option value="fechado">Semanas de embarazo</option></select>
+      <div id="proFields"></div>
+      <label class="mini-label" for="proTextIn">Comentario</label>
+      <textarea id="proTextIn" rows="3" maxlength="2000" class="field"></textarea>
+      <button class="btn btn-primary wide-btn" id="proSendBtn" onclick="sendProposal()">Enviar propuesta</button>
+    </div>
+    <div id="proMine"></div>
   </div>
-  <div id="proData"></div>
+  <div data-sec="familia" id="proData"></div>
 </div>
 
 <div id="photoView" class="overlay" onclick="goBack()"><button class="back-btn"><svg class="ic" aria-hidden="true"><use href="#i-atras"/></svg>Volver</button><img id="photoImg" alt="Foto ampliada"></div>
@@ -1259,7 +1249,8 @@
       <button onclick="openFind()"><i class="dib" style="--x:6;--y:0" aria-hidden="true"></i><span>Algo que vi</span></button>
       <button onclick="quickAdd('peso')"><i class="dib" style="--x:0;--y:0" aria-hidden="true"></i><span>Peso</span></button>
       <button onclick="quickAdd('foto')"><i class="dib" style="--x:7;--y:5" aria-hidden="true"></i><span>Foto</span></button>
-      <button onclick="quickAdd('nota')"><i class="dib" style="--x:5;--y:0" aria-hidden="true"></i><span>Nota</span></button>
+      <button onclick="quickAdd('nota')"><i class="dib" style="--x:2;--y:0" aria-hidden="true"></i><span>Nota</span></button>
+      <button onclick="quickAdd('diario')"><i class="dib" style="--x:5;--y:0" aria-hidden="true"></i><span>Diario</span></button>
       <button onclick="quickAdd('cita')"><i class="dib" style="--x:2;--y:1" aria-hidden="true"></i><span>Cita</span></button>
       <button onclick="quickAdd('sintoma')" id="addSymptom"><i class="dib" style="--x:0;--y:6" aria-hidden="true"></i><span>Síntoma</span></button>
       <button onclick="quickAdd('medicina')"><i class="dib" style="--x:5;--y:5" aria-hidden="true"></i><span>Medicina</span></button>
@@ -1271,13 +1262,21 @@
   </div>
 </div>
 
-<nav class="bottom-nav">
+<nav class="bottom-nav" id="mainNav">
   <button class="nav-btn" data-tab="hoy" onclick="switchTab('hoy')"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Hoy</span></button>
   <button class="nav-btn" data-tab="citas" onclick="switchTab('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Calendario</span></button>
   <button class="add-btn" aria-label="Anotar" onclick="openSheet('anotar')"><svg class="ic" aria-hidden="true"><use href="#i-mas"/></svg></button>
   <button class="nav-btn" data-tab="evolucion" id="navPeso" onclick="switchTab('evolucion')"><svg class="ic" aria-hidden="true"><use href="#i-peso"/></svg><span>Peso</span></button>
   <button class="nav-btn" data-tab="bebe" id="navBebe" style="display:none;" onclick="switchTab('bebe')"><svg class="ic" aria-hidden="true"><use href="#i-bebe"/></svg><span>Bebé</span></button>
   <button class="nav-btn" data-tab="ficha" onclick="switchTab('ficha')"><svg class="ic" aria-hidden="true"><use href="#i-ficha"/></svg><span>Ficha</span></button>
+</nav>
+
+<nav class="bottom-nav" id="proNav" style="display:none;">
+  <button class="nav-btn" data-go="consulta" onclick="openSection('consulta')"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Consulta</span></button>
+  <button class="nav-btn" data-go="ficha" onclick="openSection('ficha')"><svg class="ic" aria-hidden="true"><use href="#i-ficha"/></svg><span>Ficha</span></button>
+  <button class="nav-btn" data-go="salud" onclick="openSection('salud')"><svg class="ic" aria-hidden="true"><use href="#i-cora"/></svg><span>Salud</span></button>
+  <button class="nav-btn" data-go="citas" onclick="openSection('citas')"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Citas</span></button>
+  <button class="nav-btn" data-go="proponer" onclick="openSection('proponer')"><svg class="ic" aria-hidden="true"><use href="#i-enviar"/></svg><span>Proponer</span></button>
 </nav>
 
 <script src="config.js"></script>
@@ -1580,7 +1579,7 @@
     clave = key; quien = name; pro = outside; unsure = false;
     sessionStorage.setItem(TAB_WHO, name);
     localStorage.removeItem(TAB_WHO);
-    if (!pro) $("noteAuthorIn").value = name;
+    if (!pro) $("noteAuthorIn").value = $("diaryAuthorIn").value = name;
   }
   const wrongKey = (owner, name) => `Esa clave es de ${owner} y elegiste ${name}. Cambia una de las dos.`;
 
@@ -2184,7 +2183,7 @@
 
   // ---------- Guardado ----------
   const SAVED_TYPES = {
-    nota: { icon: "marca", label: "Nota" },
+    nota: { icon: "marca", label: "Apunte" },
     enlace: { icon: "enlace", label: "Idea" },
     precio: { icon: "euro", label: "Precio" },
     medicacion: { icon: "pastilla", label: "Medicación" },
@@ -2203,16 +2202,32 @@
     return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
   }
 
-  function guessSavedType() {
-    const sel = $("savedTypeIn");
-    if (sel.dataset.touched) return;
-    const v = $("savedTextIn").value;
-    sel.value = /https?:\/\//i.test(v) ? "enlace" : /\d\s*€|€\s*\d/.test(v) ? "precio" : "nota";
+  // El selector lleva las categorías ("c:" y su id), que guardan una nota, y los tipos con más datos, que guardan una fila de Guardado.
+  const DATA_KINDS = ["nota", "precio", "medicacion", "visita", "recuerdo"];
+  let kindsDrawn = "";
+  function renderKinds() {
+    const sel = $("savedTypeIn"), was = sel.value, group = (name, list) => `<optgroup label="${name}">${list.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("")}</optgroup>`;
+    const options = `<option value="">Sin categoría</option>` + group("Categorías", noteCats().map(c => ["c:" + c.id, c.n])) + group("Con más datos", DATA_KINDS.map(k => [k, SAVED_TYPES[k].label]));
+    if (options === kindsDrawn) return;      // sin cambios no se toca: puede estar abierto
+    sel.innerHTML = kindsDrawn = options;
+    sel.value = was;
+    if (sel.selectedIndex < 0) sel.value = "";
     onSavedType();
   }
+  // Con un enlace sale el campo del nombre. Instagram y los precios eligen solos, si no se tocó antes.
+  function onSavedText() {
+    const sel = $("savedTypeIn"), text = $("savedTextIn").value, url = firstLink(text);
+    if (!sel.dataset.touched) sel.value = socialOf(url) === "Instagram" && hasCat("instagram") ? "c:instagram" : !url && /\d\s*€|€\s*\d/.test(text) ? "precio" : "";
+    onSavedType();
+    if (!isDataKind()) onNoteText($("savedTextIn"), $("noteNameBox"), $("noteNameIn"));
+  }
+  const isDataKind = () => DATA_KINDS.includes($("savedTypeIn").value);
   function onSavedType() {
-    const c = $("savedTypeIn").value;
-    $("savedWeeks").style.display = ["medicacion", "visita", "nota"].includes(c) ? "grid" : "none";
+    const data = isDataKind(), show = (id, on) => $(id).style.display = on ? "" : "none";
+    show("savedWeeks", ["medicacion", "visita", "nota"].includes($("savedTypeIn").value));
+    ["savedMore", "savedPriceBox"].forEach(id => show(id, data));
+    ["noteAuthorBox", "remindBox"].forEach(id => show(id, !data));
+    show("noteNameBox", !data && firstLink($("savedTextIn").value));
   }
 
   function loadImage(file) {
@@ -2247,13 +2262,16 @@
   async function addSaved() {
     const text = $("savedTextIn").value.trim();
     const file = $("savedPhotoIn").files[0];
-    if (!text && !file) return showToast("Escribe algo o elige una foto");
+    if (file && !$("savedTypeIn").dataset.touched) $("savedTypeIn").value = "recuerdo";
+    if (file && !isDataKind()) return showToast("Para guardar la foto elige Foto / Video");
+    if (!text && !file) return showToast(isDataKind() ? "Escribe algo o elige una foto" : "Escribe algo o pega un enlace");
+    if (!isDataKind()) return addNote(text);
     const isVideo = file && file.type.startsWith("video/");
     if (file && !isVideo && !file.type.startsWith("image/")) return showToast("Solo fotos o videos");
     if (file && file.size > MAX_FILE) return showToast("Pesa más de 35 MB: súbelo a Drive y pega el enlace");
     const precio = parsePrice($("savedPriceIn").value);
     if (Number.isNaN(precio)) return showToast("El precio no se entiende. Ej: 129,90");
-    const clase = file && !$("savedTypeIn").dataset.touched ? "recuerdo" : $("savedTypeIn").value;
+    const clase = $("savedTypeIn").value;
     const showWeeks = $("savedWeeks").style.display !== "none";
     const d = showWeeks ? parseInt($("savedFromIn").value) || null : null, h = showWeeks ? parseInt($("savedToIn").value) || null : null;
     if (d && h && d > h) return showToast("La semana final es anterior a la inicial");
@@ -2282,11 +2300,16 @@
       }
     }
     addItem("saved", item);
-    ["savedTextIn", "savedPriceIn", "savedFromIn", "savedToIn", "savedDateIn", "savedPhotoIn"].forEach(i => $(i).value = "");
-    delete $("savedTypeIn").dataset.touched;
-    $("savedTypeIn").value = "nota";
-    onSavedType();
+    clearSaved();
     showToast("Guardado");
+  }
+
+  function clearSaved() {
+    ["savedTextIn", "noteNameIn", "savedPriceIn", "savedFromIn", "savedToIn", "savedDateIn", "savedPhotoIn"].forEach(i => $(i).value = "");
+    $("remindIn").checked = false;
+    delete $("savedTypeIn").dataset.touched;
+    $("savedTypeIn").value = "";
+    onSavedType();
   }
 
   // Convierte en enlace solo las direcciones http(s); el resto queda como texto escapado. El punto o paréntesis final no es del enlace.
@@ -2318,7 +2341,7 @@
   }
   function fillTitles() {
     if (!started || pro) return;
-    appState.notes.forEach(n => { const url = firstLink(n.text); if (url && !n.titulo) fillTitle(n, url, d => !d.titulo && firstLink(d.text) === url, () => noteId === n.id && $("noteEditName"), titulo => ({ titulo })); });
+    appState.notes.filter(n => !isDiary(n)).forEach(n => { const url = firstLink(n.text); if (url && !n.titulo) fillTitle(n, url, d => !d.titulo && firstLink(d.text) === url, () => noteId === n.id && $("noteEditName"), titulo => ({ titulo })); });
     appState.saved.filter(x => x.clase === "enlace").forEach(x => { const { name, url } = findParts(x); if (url && !name) fillTitle(x, url, d => !findParts(d).name, () => findId === x.id && $("findNameIn"), title => ({ text: title + "\n" + url })); });
   }
 
@@ -2326,60 +2349,80 @@
   const postTop = (mark, title, meta, side = "") => `<div class="note-top">${mark}<div><strong>${esc(title)}</strong>${esc(meta)}</div>${side}</div>`;
   const delBtn = call => `<button class="del-btn" aria-label="Borrar" onclick="${call}">✕</button>`;
 
+  // Junta las notas con categoría y lo demás guardado. Si el enlace de una nota ya está en "Algo que vi", sale solo ese, con un botón para ir a la nota.
+  const catKey = x => { const c = catOf(x) || (x.clase === "enlace" && x.grupo === undefined && socialOf(findParts(x).url) === "Instagram" && noteCats().find(c => c.id === "instagram")); return c ? "c:" + c.id : x.tipo === "notes" ? "OTRAS" : x.clase; };
   function renderSaved() {
-    $("savedFilters").innerHTML = [["ALL", "Todo"], ...(pending().length || currentSavedFilter === "DECIDIR" ? [["DECIDIR", "Por decidir"]] : []), ...Object.entries(SAVED_TYPES).map(([k, v]) => [k, v.label])].map(([k, l]) =>
-      `<button class="chip ${currentSavedFilter === k ? 'active' : ''}" onclick="setSavedFilter('${k}')">${l}</button>`).join("");
-    const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const q = norm($("savedSearch").value.trim());
-    const list = appState.saved.filter(x => (currentSavedFilter === "ALL" || (currentSavedFilter === "DECIDIR" ? isPending(x) : x.clase === currentSavedFilter)) && (!q || norm(x.text).includes(q)));
+    renderKinds();
+    $("addSymptom").style.display = hasCat("sintoma") ? "" : "none";
+    const all = [...appState.saved.filter(x => x.clase !== "diario"), ...appState.notes.filter(n => !isDiary(n))], used = new Set(all.map(catKey)), now = currentSavedFilter;
+    const chips = [["ALL", "Todo"], ["DECIDIR", "Por decidir"], ...noteCats().map(c => ["c:" + c.id, c.n]), ["OTRAS", "Otras"], ...Object.entries(SAVED_TYPES).map(([k, v]) => [k, v.label])]
+      .filter(([k]) => k === "ALL" || k === now || (k === "DECIDIR" ? pending().length : used.has(k)));
+    if (!chips.some(([k]) => k === now)) currentSavedFilter = "ALL";
+    $("savedFilters").innerHTML = chips.map(([k, l]) => `<button class="chip ${currentSavedFilter === k ? 'active' : ''}" onclick="setSavedFilter('${esc(k)}')">${esc(l)}</button>`).join("");
+    const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = norm($("savedSearch").value.trim());
+    const found = all.filter(x => (currentSavedFilter === "ALL" || (currentSavedFilter === "DECIDIR" ? isPending(x) : catKey(x) === currentSavedFilter)) && (!q || norm(`${x.tipo === "notes" ? noteLabel(x) : ""} ${x.titulo || ""} ${x.text}`).includes(q)));
+    const shown = new Set(found), list = found.filter(x => x.tipo !== "notes" || !shown.has(noteParts(x).kept));
+    const noteOf = x => x.clase === "enlace" && appState.notes.find(n => !isDiary(n) && noteParts(n).kept === x);
     const prices = list.filter(x => typeof x.precio === "number");
     $("savedTotal").textContent = prices.length > 1 ? `${prices.length} precios: de ${euros(Math.min(...prices.map(x => x.precio)))} a ${euros(Math.max(...prices.map(x => x.precio)))}, suma ${euros(prices.reduce((a, x) => a + x.precio, 0))}` : "";
-    $("savedList").innerHTML = list.length ? list.map(x => `
+    const title = x => noteCats().find(c => "c:" + c.id === catKey(x))?.n || SAVED_TYPES[x.clase]?.label || x.clase;
+    const savedCard = x => `
       <div class="note-card">
-        ${postTop(`<span class="note-icon">${ic(SAVED_TYPES[x.clase]?.icon || "marca")}</span>`, SAVED_TYPES[x.clase]?.label || x.clase, [x.por, fmtDay(x.fecha), weeksText(x)].filter(Boolean).join(", "), delBtn(`deleteSaved('${esc(x.id)}')`))}
+        ${postTop(`<span class="note-icon">${ic(SAVED_TYPES[x.clase]?.icon || "marca")}</span>`, title(x), [x.por, fmtDay(x.fecha), weeksText(x)].filter(Boolean).join(", "), delBtn(`deleteSaved('${esc(x.id)}')`))}
         ${x.mini ? `<img class="saved-photo" src="${esc(x.mini)}" alt="Foto guardada" onclick="openPhoto('${esc(x.id)}')">` : ""}
-        ${x.clase === "enlace" ? findBody(x) : `<div class="note-text">${linkify(x.text)}</div>`}
+        ${x.clase === "enlace" ? findTitle(x, "note-text") + remindBody(x) : `<div class="note-text">${linkify(x.text)}</div>`}
         ${typeof x.precio === "number" ? `<div class="price">${euros(x.precio)}</div>` : ""}
         ${/^[\w-]+$/.test(x.archivo || "") ? `<a href="https://drive.google.com/file/d/${x.archivo}/view" target="_blank" rel="noopener noreferrer">${x.video ? "Ver video en Drive" : "Original en Drive"}</a>` : ""}
-      </div>`).join("") : `<p class="hint">${appState.saved.length ? "Nada con ese filtro." : "Todavía no hay nada guardado."}</p>`;
+        ${noteOf(x) ? `<div class="note-foot"><button class="link-btn" onclick="openNote('${esc(noteOf(x).id)}')">Ver la nota</button></div>` : ""}
+      </div>`;
+    $("savedList").innerHTML = list.sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(x => x.tipo === "notes" ? noteCard(x) : savedCard(x)).join("")
+      || `<p class="hint">${all.length ? "Nada con ese filtro." : "Todavía no hay nada guardado."}</p>`;
+    const last = appState.notes.filter(n => !isDiary(n) && !inToday(n)).slice(0, 2);
+    $("lastNotes").innerHTML = last.length ? `<div class="card"><div class="card-header"><h2 class="card-title">Últimas notas</h2><button class="btn btn-soft btn-sm" onclick="switchTab('guardado')">Ver todas</button></div>${last.map(n => noteCard(n, true)).join("")}</div>` : "";
   }
 
   // ---------- Algo que vi ----------
-  // Lo guardado como "enlace" vuelve a salir en Hoy, de a uno, desde el día siguiente y hasta que se decide: a Compras, más
-  // adelante o descartar. El texto es el nombre y, en otra línea, el enlace. "estado" vacío es por decidir; "volver", desde cuándo.
+  // Lo guardado como "enlace" y las notas con "recordar" salen en Hoy, de a uno, desde el día siguiente y hasta que se decide:
+  // a Compras, más adelante o sacarlo. "estado" vacío es por decidir; "volver", desde cuándo. En "enlace", el texto es el nombre
+  // y, en otra línea, el enlace.
   const SITES = [[/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)tiktok\.com$/, "TikTok"], [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"], [/(^|\.)(pinterest\.[a-z.]+|pin\.it)$/, "Pinterest"], [/(^|\.)(facebook\.com|fb\.watch)$/, "Facebook"]];
   const hostOf = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
   const socialOf = url => SITES.find(([re]) => re.test(hostOf(url)))?.[1] || "";
-  const findParts = x => splitLink(x.text || "");
+  function findParts(x) {
+    if (x.tipo !== "notes") return splitLink(x.text || "");
+    const { url, rest, name } = noteParts(x);
+    return { name: short(name || rest), url: url && splitLink(url).url };
+  }
   const findName = x => { const { name, url } = findParts(x), site = socialOf(url); return name || (site ? `Algo de ${site}` : hostOf(url)) || "Idea"; };
-  const isPending = x => x.clase === "enlace" && !x.estado;
-  const pending = () => appState.saved.filter(isPending);
-  const comesBack = x => x.volver || addDays(x.fecha, 1);
+  const isPending = x => (x.clase === "enlace" || !!x.recordar) && !x.estado;
+  const pending = () => [...appState.saved, ...appState.notes].filter(isPending);
+  const comesBack = x => x.volver || addDays(x.fecha || getTodayKey(), 1);
+  const inToday = x => isPending(x) && comesBack(x) <= getTodayKey();
+  const forConsult = x => x.tipo === "notes" && !!catOf(x)?.consulta;       // ni se compra ni se busca en tiendas
+  const editFind = (id, title) => allDocs[id].tipo === "notes" ? openNote(id, true, title) : openFind(id, title);
   const searchUrl = name => "https://www.google.com/search?q=" + encodeURIComponent("comprar " + name);
   let findId = null, findLater = "";     // findLater: a cuál se le tocó "Más adelante"
 
   const findTitle = (x, cls) => { const { url } = findParts(x); return url ? linkRow(url, findName(x)) : `<div class="${cls}">${esc(findName(x))}</div>`; };
   function findLinks(x) {
     const { name } = findParts(x);
-    return name ? `<div class="find-links"><a href="${esc(searchUrl(name))}" target="_blank" rel="noopener noreferrer">Buscar dónde comprarlo</a></div>` : "";
+    return name && !forConsult(x) ? `<div class="find-links"><a href="${esc(searchUrl(name))}" target="_blank" rel="noopener noreferrer">Buscar dónde comprarlo</a></div>` : "";
   }
   function findActions(x) {
     const id = esc(x.id);
     if (!isPending(x)) return `<div class="btn-row"><button class="btn btn-soft btn-sm" onclick="decideFind('${id}', { estado: '', volver: getTodayKey() }, 'Vuelve a salir en Hoy')">Volver a recordar</button></div>`;
     if (findLater === x.id) return `<div class="mini-label">¿Cuándo lo vuelvo a mostrar?</div><div class="btn-row find-row">${[["Mañana", 1], ["En una semana", 7], ["En un mes", 30]].map(([t, n]) => `<button class="btn btn-soft btn-sm" onclick="laterFind('${id}', ${n})">${t}</button>`).join("")}</div>`;
-    return `<div class="btn-row find-row"><button class="btn btn-primary btn-sm" onclick="findToShop('${id}')">A Compras</button><button class="btn btn-soft btn-sm" onclick="askLater('${id}')">Más adelante</button><button class="btn btn-outline btn-sm" onclick="decideFind('${id}', { estado: 'descartado' }, 'Descartado')">Descartar</button></div>`;
+    return `<div class="btn-row find-row">${forConsult(x) ? "" : `<button class="btn btn-primary btn-sm" onclick="findToShop('${id}')">A Compras</button>`}<button class="btn btn-soft btn-sm" onclick="askLater('${id}')">Más adelante</button>${x.tipo === "notes" ? `<button class="btn btn-outline btn-sm" onclick="decideFind('${id}', { estado: 'listo' }, 'Ya no sale en Hoy')">Listo</button>` : `<button class="btn btn-outline btn-sm" onclick="decideFind('${id}', { estado: 'descartado' }, 'Descartado')">Descartar</button>`}</div>`;
   }
-  function findBody(x) {
-    const when = x.estado === "compras" ? "Está en Compras" : x.estado ? "Descartado" : comesBack(x) > getTodayKey() ? `Sale en Hoy el ${fmtDay(comesBack(x))}` : "Está en Hoy";
-    return `${findTitle(x, "note-text")}<div class="check-meta">${when} <button class="link-btn" onclick="openFind('${esc(x.id)}')">Editar</button></div>${findLinks(x)}<div style="margin-top:10px;">${findActions(x)}</div>`;
-  }
+  const remindWhen = x => x.estado === "compras" ? "Está en Compras" : x.estado === "listo" ? "Ya no sale en Hoy" : x.estado ? "Descartado" : comesBack(x) > getTodayKey() ? `Sale en Hoy el ${fmtDay(comesBack(x))}` : "Está en Hoy";
+  const remindBody = x => `<div class="check-meta">${remindWhen(x)}${x.tipo === "notes" ? "" : ` <button class="link-btn" onclick="openFind('${esc(x.id)}')">Editar</button>`}</div>${findLinks(x)}<div style="margin-top:10px;">${findActions(x)}</div>`;
   function renderFinds() {
-    const due = pending().filter(x => comesBack(x) <= getTodayKey()).sort((a, b) => comesBack(a) < comesBack(b) ? -1 : comesBack(a) > comesBack(b) ? 1 : b.orden - a.orden), x = due[0];
+    const due = pending().filter(inToday).sort((a, b) => comesBack(a) < comesBack(b) ? -1 : comesBack(a) > comesBack(b) ? 1 : b.orden - a.orden), x = due[0];
     $("findCard").style.display = x ? "block" : "none";
     if (!x) return $("findCard").innerHTML = "";
-    $("findCard").innerHTML = `<div class="card-header"><h2 class="card-title">Esto os interesó</h2>${due.length > 1 ? `<span class="check-meta nowrap">1 de ${due.length}</span>` : ""}</div>
+    $("findCard").innerHTML = `<div class="card-header"><h2 class="card-title">Para recordar</h2>${due.length > 1 ? `<span class="check-meta nowrap">1 de ${due.length}</span>` : ""}</div>
       <div class="find">${x.mini ? `<img src="${esc(x.mini)}" alt="" onclick="openPhoto('${esc(x.id)}')">` : dib("guardado")}<div>
-        ${findTitle(x, "row-title two-lines")}<div class="check-meta">Guardado el ${fmtDay(x.fecha)}${findParts(x).name ? "" : ` <button class="link-btn" onclick="openFind('${esc(x.id)}')">Poner qué es</button>`}</div>${findLinks(x)}</div></div>
+        ${findTitle(x, "row-title two-lines")}<div class="check-meta">Guardado el ${x.date || fmtDay(x.fecha)}${findParts(x).name ? "" : ` <button class="link-btn" onclick="editFind('${esc(x.id)}')">Poner qué es</button>`}</div>${findLinks(x)}</div></div>
       ${findActions(x)}`;
   }
   function askLater(id) { findLater = id; renderFinds(); renderSaved(); }
@@ -2391,7 +2434,7 @@
   }
   function findToShop(id) {
     const x = allDocs[id], { name, url } = findParts(x);
-    if (!name) { openFind(id); return showToast("Escribe qué es para pasarlo a Compras"); }
+    if (!name) { editFind(id); return showToast("Escribe qué es para pasarlo a Compras"); }
     const item = { name: short(name), url, cat: guessCat(name), precio: typeof x.precio === "number" ? x.precio : null }, was = alreadyIn(item), shopId = was ? "" : newId("s");
     if (!was) addItem("shopping", { id: shopId, ...item, prio: "", note: "", foto: x.mini || "", bought: false, orden: -Date.now() });
     const { estado = "", volver = "" } = x;
@@ -2404,10 +2447,13 @@
 
   // Se guarda apenas llega el enlace. El nombre y la foto son opcionales y se pueden poner después.
   function saveFind(text) {
-    const { name, url } = splitLink(text), was = url && appState.saved.find(x => x.clase === "enlace" && findParts(x).url === url);
-    if (was) return openFind(was.id, "Ya lo tenías guardado");
+    const { name, url } = splitLink(text), was = url && [...appState.saved.filter(x => x.clase === "enlace"), ...appState.notes.filter(n => !isDiary(n))].find(x => findParts(x).url === url);
+    if (was) {
+      if (was.tipo === "notes" && !was.recordar) patchItem(was.id, remindFields());
+      return editFind(was.id, "Ya lo tenías guardado");
+    }
     const id = newId("g");
-    addItem("saved", { id, clase: "enlace", text: [short(name), url].filter(Boolean).join("\n"), precio: null, semDesde: null, semHasta: null, fecha: getTodayKey(), estado: "", volver: addDays(getTodayKey(), 1), orden: -Date.now() });
+    addItem("saved", { id, clase: "enlace", text: [short(name), url].filter(Boolean).join("\n"), grupo: socialOf(url) === "Instagram" && hasCat("instagram") ? "instagram" : "", precio: null, semDesde: null, semHasta: null, fecha: getTodayKey(), estado: "", volver: addDays(getTodayKey(), 1), orden: -Date.now() });
     openFind(id, "Guardado");
   }
   function openFind(id, title) {
@@ -2415,8 +2461,9 @@
     findId = id || null;
     const x = id ? allDocs[id] : null, art = dib("guardado").replace('"dib"', '"dib baby-art"');
     $("findSheet").innerHTML = x ? `${art}<h2 id="findTitle">${title || "Algo que vi"}</h2>
-      <p class="hint" style="text-align:center;">${x.estado === "compras" ? "Está en Compras." : x.estado ? "Lo habíais descartado." : comesBack(x) > getTodayKey() ? `Sale en Hoy el ${fmtDay(comesBack(x))}.` : "Está en Hoy."}</p>
+      <p class="hint" style="text-align:center;">${remindWhen(x)}.</p>
       <label class="mini-label" for="findNameIn">¿Qué es? (opcional)</label><input type="text" id="findNameIn" class="field" maxlength="140" value="${esc(findParts(x).name)}" placeholder="Ej. Cojín para dormir de lado" onkeydown="if (event.key === 'Enter') goBack()">
+      <label class="mini-label" for="findCatIn">Categoría</label><select id="findCatIn" class="field"><option value="">Sin categoría</option>${catOptions(catKey(x).replace(/^c:/, ""))}</select>
       <label class="mini-label" for="findPhotoIn">Foto o captura (opcional)</label><input type="file" accept="image/*" id="findPhotoIn" class="field" onchange="addFindPhoto(this)">
       <button type="button" class="btn btn-primary wide-btn" onclick="goBack()">Listo</button>`
       : `${art}<h2 id="findTitle">Algo que vi</h2>
@@ -2424,9 +2471,7 @@
       <button type="button" class="btn btn-primary wide-btn field" onclick="pasteFind()">Pegar enlace</button>
       <label class="mini-label" for="findTextIn">O escríbelo</label><textarea id="findTextIn" class="field" rows="2" maxlength="2000" placeholder="Un enlace, o qué es y dónde lo viste"></textarea>
       <button type="button" class="btn btn-soft wide-btn" onclick="typeFind()">Guardar</button>`;
-    if (place().sheet === "hallazgo") return;
-    if (place().sheet) { history.replaceState({ ...place(), sheet: "hallazgo" }, ""); showPlace(); }
-    else openSheet("hallazgo");
+    swapSheet("hallazgo");
   }
   // En iPhone sale el aviso "Pegar" del sistema; en Android, un permiso la primera vez.
   async function pasteFind() {
@@ -2442,12 +2487,19 @@
   }
   // Al cerrar la hoja, por donde sea, se guarda el nombre que se escribió.
   function closeFind() {
-    const x = allDocs[findId], input = $("findNameIn");
+    const x = allDocs[findId], input = $("findNameIn"), sel = $("findCatIn");
     findId = null;
     if (!x || !input) return;
     const { name, url } = findParts(x), now = input.value.trim();
     input.remove();
-    if (now !== name && (now || url)) patchItem(x.id, { text: [now, url].filter(Boolean).join("\n") });
+    const text = now !== name && (now || url) ? [now, url].filter(Boolean).join("\n") : x.text, c = noteCats().find(c => c.id === sel.value), moved = (c ? "c:" + c.id : "enlace") !== catKey(x);
+    // Una categoría de Consulta entra en el informe y la ven la matrona y la pediatra: para eso tiene que ser una nota.
+    if (moved && c?.consulta && !x.archivo) {
+      const { id, tipo, clase, fecha, por, autor, rev, ...keep } = x, note = { ...keep, tipo: "notes", grupo: c.id, tag: tagFor(c), date: fmtDay(fecha), author: por || who(), text: url || now || name, titulo: url ? now : "", recordar: true, estado: x.estado || "", volver: comesBack(x), por: who() };
+      push([{ op: "set", id: "n_" + id, campos: note }, { op: "del", id, campos: {}, por: who() }]);
+      return showToast(`Pasó a ${c.n}`);
+    }
+    if (moved || text !== x.text) patchItem(x.id, { ...(text !== x.text && { text }), ...(moved && { grupo: c?.id || "" }) });
   }
   async function addFindPhoto(input) {
     const id = findId, file = input.files[0];
@@ -2461,7 +2513,7 @@
     if (confirm("¿Borrar esto para los dos?")) removeItem(id);
   }
   async function openPhoto(id) {
-    const x = appState.saved.find(s => s.id === id);
+    const x = allDocs[id];
     $("photoImg").src = x.mini;
     openPlace({ tab: place().tab, photo: true });
     $("photoView").style.display = "flex";
@@ -3082,16 +3134,17 @@
     `).join("");
   }
 
-  // ---------- Notas del diario ----------
+  // ---------- Notas de Guardado ----------
   // Cada nota lleva su categoría en "grupo" y, en "tag", el texto que decide quién la lee: el .gs manda a la matrona y a la
   // pediatra solo las que dicen Pregunta, Síntoma o Peso (NOTAS_VISIBLES). Por eso, al cambiar una categoría se cambia el "tag" de sus notas.
   // Las categorías cambiadas van en config.catsNota; null es quitada. "consulta": entra en el informe y la ven ellas.
   const MAX_CATS = 6;
   const NOTE_CATS = {
     medico: { n: "Médico", consulta: true, orden: 1 }, pediatra: { n: "Pediatra", consulta: true, orden: 2 }, sintoma: { n: "Síntoma", consulta: true, orden: 3 },
-    instagram: { n: "Instagram", consulta: false, orden: 4 }, nombres: { n: "Nombres", consulta: false, orden: 5 }, recuerdo: { n: "Recuerdo", consulta: false, orden: 6 }
+    instagram: { n: "Instagram", consulta: false, orden: 4 }, nombres: { n: "Nombres", consulta: false, orden: 5 }
   };
-  const noteCats = () => Object.entries({ ...NOTE_CATS, ...cfgFechas?.catsNota }).filter(([, c]) => c).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.orden - b.orden);
+  // "Recuerdo" fue una categoría hasta la versión 26 y sus notas están ahora en el Diario. Sigue siendo categoría solo si le cambiaron el nombre o la marcaron.
+  const noteCats = () => Object.entries({ ...NOTE_CATS, ...cfgFechas?.catsNota }).filter(([id, c]) => c && !(id === "recuerdo" && c.n === "Recuerdo" && !c.consulta)).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.orden - b.orden);
   // Las notas de antes no tienen "grupo": sale de su etiqueta. Las que no encajan en ninguna conservan la suya.
   const OLD_TAGS = [[/Pregunta Médico/, "medico"], [/Síntoma \/ /, "sintoma"], [/Ideas Nombres/, "nombres"], [/Recuerdo/, "recuerdo"]];
   const TAG_NAMES = { "Pregunta Médico": "Pregunta para la consulta", "Síntoma / Bienestar": "Síntoma", "Peso / Tensión": "Peso o tensión", "Ideas Nombres": "Nombres" };
@@ -3103,8 +3156,11 @@
   const isSymptom = n => /Síntoma|Peso/.test(n.tag) && !/^Pregunta: /.test(n.tag);
   const groupOf = n => n.grupo || (OLD_TAGS.find(([re]) => re.test(n.tag)) || [])[1] || "";
   const catOf = n => noteCats().find(c => c.id === groupOf(n));
+  const hasCat = id => noteCats().some(c => c.id === id);
+  // Lo que ven la matrona o la pediatra no pasa al Diario.
+  const isDiary = n => groupOf(n) === "recuerdo" && !catOf(n) && !/Pregunta|Síntoma|Peso/.test(n.tag);
   const noteLabel = n => catOf(n)?.n || tagName(n.tag);
-  const catOptions = (sel, extra = "") => extra + noteCats().map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.n)}</option>`).join("");
+  const catOptions = sel => noteCats().map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.n)}</option>`).join("");
   // De una nota con enlace: el primero, lo demás del texto y el nombre. El nombre es "titulo", el que tenga en Guardado o, si es corto, lo que se escribió al lado.
   const firstLink = text => (String(text).match(URLS) || [])[1] || "";
   function noteParts(n) {
@@ -3116,28 +3172,20 @@
   }
   const noteBody = n => { const { url, rest, name } = noteParts(n); return (rest ? `<div class="note-text">${linkify(rest)}</div>` : "") + (url ? linkRow(url, name) : ""); };
   const noteLine = (n, full) => { const { url, rest, name } = noteParts(n); return url ? [full ? rest : plainLinks(rest), (name || linkKind(url)) + (full ? ` (${url})` : "")].filter(Boolean).join(". ") : n.text; };
-  let noteFilter = "ALL", noteId = null, catsDrawn = "";
+  let noteId = null;
 
-  function renderNotes() {
-    const sel = $("noteCatIn"), was = sel.value, options = catOptions(""), notes = appState.notes;
-    if (options !== catsDrawn) { sel.innerHTML = catsDrawn = options; if (was && noteCats().some(c => c.id === was)) sel.value = was; }     // sin cambios no se toca: puede estar abierto
-    $("addSymptom").style.display = noteCats().some(c => c.id === "sintoma") ? "" : "none";
-    const key = n => catOf(n)?.id || "OTRAS", used = [...noteCats().map(c => [c.id, c.n]), ["OTRAS", "Otras"]].filter(([id]) => notes.some(n => key(n) === id));
-    if (!used.some(([id]) => id === noteFilter)) noteFilter = "ALL";
-    $("notesFilters").style.display = used.length > 1 ? "" : "none";
-    $("notesFilters").innerHTML = [["ALL", "Todas"], ...used].map(([id, name]) => `<button class="chip ${noteFilter === id ? "active" : ""}" onclick="noteFilter = '${esc(id)}'; renderNotes()">${esc(name)}</button>`).join("");
-    const post = (n, side, foot = "") => `<div class="note-card">${postTop(avatar(n.author), noteLabel(n), `${n.author}, ${n.date}`, side)}${noteBody(n)}${foot}</div>`;
-    const foot = n => {
-      const { url, kept, name } = noteParts(n), id = esc(n.id);
-      return `<div class="note-foot"><button class="link-btn" onclick="openNote('${id}')">Editar</button>${url && !name ? `<button class="link-btn" onclick="openNote('${id}', true)">Poner nombre</button>` : ""}${!url ? "" : kept ? `<button class="link-btn" onclick="openFind('${esc(kept.id)}')">Está en Guardado</button>` : `<button class="link-btn" onclick="remindNote('${id}')">Recordar en Hoy</button>`}</div>`;
-    };
-    $("notesList").innerHTML = notes.filter(n => noteFilter === "ALL" || key(n) === noteFilter).map(n => post(n, delBtn(`removeItem('${esc(n.id)}')`), foot(n))).join("") || `<p class="hint">Aún no hay notas guardadas.</p>`;
-    $("lastNotes").innerHTML = notes.length ? `<div class="card"><div class="card-header"><h2 class="card-title">Últimas notas</h2><button class="btn btn-soft btn-sm" onclick="switchTab('diario')">Ver todas</button></div>${notes.slice(0, 2).map(n => post(n, "")).join("")}</div>` : "";
+  // "brief", en Hoy, va sin botones.
+  function noteCard(n, brief) {
+    const { url, kept, name } = noteParts(n), id = esc(n.id);
+    return `<div class="note-card">${postTop(avatar(n.author), noteLabel(n), `${n.author}, ${n.date}`, brief ? "" : delBtn(`removeItem('${id}')`))}${n.mini && !brief ? `<img class="saved-photo" src="${esc(n.mini)}" alt="Foto guardada" onclick="openPhoto('${id}')">` : ""}${noteBody(n)}${brief ? "" : `${typeof n.precio === "number" ? `<div class="price">${euros(n.precio)}</div>` : ""}${n.recordar ? remindBody(n) : ""}<div class="note-foot"><button class="link-btn" onclick="openNote('${id}')">Editar</button>${url && !name ? `<button class="link-btn" onclick="openNote('${id}', true)">Poner nombre</button>` : ""}${n.recordar ? "" : kept ? `<button class="link-btn" onclick="openFind('${esc(kept.id)}')">Está en Algo que vi</button>` : `<button class="link-btn" onclick="remindNote('${id}')">Recordar en Hoy</button>`}</div>`}</div>`;
+  }
+  const remindFields = () => ({ recordar: true, estado: "", volver: addDays(getTodayKey(), 1) });
+  function remindNote(id) {
+    patchItem(id, remindFields());
+    showToast("Sale en Hoy desde mañana", () => patchItem(id, { recordar: false }));
   }
 
-  function remindNote(id) { const { url, rest, name } = noteParts(allDocs[id]); saveFind(`${name || rest} ${url}`); }
-
-  // Con un enlace en el texto sale el campo del nombre, y el de Instagram elige sola su categoría, si sigue existiendo y no se tocó antes.
+  // Con un enlace en el texto sale el campo del nombre.
   async function onNoteText(text, box, input) {
     const url = firstLink(text.value);
     box.style.display = url ? "" : "none";
@@ -3145,47 +3193,83 @@
     const title = await videoTitle(url);
     if (title && !input.value.trim() && firstLink(text.value) === url) input.value = title;
   }
-  function onNewNote() {
-    const sel = $("noteCatIn");
-    onNoteText($("noteTextIn"), $("noteNameBox"), $("noteNameIn"));
-    if (!sel.dataset.touched && socialOf(firstLink($("noteTextIn").value)) === "Instagram" && noteCats().some(c => c.id === "instagram")) sel.value = "instagram";
-  }
-  function addNote() {
-    const text = $("noteTextIn").value.trim(), c = noteCats().find(c => c.id === $("noteCatIn").value);
-    if (!text) return showToast("Escribe algo en la nota");
-    addItem("notes", { id: newId("n"), date: fmtDay(getTodayKey()), author: $("noteAuthorIn").value, grupo: c?.id || "", tag: c ? tagFor(c) : "Nota", text, titulo: firstLink(text) ? $("noteNameIn").value.trim() : "", orden: -Date.now() });
-    $("noteTextIn").value = $("noteNameIn").value = "";
-    $("noteNameBox").style.display = "none";
-    $("noteCatIn").selectedIndex = 0;
-    delete $("noteCatIn").dataset.touched;
-    showToast("Nota guardada");
+  function addNote(text) {
+    const c = noteCats().find(c => "c:" + c.id === $("savedTypeIn").value), url = firstLink(text), kept = url && noteParts({ text }).kept, remind = $("remindIn").checked;
+    addItem("notes", { id: newId("n"), date: fmtDay(getTodayKey()), author: $("noteAuthorIn").value, grupo: c?.id || "", tag: c ? tagFor(c) : "Nota", text, titulo: url ? $("noteNameIn").value.trim() : "", ...(remind && !kept && remindFields()), orden: -Date.now() });
+    if (remind && kept?.estado) patchItem(kept.id, { estado: "", volver: addDays(getTodayKey(), 1) });     // su enlace ya estaba en "Algo que vi"
+    clearSaved();
+    showToast(remind ? "Guardado. Sale en Hoy desde mañana" : "Guardado");
   }
 
-  function openNote(id, naming) {
-    const n = allDocs[id], c = catOf(n), authors = ["Mamá", "Papá", ...(["Mamá", "Papá"].includes(n.author) ? [] : [n.author])];
-    $("noteSheet").innerHTML = `<h2 id="noteTitle">Editar nota</h2>
-      <div class="field-grid"><div><label class="mini-label" for="noteEditCat">Categoría</label><select id="noteEditCat">${catOptions(c?.id, c ? "" : `<option value="" selected>${esc(noteLabel(n))}</option>`)}</select></div>
-      <div><label class="mini-label" for="noteEditAuthor">Autor</label><select id="noteEditAuthor">${authors.map(a => `<option${a === n.author ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></div></div>
+  const authorOptions = now => [...new Set(["Mamá", "Papá", now])].filter(Boolean).map(a => `<option${a === now ? " selected" : ""}>${esc(a)}</option>`).join("");
+  function openNote(id, naming, title) {
+    closeFind();
+    const n = allDocs[id], c = catOf(n);
+    $("noteSheet").innerHTML = `<h2 id="noteTitle">${title || "Editar nota"}</h2>
+      <div class="field-grid"><div><label class="mini-label" for="noteEditCat">Categoría</label><select id="noteEditCat"><option value="">${esc(c || n.tag === "Nota" ? "Sin categoría" : noteLabel(n))}</option>${catOptions(c?.id)}</select></div>
+      <div><label class="mini-label" for="noteEditAuthor">Autor</label><select id="noteEditAuthor">${authorOptions(n.author)}</select></div></div>
       <label class="mini-label" for="noteEditText">Nota</label><textarea id="noteEditText" class="field" rows="5" oninput="onNoteText(this, noteEditNameBox, noteEditName)">${esc(n.text)}</textarea>
       <div id="noteEditNameBox" class="field"${firstLink(n.text) ? "" : ' style="display:none;"'}><label class="mini-label" for="noteEditName">Nombre del video o enlace</label><input type="text" id="noteEditName" maxlength="140" value="${esc(n.titulo)}" placeholder="Ej. Cómo bañar al bebé" onkeydown="if (event.key === 'Enter') goBack()"></div>
       <button type="button" class="btn btn-primary wide-btn" onclick="goBack()">Guardar</button>`;
     noteId = id;
-    openSheet("nota");
-    if (naming) $("noteEditName").focus();
+    swapSheet("nota");
+    if (naming && firstLink(n.text)) $("noteEditName").focus();
   }
   // Se guarda al cerrar la hoja, por donde sea: el atrás del móvil no pierde lo escrito.
   function closeNote() {
     if (!noteId) return;
-    const id = noteId, n = allDocs[id], text = $("noteEditText").value.trim(), author = $("noteEditAuthor").value, titulo = firstLink(text) ? $("noteEditName").value.trim() : "", c = noteCats().find(c => c.id === $("noteEditCat").value);
+    if ($("diaryEditText")) return closeDiary();
+    const id = noteId, n = allDocs[id], text = $("noteEditText").value.trim(), author = $("noteEditAuthor").value, titulo = firstLink(text) ? $("noteEditName").value.trim() : "", cat = $("noteEditCat").value, c = noteCats().find(c => c.id === cat);
     noteId = null;
     $("noteSheet").innerHTML = "";
     if (!n) return showToast("Esa nota ya no está");
     if (!text) return showToast("Sin texto no se guarda. Para borrarla, toca la ✕");
-    const campos = { ...(text !== n.text ? { text } : {}), ...(author !== n.author ? { author } : {}), ...(titulo !== (n.titulo || "") ? { titulo } : {}), ...(c && c.id !== groupOf(n) ? { grupo: c.id, tag: tagFor(c) } : {}) };
-    if (!Object.keys(campos).length) return;
-    const before = Object.fromEntries(Object.keys(campos).map(k => [k, n[k] ?? ""]));
-    patchItem(id, campos);
-    showToast("Nota cambiada", () => patchItem(id, before));
+    const campos = { ...(text !== n.text ? { text } : {}), ...(author !== n.author ? { author } : {}), ...(titulo !== (n.titulo || "") ? { titulo } : {}), ...(cat !== (catOf(n)?.id || "") ? { grupo: c?.id || "", tag: c ? tagFor(c) : "Nota" } : {}) };
+    saveEdit(n, campos, "Nota cambiada");
+  }
+
+  // ---------- Diario ----------
+  // Solo escribir. Es una fila de Guardado con clase "diario", que el .gs no manda a la matrona, la pediatra ni la familia.
+  // Las notas viejas de Recuerdo salen también acá y se quedan como estaban: por eso cada una se lee y se cambia con sus campos.
+  const isoDay = s => /^\d\d\/\d\d\/\d{4}$/.test(s) ? s.split("/").reverse().join("-") : "";
+  const diaryOf = x => x.tipo === "notes" ? { author: x.author, day: isoDay(x.date) } : { author: x.autor, day: x.fecha };
+  const diaryEntries = () => [...appState.saved.filter(x => x.clase === "diario"), ...appState.notes.filter(isDiary)].map(x => ({ x, ...diaryOf(x) })).sort((a, b) => a.day === b.day ? (a.x.orden || 0) - (b.x.orden || 0) : a.day < b.day ? 1 : -1);
+  const entryDay = k => { const s = parseDay(k).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", ...(k.slice(0, 4) !== getTodayKey().slice(0, 4) && { year: "numeric" }) }); return s[0].toUpperCase() + s.slice(1); };
+  function renderDiary() {
+    $("diaryList").innerHTML = diaryEntries().map(({ x, author, day }) => `<div class="note-card">${postTop(avatar(author), day ? entryDay(day) : x.date || "Sin fecha", author, delBtn(`removeItem('${esc(x.id)}')`))}${noteBody(x)}<div class="note-foot"><button class="link-btn" onclick="openDiary('${esc(x.id)}')">Editar</button></div></div>`).join("") || `<p class="hint">Todavía no hay nada escrito.</p>`;
+  }
+  function addDiary() {
+    const text = $("diaryTextIn").value.trim();
+    if (!text) return showToast("Escribe algo");
+    addItem("saved", { id: newId("d"), clase: "diario", text, fecha: $("diaryDateIn").value || getTodayKey(), autor: $("diaryAuthorIn").value, orden: -Date.now() });
+    $("diaryTextIn").value = $("diaryDateIn").value = "";
+    showToast("Guardado en el Diario");
+  }
+  function openDiary(id) {
+    const x = allDocs[id], { author, day } = diaryOf(x);
+    $("noteSheet").innerHTML = `<h2 id="noteTitle">Diario</h2>
+      <textarea id="diaryEditText" class="field" rows="10" aria-label="Texto">${esc(x.text)}</textarea>
+      <div class="field-grid"><div><label class="mini-label" for="diaryEditDate">Fecha</label><input type="date" id="diaryEditDate" value="${esc(day)}"></div>
+      <div><label class="mini-label" for="diaryEditAuthor">Autor</label><select id="diaryEditAuthor">${authorOptions(author)}</select></div></div>
+      <button type="button" class="btn btn-primary wide-btn" onclick="goBack()">Guardar</button>`;
+    noteId = id;
+    openSheet("nota");
+  }
+  function closeDiary() {
+    const x = allDocs[noteId], text = $("diaryEditText").value.trim(), fecha = $("diaryEditDate").value, author = $("diaryEditAuthor").value;
+    noteId = null;
+    $("noteSheet").innerHTML = "";
+    if (!x) return showToast("Eso ya no está");
+    if (!text) return showToast("Sin texto no se guarda. Para borrarlo, toca la ✕");
+    const was = diaryOf(x), old = x.tipo === "notes";
+    saveEdit(x, { ...(text !== x.text && { text }), ...(fecha && fecha !== was.day && (old ? { date: fmtDay(fecha) } : { fecha })), ...(author !== was.author && (old ? { author } : { autor: author })) }, "Diario cambiado");
+  }
+  // Guarda lo cambiado, si hay algo, y deja deshacerlo.
+  function saveEdit(x, campos, msg) {
+    const keys = Object.keys(campos), before = Object.fromEntries(keys.map(k => [k, x[k] ?? ""]));
+    if (!keys.length) return;
+    patchItem(x.id, campos);
+    showToast(msg, () => patchItem(x.id, before));
   }
 
   function openCats() { renderCats(); openSheet("categorias"); }
@@ -3235,7 +3319,7 @@
   const TYPE_NAME = { appointments: "Cita", shopping: "Compra", gasto: "Gasto", tasks: "Tarea", notes: "Nota", saved: "Guardado", fechado: "Semanas", supp: "Suplemento", bebe: "Bebé", propuesta: "Propuesta", medida: "Peso y talla", contraccion: "Contracciones", vacuna: "Vacuna", clinico: "Ficha", config: "Datos generales" };
   const FIELD_NAME = {
     title: "título", name: "nombre", text: "texto", note: "consejo", notes: "notas", dose: "dosis", dosis: "cantidad", quien: "quién lo indicó", semDesde: "desde la semana", semHasta: "hasta la semana",
-    sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", compradoEl: "fecha de compra", pagado: "pagado", pago: "quién pagó", importe: "importe", presupuesto: "presupuesto", url: "enlace", img: "foto", foto: "foto", precio: "precio", cat: "categoría", prio: "prioridad", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "estado", volver: "volver a verlo", valor: "valor", rango: "rango", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final", tag: "categoría", author: "autor", titulo: "nombre"
+    sem1: "desde la semana", sem2: "hasta la semana", date: "fecha", done: "hecho", bought: "comprado", compradoEl: "fecha de compra", pagado: "pagado", pago: "quién pagó", importe: "importe", presupuesto: "presupuesto", url: "enlace", img: "foto", foto: "foto", precio: "precio", cat: "categoría", prio: "prioridad", summary: "descripción", "metrics.f1": "dato 1", "metrics.f2": "dato 2", estado: "estado", volver: "volver a verlo", valor: "valor", rango: "rango", nacimiento: "nacimiento", hora: "hora", pesoPrevio: "peso previo (kg)", altura: "altura (cm)", sexo: "sexo", comunidad: "comunidad", citaConNombre: "nombre en Google Calendar", avisoHora: "hora del aviso", fecha: "fecha", fin: "final", tag: "categoría", author: "autor", titulo: "nombre", autor: "autor", recordar: "recordar en Hoy"
   };
   let oldGs = false;     // el .gs publicado es anterior a la versión 10: se sabe por lo que contesta
   let calOn = null;      // si el script tiene Calendario.gs; null mientras no contestó
@@ -3276,7 +3360,7 @@
         <button class="btn btn-primary btn-sm" onclick="restoreDeleted('${esc(b.doc.id)}')">Restaurar</button></div>`).join("") || "<div>No hay nada borrado.</div>"}
       <div class="row-title" style="margin-top:14px;">Últimos cambios</div>
       ${steps.map(c => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(c.por || "La app")} ${esc(c.accion)}: ${esc(c.resumen || "datos")}</div>
-        <div class="check-meta">${esc(TYPE_NAME[c.tipo] || c.tipo)} • ${esc(fmtWhen(c.fecha))}${c.antes ? Object.keys(c.antes).filter(k => k !== "grupo").map(k => { const show = v => showValue(k === "tag" && v ? tagName(v) : v); return `<br>${esc(fieldName(k))}: ${esc(show(c.antes[k]))} → ${esc(show(c.despues?.[k] ?? null))}`; }).join("") : ""}</div></div>
+        <div class="check-meta">${esc(allDocs[c.id]?.clase === "diario" ? "Diario" : TYPE_NAME[c.tipo] || c.tipo)} • ${esc(fmtWhen(c.fecha))}${c.antes ? Object.keys(c.antes).filter(k => k !== "grupo").map(k => { const show = v => showValue(k === "tag" && v ? tagName(v) : v); return `<br>${esc(fieldName(k))}: ${esc(show(c.antes[k]))} → ${esc(show(c.despues?.[k] ?? null))}`; }).join("") : ""}</div></div>
         ${canUndo(c) ? `<button class="btn btn-outline btn-sm" onclick="undoChange(${historia.cambios.indexOf(c)})">Volver atrás</button>` : ""}</div>`).join("") || "<div>Todavía no hay cambios anotados: se registran desde que actualizáis el .gs.</div>"}`;
   }
 
@@ -3326,7 +3410,7 @@
   // ---------- Usuarios ----------
   const SEES = {
     compras: "Compras", citas: "Citas: el día y la hora, sin resultados",
-    salud: "Lo médico: suplementos, pesos, contracciones, vacunas y registro del bebé", notas: "Todas las notas del diario"
+    salud: "Lo médico: suplementos, pesos, contracciones, vacunas y registro del bebé", notas: "Todas las notas de Guardado"
   };
   const seesHtml = (ver, change = "") => Object.keys(SEES).map(k => `<label class="hint check-line"><input type="checkbox" value="${k}" ${ver.includes(k) ? "checked" : ""} ${change}> ${SEES[k]}</label>`).join("");
   const picked = box => [...box.querySelectorAll("input:checked")].map(x => x.value);
@@ -3466,7 +3550,7 @@
         <div class="row-title">${esc(proposalText(p))}</div>
         ${p.texto ? `<div class="note-text">${esc(p.texto)}</div>` : ""}
         <div class="btn-row" style="margin-top:10px;">
-          <button class="btn btn-primary btn-sm" onclick="answerProposal('${esc(p.id)}', true)">${p.clase === "notes" ? "Guardar en Notas" : "Aceptar"}</button>
+          <button class="btn btn-primary btn-sm" onclick="answerProposal('${esc(p.id)}', true)">${p.clase === "notes" ? "Guardar" : "Aceptar"}</button>
           <button class="btn btn-outline btn-sm" onclick="answerProposal('${esc(p.id)}', false)">${p.clase === "notes" ? "Descartar" : "Rechazar"}</button>
         </div></div>`;
     }).join("");
@@ -3516,7 +3600,7 @@
   }
   function showRole() {
     renderWho();
-    document.querySelector(".bottom-nav").style.display = $("callBtn").style.display = pro ? "none" : "";
+    $("mainNav").style.display = $("callBtn").style.display = pro ? "none" : "";
     if (pro) { $("proView").prepend($("heroBox")); $("heroBox").append($("heroMore")); }
     else { $("wheelTitle").before($("heroBox")); $("weekCard").after($("heroMore")); }
     const show = (id, yes) => $(id).style.display = yes ? "" : "none", father = who() === "Papá";
@@ -3532,7 +3616,7 @@
     clearTimeout(pollTimer);
     try {
       const r = await api({ op: "seguimiento" });
-      if (r.error === "clave") { proData = null; $("proData").innerHTML = $("proFicha").innerHTML = ""; fichaEdit = null; return askLogin("Esa clave ya no sirve. Pídele otra a la familia."); }
+      if (r.error === "clave") { proData = fichaEdit = null; ["proVisit", "proFicha", "proHealth", "proAppts", "proMine", "proData"].forEach(id => $(id).innerHTML = ""); showPlace(); return askLogin("Esa clave ya no sirve. Pídele otra a la familia."); }
       if (!r.ok) throw new Error(r.error);
       proData = r;
       if (r.nombre !== quien) { await setSession(clave, r.nombre, true); renderWho(); }     // su nombre lo pone el .gs
@@ -3541,35 +3625,76 @@
       const last = [...appState.fechado].sort((a, b) => a.fecha === b.fecha ? a.orden - b.orden : a.fecha < b.fecha ? -1 : 1).pop();
       cfgFechas = r.config ? { ...r.config, fumInicial: r.config.fum, ...(last ? datesFrom(last.fum) : {}), segun: last || null } : null;
       renderHeader();
-      renderProData();
+      if (r.tipo === "familia") renderFamily(); else renderPro();
+      showPlace();
       setSyncStatus("ok", "Al día");
     } catch (e) { setSyncStatus("offline", navigator.onLine ? "No responde" : "Sin conexión"); }
     if (!document.hidden && clave) pollTimer = setTimeout(sync, 60000);
   }
 
-  function renderProData() {
+  const proBox = (title, rows, empty = "", more = "") => `<div class="card"><h2 class="card-title">${title}</h2>${rows.join("") || `<p class="hint">${empty}</p>`}${more}</div>`;
+  const proRow = (title, meta) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(title)}</div><div class="check-meta" style="white-space:pre-line;">${esc(meta)}</div></div></div>`;
+  function suppRows() {
     const days = Array.from({ length: 14 }, (_, i) => addDays(getTodayKey(), -i));
-    const card = (title, rows, empty) => `<div class="card"><h2 class="card-title">${title}</h2>${rows.join("") || `<p class="hint">${empty}</p>`}</div>`;
-    const row = (title, meta) => `<div class="food-item"><div style="min-width:0;"><div class="row-title">${esc(title)}</div><div class="check-meta" style="white-space:pre-line;">${esc(meta)}</div></div></div>`;
-    const STATE = { pendiente: "Sin contestar", aceptada: "Aceptada", rechazada: "Rechazada" };
-    const all = proData.tipo !== "familia", sees = k => all || proData.ver.includes(k), week = isBorn() ? 0 : calcGestation().weeks;
-    $("proCard").style.display = all ? "" : "none";
-    renderFicha();
+    return appState.supp.map(x => proRow([x.name, x.dose].filter(Boolean).join(" "),
+      [weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${x.quien}` : "", `marcado ${days.filter(d => proData.dias[d]?.includes(x.id)).length} de los últimos 14 días`].filter(Boolean).join(" • ")));
+  }
+  const apptRow = a => proRow(`${a.done ? "✓ " : ""}${a.title}`, [windowText(a), a.date ? whenText(a) : "",
+    ...["f1", "f2"].map(k => a.metrics?.[k] ? `${a.metrics[k + "Label"] || "Dato"}: ${a.metrics[k]}` : ""), a.notes ? `Notas: ${a.notes}` : ""].filter(Boolean).join("\n"));
+  const noteRow = n => proRow(n.text, `${tagName(n.tag)}. ${n.author}, ${n.date}`);
+  const painRow = () => proRow(painSummary().text, `${appState.contraccion.length} en los últimos 30 días`);
+  const vaccineRow = x => proRow(x.nombre, fmtDay(x.fecha));
+  const weightCard = () => cfgFechas ? `<div class="card"><h2 class="card-title">${isBorn() ? "Peso en el embarazo" : "Peso de mamá y del bebé"}</h2>${evolutionHtml()}${measureRows(["mama", "eco"], false)}</div>` : "";
+  const growthCard = () => `<div class="card"><h2 class="card-title">Peso y talla del bebé</h2>${growthHtml()}${measureRows(["crecimiento"], false)}</div>`;
+
+  function renderFamily() {
+    const sees = k => proData.ver.includes(k), week = isBorn() ? 0 : calcGestation().weeks;
     $("proData").innerHTML = [
-      !all && BABY_SIZE[week] ? `<div class="card"><h2 class="card-title">Semana ${week}</h2>${weekHtml(week)}</div>` : "",
-      all ? card("Tus propuestas", appState.propuesta.map(p => row(`${STATE[p.estado]}: ${proposalTitle(p).toLowerCase()}`, [proposalText(p), p.texto].filter(Boolean).join("\n"))), "Todavía no hay ninguna.") : "",
-      sees("salud") ? card("Suplementos y medicación", appState.supp.map(x => row([x.name, x.dose].filter(Boolean).join(" "),
-        [weeksText(x), x.dose ? "" : "dosis sin anotar", x.quien ? `lo indicó: ${x.quien}` : "", `marcado ${days.filter(d => proData.dias[d]?.includes(x.id)).length} de los últimos 14 días`].filter(Boolean).join(" • "))), "Nada anotado.") : "",
-      sees("citas") ? card("Citas y controles", appState.appointments.map(a => row(`${a.done ? "✓ " : ""}${a.title}`, [windowText(a), a.date ? whenText(a) : "",
-        ...["f1", "f2"].map(k => a.metrics?.[k] ? `${a.metrics[k + "Label"] || "Dato"}: ${a.metrics[k]}` : ""), a.notes ? `Notas: ${a.notes}` : ""].filter(Boolean).join("\n"))), "Sin citas.") : "",
-      sees("salud") && cfgFechas ? `<div class="card"><h2 class="card-title">Peso de mamá y del bebé</h2>${evolutionHtml()}${measureRows(["mama", "eco"], false)}</div>` : "",
-      appState.contraccion.length ? card("Contracciones", [row(painSummary().text, `${appState.contraccion.length} en los últimos 30 días`)]) : "",
-      appState.vacuna.length ? card("Vacunas puestas", appState.vacuna.map(x => row(x.nombre, fmtDay(x.fecha)))) : "",
-      sees("salud") && isBorn() ? `<div class="card"><h2 class="card-title">Peso y talla del bebé</h2>${growthHtml()}${measureRows(["crecimiento"], false)}</div>` : "",
-      sees("notas") ? card(all ? "Notas para la consulta" : "Notas", appState.notes.map(n => row(n.text, `${tagName(n.tag)}. ${n.author}, ${n.date}`)), "Sin notas.") : "",
-      !all && sees("compras") ? card("Compras", appState.shopping.map(x => row(`${x.bought ? "✓ " : ""}${x.name}`, [x.cat, x.note].filter(Boolean).join(" • "))), "Nada anotado.") : "",
-      sees("salud") && (appState.bebe.length || isBorn()) ? card("Bebé, últimos 30 días", babyRows(false), "Sin registros.") : ""
+      BABY_SIZE[week] ? `<div class="card"><h2 class="card-title">Semana ${week}</h2>${weekHtml(week)}</div>` : "",
+      sees("salud") ? proBox("Suplementos y medicación", suppRows(), "Nada anotado.") : "",
+      sees("citas") ? proBox("Citas y controles", appState.appointments.map(apptRow), "Sin citas.") : "",
+      sees("salud") ? weightCard() : "",
+      appState.contraccion.length ? proBox("Contracciones", [painRow()]) : "",
+      appState.vacuna.length ? proBox("Vacunas puestas", appState.vacuna.map(vaccineRow)) : "",
+      sees("salud") && isBorn() ? growthCard() : "",
+      sees("notas") ? proBox("Notas", appState.notes.map(noteRow), "Sin notas.") : "",
+      sees("compras") ? proBox("Compras", appState.shopping.map(x => proRow(`${x.bought ? "✓ " : ""}${x.name}`, [x.cat, x.note].filter(Boolean).join(" • "))), "Nada anotado.") : "",
+      sees("salud") && (appState.bebe.length || isBorn()) ? proBox("Bebé, últimos 30 días", babyRows(false), "Sin registros.") : ""
     ].join("");
+  }
+
+  // Matrona y pediatra: qué va en cada apartado.
+  let healthOf = "bebe", openDays = {};      // de quién se mira la salud cuando ya nació, y los días abiertos del registro
+  function setHealthOf(x) { healthOf = x; renderHealth(); document.querySelector("#proHealth input:checked").focus({ preventScroll: true }); }
+  const proposeBtn = (kind, text) => `<button class="btn btn-soft btn-sm" style="margin-top:12px;" onclick="proposeOn('${kind}')">${text}</button>`;
+  function proposeOn(kind) {
+    if ($("proKindIn").value !== kind) { $("proKindIn").value = kind; renderProForm(); }
+    openSection("proponer");
+  }
+  function renderPro() {
+    renderFicha();
+    renderHealth();
+    const start = a => a.date || (apptWeeks(a)[0] ? addDays(cfgFechas.fum, apptWeeks(a)[0] * 7) : "9");
+    const appts = cfgFechas ? [...appState.appointments].sort((a, b) => start(a) < start(b) ? -1 : start(a) > start(b) ? 1 : 0) : appState.appointments, done = appts.filter(a => a.done);
+    $("proAppts").innerHTML = proBox("Pendientes", appts.filter(a => !a.done).map(apptRow), "Ninguna.", proposeBtn("appointments", "Proponer una cita")) + (done.length ? proBox("Hechas", done.reverse().map(apptRow)) : "");
+    const STATE = { pendiente: "Sin contestar", aceptada: "Aceptada", rechazada: "Rechazada" }, wait = p => p.estado === "pendiente" ? 0 : 1;
+    $("proMine").innerHTML = proBox("Tus propuestas", [...appState.propuesta].sort((a, b) => wait(a) - wait(b)).map(p => proRow(`${STATE[p.estado]}: ${proposalTitle(p).toLowerCase()}`, [proposalText(p), p.texto].filter(Boolean).join("\n"))), "Todavía no hay ninguna.");
+  }
+  // Las vacunas del embarazo son de Mamá. Las escritas a mano van con quien toque por la fecha.
+  function isMumVaccine(x) {
+    const v = VACUNAS.find(v => "va_" + v.id === x.id);
+    return v ? !v.mes && !v.bebe : !isBorn() || x.fecha < cfgFechas.nacimiento;
+  }
+  function renderHealth() {
+    const born = isBorn(), baby = born && healthOf === "bebe";
+    const vaccines = baby || !born ? appState.vacuna.filter(x => !born || !isMumVaccine(x)) : appState.vacuna.filter(isMumVaccine);
+    const log = babyDays().slice(0, 30).map(([d, all]) => `<details class="day-log"${openDays[d] ? " open" : ""} ontoggle="openDays['${esc(d)}'] = this.open"><summary><span><span class="row-title cap">${esc(d)}</span><span class="check-meta" style="display:block;">${dayTotals(all)}</span></span></summary>${all.map(x => proRow(babyText(x), `${hourText(x.ini)}${x.fin ? ` a ${hourText(x.fin)}` : ""}`)).join("")}</details>`);
+    const vaccineCard = proBox("Vacunas puestas", vaccines.map(vaccineRow), "Ninguna anotada.");
+    const logCard = baby || log.length ? proBox("Registro de 30 días", log, "Sin registros.") : "";
+    $("proHealth").innerHTML = (born ? `<div style="margin:12px 16px;">${segment("healthOf", healthOf, [["bebe", "Bebé"], ["mama", "Mamá"]], 'aria-label="De quién" onchange="setHealthOf(event.target.value)"')}</div>` : "")
+      + (baby ? growthCard() + vaccineCard + logCard
+        : proBox("Suplementos y medicación", suppRows(), "Nada anotado.", proposeBtn("supp", "Proponer un cambio")) + weightCard()
+          + (appState.contraccion.length ? proBox("Contracciones", [painRow()]) : "") + vaccineCard + (born ? "" : logCard));
   }
 
   function renderProForm() {
@@ -3830,11 +3955,11 @@
   function calendarEvents() {
     const days = {}, add = (day, e, first) => { if (day) (days[day] ||= [])[first ? "unshift" : "push"](e); };
     appState.appointments.forEach(a => add(a.date, { icon: apptIcon(a), text: `${a.hora ? a.hora + " " : ""}${a.title}${a.done ? " (hecha)" : ""}`, tab: "citas", visit: true }));
-    appState.saved.forEach(x => add(x.fecha, { icon: SAVED_TYPES[x.clase]?.icon || "marca", text: x.clase === "enlace" ? findName(x) : x.text, img: x.mini, tab: "guardado" }));
+    appState.saved.forEach(x => add(x.fecha, { icon: x.clase === "diario" ? "nota" : SAVED_TYPES[x.clase]?.icon || "marca", text: x.clase === "enlace" ? findName(x) : x.text, img: x.mini, tab: x.clase === "diario" ? "diario" : "guardado" }));
     appState.medida.forEach(x => add(x.fecha, { icon: x.clase === "eco" ? "bebe" : "peso", text: x.text, tab: x.clase === "crecimiento" ? "bebe" : "evolucion" }));
     appState.vacuna.forEach(x => add(x.fecha, { icon: "vacuna", text: x.nombre, tab: "vacunas" }));
     appState.fechado.forEach(x => add(x.fecha, { icon: "regla", text: `${x.fuente}: ${x.dicho}`, tab: "citas" }));
-    appState.notes.forEach(n => add(/^\d\d\/\d\d\/\d{4}$/.test(n.date) ? n.date.split("/").reverse().join("-") : "", { icon: tagIcon(n.tag), text: noteLine(n), tab: "diario" }));
+    appState.notes.forEach(n => add(isoDay(n.date), { icon: tagIcon(n.tag), text: noteLine(n), img: n.mini, tab: isDiary(n) ? "diario" : "guardado" }));
     Object.values(appState.daily).forEach(t => {
       const taken = appState.supp.filter(x => suppDone(x, { tomas: {}, ...t }));
       if (taken.length) add(t.dia, { icon: "pastilla", text: `Tomado: ${taken.map(x => x.name).join(", ")}`, tab: "hoy" });
@@ -4171,13 +4296,22 @@
 
   let fichaOpen = {}, fichaEdit = null;    // apartado abierto y formulario en uso: { id, fecha }
   const box = () => $(pro ? "proFicha" : "fichaBox");
+  // Los apartados de la ficha, agrupados para la matrona y la pediatra.
+  const GROUPS = [["Controles y antecedentes", /^(control|ante|grupo)$/], ["Análisis y cribado", /^(an\d|crib)$/], ["Ecografías", /^eco/], ["Al nacer", /^(nacer|cribbebe)$/], ["Revisiones", /^rev/]];
   function renderFicha() {
     if (!cfgFechas || (pro && proData?.tipo === "familia")) { box().innerHTML = ""; return; }
+    const a = nextVisit(), review = isBorn() ? nextReview() : null, visit = a || review ? visitCard(a, review) : "";
+    if (pro) {
+      const ask = appState.notes.filter(isAsk), rest = appState.notes.filter(n => !isAsk(n));
+      $("proVisit").innerHTML = visit + proBox("Preguntas para la consulta", ask.map(noteRow), "Ninguna.") + (rest.length ? proBox("Síntomas y otras notas", rest.map(noteRow)) : "")
+        + `<div class="card"><h2 class="card-title">${isBorn() ? "Datos del bebé" : "Datos del embarazo"}</h2>${baseRows()}</div>`;
+    }
     if (fichaEdit && $("fichaForm")) return;       // no se pisa lo que se está escribiendo
-    const a = nextVisit(), review = isBorn() ? nextReview() : null, first = FICHA.filter(b => !!b.bebe === isBorn()), rest = FICHA.filter(b => !!b.bebe !== isBorn());
-    const old = isBorn() ? "Del embarazo" : "Cuando nazca";
-    box().innerHTML = (a || review ? visitCard(a, review) : "") + `<div class="card"><h2 class="card-title">${isBorn() ? "Bebé" : "Embarazo"}</h2>${baseRows()}<div class="tiles" style="margin-top:16px;">${first.map(blockHtml).join("")}</div></div>
-      <details class="card"${fichaOpen.rest ? " open" : ""} ontoggle="fichaOpen.rest = this.open"><summary class="card-title">${old}</summary><div class="tiles">${rest.map(blockHtml).join("")}</div></details>`;
+    const first = FICHA.filter(b => !!b.bebe === isBorn()), rest = FICHA.filter(b => !!b.bebe !== isBorn()), tiles = (list, gap = "") => `<div class="tiles"${gap && ` style="margin-top:${gap};"`}>${list.map(blockHtml).join("")}</div>`;
+    const groups = GROUPS.map(([n, re]) => [n, first.filter(b => re.test(b.id))]).filter(([, list]) => list.length);
+    box().innerHTML = (pro ? groups.map(([n, list]) => `<div class="card"><h2 class="card-title">${n}</h2>${tiles(list)}</div>`).join("")
+      : visit + `<div class="card"><h2 class="card-title">${isBorn() ? "Bebé" : "Embarazo"}</h2>${baseRows()}${tiles(first, "16px")}</div>`)
+      + `<details class="card"${fichaOpen.rest ? " open" : ""} ontoggle="fichaOpen.rest = this.open"><summary class="card-title">${isBorn() ? "Del embarazo" : "Cuando nazca"}</summary>${tiles(rest)}</details>`;
   }
   const askBtn = (id, text = "Anotar", cls = "btn-soft") => `<button class="btn ${cls} btn-sm" onclick="editFicha('${id}')">${text}</button>`;
   function visitCard(a, review) {
@@ -4188,7 +4322,7 @@
       <h2 class="card-title">${esc(a ? a.title : review.n)}</h2><div>${a ? esc(whenText(a)) : ""}</div></div></div>
       ${pro ? "" : `<div class="row-title" style="margin-top:10px;">Qué llevar</div><p class="hint" style="margin:0;">${isBorn() ? "El documento de salud del bebé, el de vacunas y el informe del alta." : "La cartilla del embarazo, si ya os la dieron, los últimos análisis y ecografías, y la lista de lo que toma."} El <a href="#" onclick="switchTab('informe'); return false;">informe</a> lo junta todo.</p>`}
       ${blocks.map(b => `<div class="row-title" style="margin-top:10px;">${b.n}</div>${b.mira ? `<p class="hint" style="margin:0;">Se mira: ${b.mira}</p>` : ""}<p class="hint" style="margin:0 0 6px;">${b.varias ? "Se mide" : "Falta anotar"}: ${esc(need(b).map((t, i) => i && !/^[A-ZÁÉ]{2}|^(Coombs|O'Sullivan|Down)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t).join(", ") || "nada")}.</p>${askBtn(b.id)}`).join("")}
-      ${pro ? "" : `<div class="row-title" style="margin-top:10px;">Vuestras preguntas</div>${asks.map(n => `<div class="check-meta">${noteBody(n)}</div>`).join("") || `<p class="hint" style="margin:0;">Ninguna. Se escriben en <a href="#" onclick="switchTab('diario'); return false;">Diario</a>, en una categoría marcada como Consulta.</p>`}`}
+      ${pro ? "" : `<div class="row-title" style="margin-top:10px;">Vuestras preguntas</div>${asks.map(n => `<div class="check-meta">${noteBody(n)}</div>`).join("") || `<p class="hint" style="margin:0;">Ninguna. Se escriben en <a href="#" onclick="switchTab('guardado'); return false;">Guardado</a>, en una categoría marcada como Consulta.</p>`}`}
     </div>`;
   }
   // Lo que ya está en otras pantallas se muestra, no se vuelve a pedir.
@@ -4215,6 +4349,7 @@
   function editFicha(id, fecha) {
     const b = BLOCK[id], day = fecha || (b.varias ? getTodayKey() : blockDate(b) || getTodayKey()), old = b.varias && !fecha ? null : day;
     fichaEdit = { id, fecha: old };
+    if (pro) openSection("ficha");
     const w = weekOf(day);
     box().innerHTML = `<div class="card" id="fichaForm"><h2 class="card-title">${b.n}</h2>
       <p class="hint">${pro ? "Se envía a los padres, y ellos lo guardan." : "Lo que no sepáis, dejadlo vacío."}${b.campos.some(c => c[2] === LAB) ? " El rango es el que pone el laboratorio al lado del resultado." : ""}</p>
@@ -4553,11 +4688,16 @@
   // Las hojas que suben desde abajo son también un paso: se cierran con el atrás.
   const SHEETS = { anotar: "#sheetAnotar", llamar: "#sheetLlamar", cuenta: "#sheetCuenta", bebe: "#sheetBebe", gasto: "#sheetGasto", hallazgo: "#sheetHallazgo", nota: "#sheetNota", categorias: "#sheetCategorias" };
   function openSheet(sheet) {
-    openPlace({ tab: place().tab, sheet });
+    openPlace({ tab: place().tab, sec: place().sec, sheet });
     showPlace();
     document.querySelector(`${SHEETS[sheet]} .icon-btn`).focus({ preventScroll: true });
   }
   // De la hoja a una pantalla: ocupa su lugar en el historial, para que Volver no la vuelva a abrir.
+  // Abre una hoja en lugar de la que esté abierta.
+  function swapSheet(sheet) {
+    if (!place().sheet) return openSheet(sheet);
+    if (place().sheet !== sheet) { history.replaceState({ ...place(), sheet }, ""); showPlace(); }
+  }
   function leaveSheet(tab, then = () => {}) {
     const { sheet, y, ...here } = place();
     if (tab === here.tab) { window.addEventListener("popstate", then, { once: true }); return history.back(); }
@@ -4569,9 +4709,10 @@
   // El botón +: cada cosa se anota en su pantalla de siempre, con el formulario ya abierto.
   function quickAdd(kind) {
     const form = (id, field) => () => { if (id) $(id).style.display = "block"; $(field).scrollIntoView({ block: "center" }); $(field).focus({ preventScroll: true }); };
+    const pickKind = kind => { const s = $("savedTypeIn"); s.value = kind; s.dataset.touched = 1; onSavedType(); };
     const go = {
-      peso: ["evolucion", form("", "moKgIn")], nota: ["diario", form("", "noteTextIn")], sintoma: ["diario", () => { const s = $("noteCatIn"); s.value = "sintoma"; s.dataset.touched = 1; form("", "noteTextIn")(); }],
-      foto: ["guardado", () => { const s = $("savedTypeIn"); s.value = "recuerdo"; s.dataset.touched = 1; onSavedType(); form("", "savedPhotoIn")(); $("savedPhotoIn").click(); }],
+      peso: ["evolucion", form("", "moKgIn")], nota: ["guardado", form("", "savedTextIn")], diario: ["diario", form("", "diaryTextIn")], sintoma: ["guardado", () => { pickKind("c:sintoma"); form("", "savedTextIn")(); }],
+      foto: ["guardado", () => { pickKind("recuerdo"); form("", "savedPhotoIn")(); $("savedPhotoIn").click(); }],
       cita: ["citas", form("newApptForm", "apptTitleIn")], compra: ["compras", () => { fillShop({}); form("newShopForm", "shopNameIn")(); }], tarea: ["checklist", form("newTaskForm", "taskTextIn")],
       medicina: isBorn() ? ["bebe", () => openBaby("medicina")] : ["hoy", () => { closeSupp(); $("suppForm").style.display = "block"; $("suppForm").scrollIntoView({ block: "center" }); }],
       contraccion: ["contracciones"], bebe: ["bebe"]
@@ -4589,6 +4730,7 @@
     const first = pro ? tab !== "fuentes" : tab === "hoy";      // la matrona y la familia tienen su vista y, desde el menú, Fuentes
     document.querySelector("main").style.display = pro && first ? "none" : "";
     $("proView").style.display = pro && first ? "block" : "none";
+    showSection(first);
     $("backBtn").style.display = first ? "none" : "";
     $("heroWeekText").style.display = first ? "" : "none";
     if (sheet !== "categorias" && $("sheetCategorias").contains(document.activeElement)) document.activeElement.blur();   // guarda el nombre a medio escribir
@@ -4601,6 +4743,20 @@
     if (tab === "informe") renderReport();
     if (tab === "usuarios") loadUsers();
     if (tab === "historial" && !sheet) loadHistory();
+  }
+  // La matrona y la pediatra tienen cinco apartados, cada uno con su sitio en la barra. La familia, una sola pantalla.
+  const section = () => proData?.tipo === "familia" ? "familia" : place().sec || "consulta";
+  function showSection(first) {
+    const health = pro && !!proData && proData.tipo !== "familia", now = section();
+    $("proNav").style.display = health ? "" : "none";
+    document.querySelectorAll("#proNav .nav-btn").forEach(b => b.classList.toggle("active", health && first && b.dataset.go === now));
+    document.querySelectorAll("#proView > [data-sec]").forEach(x => x.style.display = proData && x.dataset.sec === now ? "" : "none");
+    $("heroBox").style.display = pro && health && now !== "consulta" ? "none" : "";
+  }
+  function openSection(sec) {
+    if (place().tab !== "hoy" || section() !== sec) openPlace({ tab: "hoy", sec });
+    showPlace();
+    window.scrollTo(0, 0);
   }
   function switchTab(tab) {
     if (tab !== place().tab) openPlace({ tab });
@@ -4628,7 +4784,7 @@
     renderSpends();
     renderChecklist();
     renderFoods();
-    renderNotes();
+    renderDiary();
     renderSaved();
     renderFinds();
     fillTitles();
@@ -4683,7 +4839,7 @@
     pro = !!(await kv.get("pro"));
     quien = (await kv.get("quien")) || (!pro && localStorage.getItem(TAB_WHO)) || "";
     unsure = !!clave && !pro && !(await kv.get("quien"));
-    if (!pro) $("noteAuthorIn").value = quien || "Mamá";
+    if (!pro) $("noteAuthorIn").value = $("diaryAuthorIn").value = quien || "Mamá";
     reportOff = (await kv.get("informe")) || [];
     plates = (await kv.get("plates")) || plates;
     showRole();

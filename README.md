@@ -66,9 +66,9 @@ Gastos muestra el total, el presupuesto, las categorías, los meses, quién pag�
 
 ### Notas, tareas y cosas para después
 
-- Diario: notas que se editan, con los enlaces a un toque y el nombre del video. El título de YouTube y TikTok sale solo; el de Instagram se escribe, porque no lo da. Tiene hasta seis categorías que se cambian desde la app. Las marcadas como Consulta entran en el informe.
+- Diario: solo para escribir, con fecha y autor. No sale en el informe ni lo recibe nadie más que los padres.
 - Tareas: por trimestre, más los trámites de España al nacer.
-- Guardado: enlaces, precios, medicación, visitas, fotos y videos de hasta 35 MB.
+- Guardado: preguntas para la consulta, enlaces con el nombre del video, ideas, precios, medicación, visitas, fotos y videos de hasta 35 MB. Las notas llevan una de hasta seis categorías, que se cambian desde la app; las marcadas como Consulta entran en el informe. Cualquiera puede volver a salir en Hoy. El título de YouTube y TikTok sale solo; el de Instagram se escribe, porque no lo da.
 - Algo que vi: guarda un enlace de Instagram o de cualquier web y lo muestra en Hoy desde el día siguiente, hasta que se pasa a Compras, se deja para más adelante o se descarta.
 
 Borrar tiene Deshacer durante 8 segundos. El historial conserva lo borrado y los cambios, con el valor de antes y el de después, y permite restaurarlos.
@@ -83,13 +83,14 @@ Cada persona entra con una clave propia, sin cuenta de Google. El límite lo apl
 | Citas | Edita | Edita | Con resultados | Día y hora, si se le marca |
 | Suplementos, pesos, vacunas y registro del bebé | Edita | Edita | Ve | Si se le marca |
 | Ficha para la consulta | Edita | Edita | Ve | No |
-| Notas del diario | Edita | Edita | Las de categorías marcadas como Consulta | Todas, si se le marca |
+| Diario | Edita | Edita | No | No |
+| Notas de Guardado | Edita | Edita | Las de categorías marcadas como Consulta | Todas, si se le marca |
 | Compras | Edita | Edita | No | Sin precios ni enlaces, si se le marca |
-| Gastos, tareas, guardado y fotos | Edita | Edita | No | No |
+| Gastos, tareas, fotos y lo demás de Guardado | Edita | Edita | No | No |
 | Proponer cambios | | | Sí | No |
 | Usuarios, claves e historial | No | Sí | No | No |
 
-La matrona y la pediatra no cambian nada directamente. Proponen un suplemento, una cita, las semanas, datos de la ficha o un comentario, y los padres aceptan o rechazan. Caben 20 personas además de los padres.
+La matrona y la pediatra tienen su propia pantalla en cinco apartados: Consulta, Ficha, Salud, Citas y Proponer. No cambian nada directamente. Proponen un suplemento, una cita, las semanas, datos de la ficha o un comentario, y los padres aceptan o rechazan. Caben 20 personas además de los padres.
 
 ## Cómo funciona
 
