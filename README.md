@@ -66,7 +66,7 @@ Gastos muestra el total, el presupuesto, las categorías, los meses, quién pag�
 
 ### Notas, tareas y cosas para después
 
-- Diario: notas que se editan, con los enlaces a un toque y hasta seis categorías que se cambian desde la app. Las marcadas como Consulta entran en el informe.
+- Diario: notas que se editan, con los enlaces a un toque y el nombre del video. El título de YouTube y TikTok sale solo; el de Instagram se escribe, porque no lo da. Tiene hasta seis categorías que se cambian desde la app. Las marcadas como Consulta entran en el informe.
 - Tareas: por trimestre, más los trámites de España al nacer.
 - Guardado: enlaces, precios, medicación, visitas, fotos y videos de hasta 35 MB.
 - Algo que vi: guarda un enlace de Instagram o de cualquier web y lo muestra en Hoy desde el día siguiente, hasta que se pasa a Compras, se deja para más adelante o se descarta.
@@ -149,6 +149,8 @@ La dirección del script que va en `config.js` puede verse: sin una clave válid
 El enlace para entrar lleva la clave después de `#`, una parte que el navegador no envía al servidor. Quien tenga ese enlace entra, así que conviene mandarlo solo a su dueño. Si se pierde un móvil o un enlace, en Usuarios se da una clave nueva y la vieja deja de servir.
 
 Las fotos de productos en Compras se cargan desde la web de cada tienda, que ve esa visita como cualquier otra. La app no lleva analítica ni publicidad.
+
+Para poner el título de un video, el móvil le manda ese enlace a YouTube o a TikTok, sin la clave ni ningún otro dato de la app.
 
 ## Archivos
 
